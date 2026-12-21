@@ -58,7 +58,7 @@ summary{cursor:pointer;min-height:44px;padding:10px 0;color:#96efd3}
 <details><summary>Install on iPhone or iPad</summary>
 <p>Open this homepage over HTTPS in Safari. Tap Share, Add to Home Screen, then Add. If prompted, enable Open as Web App. Launch the icon online once and wait for “Offline ready” before disconnecting.</p>
 <p>Home Screen apps may have separate storage from Safari. Use the same app to keep your progress. Clearing site data removes offline files and progress.</p></details>
-<details><summary>What is saved?</summary><p>Newton keeps your last lesson, submitted prediction and experiment settings locally. Resume restores supported controls. Open a lesson normally to practise again. Its reset button clears its checkpoint and completion. No accounts or analytics.</p></details>
+<details><summary>What is saved?</summary><p>Newton keeps your last lesson, submitted prediction and experiment settings locally. Resume restores supported controls. Select any in-progress lesson to continue it. Its reset button clears its checkpoint and completion. No accounts or analytics.</p></details>
 </main>
 <script>
 const links=[...document.querySelectorAll('li a')];
@@ -70,6 +70,7 @@ function refresh(){
    const done=localStorage.getItem(key+'.done')==='1';
    const started=localStorage.getItem(key)!==null;
    link.querySelector('em').textContent=done?'✓ Complete':started?'In progress':'Not started';
+   link.hash=started&&!done?'resume':'';
    if(done)count++;
   });
   last=Number(localStorage.getItem('newton.academy.last'));
@@ -80,9 +81,10 @@ function refresh(){
  document.getElementById('progress').value=count;
  const link=document.getElementById('resume');
  const pending=links.findIndex(a=>a.querySelector('em').textContent!=='✓ Complete');
- const resume=links[last-1]?.querySelector('em').textContent==='In progress';
- const index=resume?last-1:Math.max(0,pending);
- link.href=links[index].href+'#resume';
+ const active=links[last-1]?.hash==='#resume'?last-1:links.findIndex(a=>a.hash==='#resume');
+ const resume=active>=0;
+ const index=resume?active:Math.max(0,pending);
+ link.href=links[index].href;
  link.textContent=(pending<0?'Review':resume?'Resume':'Start')+' lesson 0'+(index+1)+' →';
 }
 window.addEventListener('pageshow',refresh);

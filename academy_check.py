@@ -57,7 +57,14 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
     page.click('#last')
     page.locator('nav a').click()
     assert 'Resume lesson 04' in page.inner_text('#resume')
-    page.click('#resume')
+    # A second lesson can be in progress without losing the first checkpoint.
+    page.locator('li a').nth(1).click()
+    page.select_option('#pick', index=1)
+    page.fill('#why', 'Compare both methods.')
+    page.click('#guess button')
+    page.locator('nav a').click()
+    assert 'Resume lesson 02' in page.inner_text('#resume')
+    page.locator('li a').nth(3).click()
     assert page.input_value('#step') == '30'
     assert page.input_value('#change') == 'activation'
     page.select_option('#bound', index=1)
@@ -69,6 +76,15 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
     assert 'Complete' in page.inner_text('#academyStatus')
     page.locator('nav a').click()
     assert '1 of 6' in page.inner_text('#count')
+    assert 'Resume lesson 02' in page.inner_text('#resume')
+    page.click('#resume')
+    assert page.is_visible('#lab')
+    other = context.new_page()
+    other.goto(url+'Newton-02.html#resume')
+    other.click('#reset')
+    page.locator('nav a').click()
+    assert page.locator('li em').nth(1).inner_text() == 'Not started'
+    other.close()
     page.locator('li a').nth(3).click()
     page.click('#reset')
     page.locator('nav a').click()
