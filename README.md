@@ -69,8 +69,8 @@ Open Newton-03.html alone or follow the link from lesson 02. Edit flight.py and 
 
 The controlled variable is linear drag rate k. The fixed launch velocity is (12, 16) m/s with upward positive and g = 9.81 m/s². SciPy stops at the descending ground event. The exact solution for k > 0 uses F = (1 − exp(−kt))/k, x = 12F and y = 16F + g(F − t)/k. At k = 0 the vacuum parabola applies. The model omits wind, lift, bounce and nonlinear drag. It tests a physical assumption using simulations, without experimental measurements.
 
-All 14 scientific tests passed. All three lessons passed offline Chromium checks at 375, 390 and 820 px, including keyboard controls, reset, target sizing and overflow. Physical devices, Safari and screen readers remain unverified.
+All 15 scientific tests passed. All three lessons passed offline Chromium checks at 375, 390 and 820 px, including keyboard controls, reset, target sizing and overflow. Physical devices, Safari and screen readers remain unverified.
 
-[Phone replay](docs/flight-375.png) · [Solver comparison](docs/solver-390.png)
+[Phone replay](docs/flight-375.png) · [Solver comparison](docs/solver-390.png) · [Height errors](docs/model-820.png)
 
 Next after the M3 merge is M4, covering PyTorch gradient steps and controlled optimisation experiments.

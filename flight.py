@@ -53,7 +53,8 @@ def replay(k, method):
     end = float(result.t[-1])
     times = np.append(np.arange(0, end, .05), end)
     state = result.sol(times)
-    return dict(method=method, calls=result.nfev, error=check(result, k),
+    return dict(method=method, height=float(result.sol(2.)[1]),
+                calls=result.nfev, error=check(result, k),
                 path=np.column_stack((times, state.T)).tolist())
 
 

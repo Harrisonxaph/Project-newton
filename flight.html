@@ -76,9 +76,14 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <small>04 &nbsp; / &nbsp; EXPLAIN</small>
 <h2>When the training world changes</h2>
 <p>scikit-learn learned height from five clean vacuum samples at 0, 0.25, 0.5, 0.75 and 1 s. The engineer supplied t and t² and fixed launch height at zero. Freeze the coefficients and test at 2 s, outside training.</p>
+<label>Test the frozen model at the same drag rate as the chart
+<select id="testDrag"></select></label>
 <p id="fit"></p>
+<table><caption id="reference"></caption>
+<thead><tr><th>Method</th><th>Height (m)</th><th>Abs. error (m)</th></tr></thead>
+<tbody id="heights"></tbody></table>
 <output id="failure"></output>
-<p>Change drag above. The learned formula has no air input. A more precise solver cannot supply missing physics to a frozen model.</p>
+<p>Heights are rounded. Errors use unrounded values. The learned formula has no air input. A more precise solver cannot supply missing physics to a frozen model.</p>
 <div id="model"></div>
 </section>
 <section>
@@ -121,6 +126,14 @@ function select(){
  $('metrics').innerHTML=current.runs.map(r=>`<tr><td>${r.method}</td><td>${r.calls}</td><td>${r.error.toExponential(2)}</td><td>${fmt(last(r.path)[1])}</td></tr>`).join('');
  $('landing').textContent='Vacuum '+fmt(last(base)[1])+' m at '+fmt(last(base)[0])+' s. Selected '+fmt(last(path)[1])+' m at '+fmt(last(path)[0])+' s. Range lost: '+fmt(last(base)[1]-last(path)[1])+' m.';
  $('fit').textContent='Learned y (m) = '+fmt(data.coef[0])+' × t + ('+fmt(data.coef[1])+') × t². At t = 2 s the estimate is '+fmt(data.prediction)+' m.';
+ $('reference').textContent='Exact height at 2 s · '+fmt(current.height)+' m';
+ const methods=current.runs.concat({method:'Frozen fit',height:data.prediction});
+ $('heights').innerHTML=methods.map(r=>{
+  const error=Math.abs(r.height-current.height);
+  const label=error<1e-10?'&lt; 1e-10':error.toExponential(3);
+  return `<tr><td>${r.method}</td><td>${fmt(r.height)}</td><td>${label}</td></tr>`;
+ }).join('');
+ $('testDrag').selectedIndex=$('drag').selectedIndex;
  $('failure').textContent='At k = '+current.k+' s⁻¹, absolute height error = |'+fmt(data.prediction)+' − '+fmt(current.height)+'| = '+fmt(Math.abs(data.prediction-current.height))+' m against the exact solution.';
  draw();
 }
@@ -142,7 +155,7 @@ function draw(){
  $('tick').setAttribute('aria-valuetext',fmt(t)+' seconds');
  $('readout').textContent='Vacuum (x, y) = ('+fmt(x)+', '+fmt(y)+') m. Selected = ('+fmt(u)+', '+fmt(v)+') m.'+(landed?' Landed at '+fmt(time)+' s.':'');
  const k=current.k;
- $('force').textContent=landed?'Flight ended. Step back to inspect acceleration.':
+ $('force').textContent=landed?'Flight ended. Move the slider back to inspect acceleration.':
  'v = ('+fmt(vx)+', '+fmt(vy)+') m/s. aₓ = −'+k+' × '+fmt(vx)+' = '+fmt(-k*vx)+' m/s². aᵧ = −9.81 − '+k+' × ('+fmt(vy)+') = '+fmt(-9.81-k*vy)+' m/s².';
 }
 function pause(){cancelAnimationFrame(frame);frame=null}
@@ -163,6 +176,11 @@ $('play').onclick=play;$('pause').onclick=pause;
 $('replay').onclick=()=>{$('tick').value=0;play()};
 $('step').onclick=()=>{pause();$('tick').stepUp();draw()};
 $('tick').oninput=()=>{pause();draw()};
+$('testDrag').innerHTML=$('drag').innerHTML;
+$('testDrag').onchange=()=>{
+ $('drag').selectedIndex=$('testDrag').selectedIndex;
+ select();
+};
 $('drag').onchange=$('solver').onchange=select;
 $('why').oninput=e=>e.target.setCustomValidity('');
 $('guess').onsubmit=e=>{

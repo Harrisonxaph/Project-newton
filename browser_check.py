@@ -155,6 +155,15 @@ with sync_playwright() as pw:
                 assert page.locator('#metrics tr').count() == 2
                 check()
         assert '6.588' in page.inner_text('#failure')
+        assert page.locator('#heights tr').count() == 3
+        assert page.input_value('#testDrag') == page.input_value('#drag')
+        page.select_option('#testDrag', index=0)
+        assert page.inner_text('#heights').count('< 1e-10') == 3
+        assert page.input_value('#drag').startswith('0 ·')
+        page.select_option('#testDrag', index=2)
+        assert '6.588' in page.inner_text('#heights')
+        check()
+        page.locator('#lab section').nth(2).screenshot(path=f'/tmp/model-{width}.png')
         page.locator('#lab section').first.screenshot(path=f'/tmp/flight-{width}.png')
         page.locator('#lab section').nth(1).screenshot(path=f'/tmp/solver-{width}.png')
         for summary in page.locator('summary').all():

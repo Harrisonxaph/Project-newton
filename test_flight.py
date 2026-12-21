@@ -49,3 +49,11 @@ class Flight(unittest.TestCase):
         self.assertAlmostEqual(self.data['prediction'], 12.38)
         np.testing.assert_allclose([c['height'] for c in self.data['cases']],
                                    [12.38, 9.128405, 5.792269], atol=1e-6)
+
+    def test_same_time_height_comparison(self):
+        for case in self.data['cases']:
+            for run in case['runs']:
+                t, _, height, _, _ = run['path'][40]
+                self.assertEqual(t, 2.)
+                self.assertAlmostEqual(height, run['height'])
+                self.assertLessEqual(abs(height-case['height']), run['error']+1e-12)
