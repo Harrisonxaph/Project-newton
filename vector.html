@@ -170,8 +170,10 @@ $('condition').onchange=observe;
 $('quiz').onchange=()=>{$('grade').textContent=''};
 $('quiz').onsubmit=e=>{
  e.preventDefault();
- const mark=ok=>ok?'Correct. ':'Try again. ';
+ let correct=0;
+ const mark=ok=>{if(ok)correct++;return ok?'Correct. ':'Try again. '};
  $('grade').textContent=mark($('effect').selectedIndex===1)+'A late error pulls the far end of the line in t², changing extrapolation. '+mark($('fix').selectedIndex===2)+'Calibration removes a known offset. Faster arithmetic preserves faulty readings.';
+ academy.complete(correct===2);
 };
 $('reset').onclick=()=>{
  document.querySelectorAll('form').forEach(f=>f.reset());

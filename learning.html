@@ -186,8 +186,10 @@ $('guess').onsubmit=e=>{
 $('quiz').onchange=()=>$('grade').textContent='';
 $('quiz').onsubmit=e=>{
  e.preventDefault();
- const mark=ok=>ok?'Correct. ':'Try again. ';
+ let correct=0;
+ const mark=ok=>{if(ok)correct++;return ok?'Correct. ':'Try again. '};
  $('grade').textContent=mark($('bound').selectedIndex===2)+'20 × tanh(wx) cannot exceed 20 m. '+mark($('control').selectedIndex===1)+'Change only momentum to isolate its effect.';
+ academy.complete(correct===2);
 };
 $('reset').onclick=()=>{
  document.querySelectorAll('form').forEach(f=>f.reset());

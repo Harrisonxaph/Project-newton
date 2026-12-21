@@ -32,6 +32,8 @@ with sync_playwright() as pw:
                 .every(e=>!e.offsetWidth || (e.offsetWidth>=44 && e.offsetHeight>=44))""")
         check()
         page.keyboard.press('Tab')
+        assert page.evaluate('document.activeElement.textContent') == '← Academy'
+        page.keyboard.press('Tab')
         assert page.evaluate('document.activeElement.id') == 'choice'
         page.keyboard.press('End')
         page.keyboard.press('Tab')

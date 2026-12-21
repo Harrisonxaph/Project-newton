@@ -197,8 +197,10 @@ $('guess').onsubmit=e=>{
 $('quiz').onchange=()=>$('grade').textContent='';
 $('quiz').onsubmit=e=>{
  e.preventDefault();
- const mark=correct=>correct?'Correct. ':'Try again. ';
+ let correct=0;
+ const mark=ok=>{if(ok)correct++;return ok?'Correct. ':'Try again. '};
  $('grade').textContent=mark($('fix').selectedIndex===2)+'Model drag or train across drag rates and validate on new conditions. '+mark($('apex').selectedIndex===1)+'At the apex vᵧ = 0 while vₓ remains positive. Gravity still acts.';
+ academy.complete(correct===2);
 };
 $('reset').onclick=()=>{
  pause();document.querySelectorAll('form').forEach(f=>f.reset());

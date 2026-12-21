@@ -22,7 +22,10 @@ Keep the M1 calculations and add an offline lesson with prediction, inspection, 
 ## M5 • merged
 - M5. Symbolic regression and SymPy. Compare supplied features with discovered expressions and test unfamiliar conditions.
 
-## M6 • final milestone in review
+## M6 • merged
 - M6. Orbital motion, numerical error, physical constraints and unseen worlds. Track experiments and demonstrate independent tool selection.
 
 A future live Python backend is optional. Do not introduce it during M1.
+
+## M7 • Academy dashboard and installation · in review
+- Link the six lessons from a Pages-compatible homepage. Include browser-local progress, assessed completion, resume, install metadata and offline caching. Keep individual HTML lessons self-contained. No publishing or hosting changes.

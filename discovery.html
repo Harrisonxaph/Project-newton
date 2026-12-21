@@ -175,8 +175,10 @@ $('transfer').onsubmit=e=>{
 $('quiz').onchange=()=>$('grade').textContent='';
 $('quiz').onsubmit=e=>{
  e.preventDefault();
- const mark=ok=>ok?'Correct. ':'Try again. ';
+ let correct=0;
+ const mark=ok=>{if(ok)correct++;return ok?'Correct. ':'Try again. '};
  $('grade').textContent=mark($('evidence').selectedIndex===2)+'A second gravity tests the missing variable. '+mark($('operator').selectedIndex===1)+'A product alone cannot add the initial displacement from motion at v₀.';
+ academy.complete(correct===2);
 };
 $('reset').onclick=()=>{
  document.querySelectorAll('form').forEach(f=>f.reset());

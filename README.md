@@ -1,3 +1,7 @@
+# Project Newton · AI Engineering Academy
+
+Open index.html to browse all six experiments. For shared progress and offline installation use HTTPS or serve locally with `python -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/. See M7 below.
+
 # Newton • 01 / Free fall
 
 A mobile-first experiment about feature engineering. Open Newton.html in a JavaScript-enabled browser. No account, external assets or Python installation needed for replay. If a file viewer disables scripts, serve this folder locally with python -m http.server 8000 --bind 127.0.0.1 and open http://127.0.0.1:8000/Newton.html on that computer.
@@ -28,7 +32,7 @@ Read AGENTS.md and CODEX.md for development rules and milestone scope.
 
 M1 merged. Predict on Earth, inspect synchronized drops and feature rows, practice Python, then answer both transfer questions to unlock the Moon. The journal stores free text and results locally when possible. Avoid personal information. Reset clears this lesson’s record. Playback uses larger jumps with reduced motion. Step always advances one saved sample up to the endpoint.
 
-M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) merged. M5 (symbolic regression) merged. M6 (orbital generalisation) is the final milestone in review.
+M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) merged. M5 (symbolic regression) merged. M6 (orbital generalisation) merged. M7 (academy dashboard and installation) is in review.
 
 ## M1 verification
 
@@ -128,4 +132,20 @@ The point satellite starts at radius 10,000 km with circular speed √(μ/r). Th
 
 [Orbit replay](docs/orbit-375.png) · [Mars transfer](docs/transfer-390.png)
 
-The planned roadmap ends with M6. Further development requires a new scope.
+## M7 / Dashboard and installation
+
+The repository root is ready for GitHub Pages with relative links and .nojekyll. No server build, API or account is required for learners. Hosting must be enabled separately. Only the generated Newton*.html pages are lessons. Keep the homepage, manifest, sw.js and icons alongside them.
+
+On iPhone or iPad, open the hosted homepage in Safari, use Share → Add to Home Screen and launch the installed app online until Offline ready appears. Browsers can evict data. Safari and the installed app may use separate storage. File viewers may restrict scripts, storage or navigation. Direct file access cannot install the service worker.
+
+### Three minutes in the academy
+
+1. Open lesson 04. Predict the first update, select tanh and jump to update 30.
+2. Return via Academy and choose Resume. Verify the step and activation. Compare the three seeds.
+3. Answer both final questions correctly and return home. The completion indicator survives reloads. Lesson resets clear that lesson’s result. In lesson 01 reset to retry its transfer questions.
+
+The app saves submitted opening predictions, including the explanation, and selected experiment controls in localStorage. Avoid personal information. Resume restores the main experiment, not every detail panel, scroll position or transfer answer. Completion records a successful final pair of answers, independent of ungraded explanations. M1 and M6 retain their own journals. Use the same browser and origin. With storage blocked, lessons still work but cross-page progress is unavailable.
+
+Edit index.html, academy.js and worker.js directly. Run python build.py after changes to regenerate the lessons and versioned sw.js. Existing service workers update after older tabs close. Run python browser_check.py and python academy_check.py with Playwright and Chromium. The latter serves a temporary Pages-style subdirectory, stops the server and checks offline routing, resume, grading and reset. Actual Safari installation remains unverified.
+
+[Phone dashboard](docs/home-375.png) · [Tablet dashboard](docs/home-820.png)

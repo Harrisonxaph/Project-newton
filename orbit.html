@@ -234,8 +234,10 @@ $('guess').onsubmit=e=>{
 };
 $('transfer').onsubmit=e=>{
  e.preventDefault();if(!valid('reason'))return;
- const mark=ok=>ok?'Correct. ':'Try again. ';
+ let correct=0;
+ const mark=ok=>{if(ok)correct++;return ok?'Correct. ':'Try again. '};
  $('grade').textContent=mark($('period').selectedIndex===1)+'Lower μ gives a longer period. '+mark($('tool').selectedIndex===2)+'The exact formula uses the new μ directly. Your explanation — '+$('reason').value;
+ academy.complete(correct===2);
  const mars=data.worlds[1];
  $('comparison').textContent='Mars μ = '+mars.mu+' km³/s². Exact T = '+fmt(mars.period)+' s. Frozen prediction = '+fmt(data.prediction)+' s. Absolute error = '+fmt(Math.abs(mars.period-data.prediction))+' s.';
  if($('worldLabel').hidden)$('world').selectedIndex=0;
