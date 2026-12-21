@@ -184,6 +184,8 @@ with sync_playwright() as pw:
         page.fill('#why', 'Too short a drop.')
         page.press('#guess button', 'Enter')
         assert '0.395805' in page.inner_text('#update')
+        assert '0.1361434' in page.inner_text('#progress')
+        assert '5.588 m' in page.inner_text('#initial')
         page.press('#step', 'ArrowRight')
         assert page.inner_text('#counter') == '2 / 30'
         page.click('#prev')

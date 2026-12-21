@@ -46,6 +46,9 @@ class Learning(unittest.TestCase):
                     velocity = grad + (.8*velocity if key == 'optimiser' else 0)
                     w -= .3*velocity
                     self.assertAlmostEqual(w, s['after'])
+                    updated = (np.tanh(w*x) if key == 'activation' else w*x) - y
+                    check = np.abs(updated) if key == 'loss' else updated**2
+                    self.assertAlmostEqual(s['new_loss'], check.mean())
 
     def test_extrapolation(self):
         for run in self.lab['runs']:

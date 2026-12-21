@@ -28,7 +28,7 @@ Read AGENTS.md and CODEX.md for development rules and milestone scope.
 
 M1 merged. Predict on Earth, inspect synchronized drops and feature rows, practice Python, then answer both transfer questions to unlock the Moon. The journal stores free text and results locally when possible. Avoid personal information. Reset clears this lesson’s record. Playback uses larger jumps with reduced motion. Step always advances one saved sample up to the endpoint.
 
-M2 merged. M3 merged and covers drag and solvers, M4 gradient training, M5 symbolic regression and M6 orbital generalisation. All remain future work.
+M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) is in review. M5 (symbolic regression) and M6 (orbital generalisation) are planned.
 
 ## M1 verification
 
@@ -78,7 +78,7 @@ M4 is ready for review, covering PyTorch gradient steps and controlled optimisat
 
 ## 04 / Gradient steps
 
-Open Newton-04.html directly or use the link from lesson 03. PyTorch is needed only for development. The CPU wheel command above was tested on Linux x86-64 with Python 3.12. On macOS use the standard PyPI torch package. Edit learning.py and learning.html, then rebuild. The browser replays saved traces offline and reset clears the session.
+Open Newton-04.html directly or use the link from lesson 03. PyTorch is needed only for development. The CPU wheel was tested on Linux x86-64 with Python 3.12. On macOS use the standard PyPI torch package. Edit learning.py and learning.html, then rebuild. The browser replays saved traces offline and reset clears the session.
 
 ### Three minutes with one neuron
 

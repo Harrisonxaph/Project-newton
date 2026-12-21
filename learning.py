@@ -25,7 +25,9 @@ def train(start, x, target, change):
     for _ in range(30):
         before = w.item()
         loss, grad = update(w, x, target, activation, loss_fn, optimiser)
-        steps.append(dict(w=before, loss=loss, grad=grad, after=w.item()))
+        with torch.no_grad():
+            new_loss = loss_fn(activation(w * x), target).item()
+        steps.append(dict(w=before, loss=loss, grad=grad, after=w.item(), new_loss=new_loss))
     return steps
 
 
