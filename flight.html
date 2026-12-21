@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newton 03 · Projectile motion</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:16px;max-width:780px;background:#101b28;color:#f5f6ef;font:16px/1.5 system-ui}
+a,small,summary{color:#96efd3}
+a,summary{display:block;padding:11px 0;cursor:pointer}
+small{font-weight:bold;letter-spacing:.08em}
+h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.04em}
+h1,h2{line-height:1.15;margin:12px 0}
+h2{font-size:22px}
+p,li{color:#cedbea}
+section{padding:16px;border:1px solid #435b72;border-radius:16px;margin:18px 0;background:#19293b}
+button,select,textarea{font:inherit;color:white;background:#253a50;max-width:100%;border:1px solid #7894af;border-radius:10px;padding:10px;min-height:46px;margin:6px 0}
+button{color:#102334;background:#96efd3;cursor:pointer;font-weight:bold}
+textarea,select{width:100%;display:block}
+label{display:block;margin:10px 0}
+:focus-visible{outline:3px solid #ffcb86;outline-offset:3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;background:#101b28;padding:10px}
+table{width:100%;font-size:14px;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 2px;border-bottom:1px solid #425970}
+th:first-child,td:first-child{text-align:left}
+caption{text-align:left;color:#96efd3;padding:8px 0}
+output{display:block;color:#ffcb86;overflow-wrap:anywhere}
+svg{display:block;width:100%;max-height:300px}
+@media(max-width:450px){body{padding:12px}section{padding:12px}}
+input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}svg{background:#101b28;border-radius:12px}#readout{font-variant-numeric:tabular-nums}button{margin-right:4px}
+</style>
+<a href="Newton-02.html">← 02 / Loops and sensors</a>
+<main>
+<small>NEWTON &nbsp; / &nbsp; 03 &nbsp; • &nbsp; PROJECTILE MOTION</small>
+<h1>Where will the ball land?</h1>
+<p>Launch from level ground at 12 m/s right and 16 m/s up. Keep gravity at 9.81 m/s². Add still air with drag proportional to velocity. No wind, lift or bounce.</p>
+<section>
+<small>01 &nbsp; / &nbsp; PREDICT</small>
+<form id="guess">
+<label>Compared with a vacuum, where will the same ball land with drag?
+<select id="pick" required><option value="">Choose…</option><option>Closer</option><option>Same place</option><option>Farther</option></select></label>
+<label>What happens to horizontal speed?
+<textarea required id="why" maxlength="400"></textarea></label>
+<button>Compare flights</button>
+</form>
+<output id="feedback" tabindex="-1"></output>
+</section>
+<div id="lab" hidden>
+<section>
+<small>02 &nbsp; / &nbsp; OBSERVE</small>
+<h2>One launch, two paths</h2>
+<label>Drag rate k (per second)
+<select id="drag"><option>0 · Vacuum control</option><option selected>0.2 · Light drag</option><option>0.5 · Stronger drag</option></select></label>
+<svg id="plot" viewBox="0 0 350 192" role="img" aria-label="Height against horizontal distance. Flight positions and landing distances follow."></svg>
+<p>– – Vacuum ○ &nbsp; / &nbsp; <span style="color:#96efd3">━ Selected ●</span></p>
+<label>Flight time <strong id="clock"></strong><input id="tick" type="range" min="0" value="0"></label>
+<button id="play">Play</button><button id="pause">Pause</button><button id="step">Step</button><button id="replay">Replay</button>
+<p id="readout"></p>
+<output id="landing"></output>
+<p>Positions in metres at the same time. Each path stops at its own ground crossing. Step advances 0.05 s or to the final impact.</p>
+<details><summary>Inspect acceleration at this instant</summary>
+<p>Right and up are positive. Velocity changes by a = (−k vₓ, −g − k vᵧ). During descent vᵧ is negative, so vertical drag points up.</p><p id="force"></p></details>
+</section>
+<section>
+<small>03 &nbsp; / &nbsp; INSPECT</small>
+<h2>Can we trust the solver?</h2>
+<p>SciPy solve_ivp advances position and velocity in adaptive steps. Switch methods while keeping drag, launch and tolerances fixed. Both paths above use the selected solver.</p>
+<label>Replay solver<select id="solver"><option>RK45</option><option>DOP853</option></select></label>
+<table><caption id="caption"></caption>
+<thead><tr><th>Solver</th><th>Calls</th><th>Max Δ (m)</th><th>Range (m)</th></tr></thead><tbody id="metrics"></tbody></table>
+<p>Calls count derivative evaluations including interpolation work, not elapsed time. Max Δ is the largest position difference from the exact solution at 101 shared times from 0 to 2 s.</p>
+<p>Δ = √((x − x exact)² + (y − y exact)²). A value of 4e−6 m means four millionths of a metre. Relative tolerance 10⁻⁶ and absolute tolerance 10⁻⁹ guide local steps, not total error.</p>
+<p>RK45 is a useful starting point for smooth motion. Try higher-order DOP853 for tight precision requirements. More calls do not guarantee smaller error. When a closed formula exists, it can replace integration.</p>
+<div id="sources"></div>
+</section>
+<section>
+<small>04 &nbsp; / &nbsp; EXPLAIN</small>
+<h2>When the training world changes</h2>
+<p>scikit-learn learned height from five clean vacuum samples at 0, 0.25, 0.5, 0.75 and 1 s. The engineer supplied t and t² and fixed launch height at zero. Freeze the coefficients and test at 2 s, outside training.</p>
+<p id="fit"></p>
+<output id="failure"></output>
+<p>Change drag above. The learned formula has no air input. A more precise solver cannot supply missing physics to a frozen model.</p>
+<div id="model"></div>
+</section>
+<section>
+<small>05 &nbsp; / &nbsp; TRANSFER</small>
+<h2>A new atmosphere</h2>
+<form id="quiz">
+<label>Both solvers match the air solution within a millimetre. The model misses by metres. What should you change first?
+<select id="fix" required><option value="">Choose…</option><option>Tighten solver tolerance</option><option>Include drag in the model</option><option>Replay more slowly</option></select></label>
+<label>At the highest point, which drag component remains for k &gt; 0?
+<select id="apex" required><option value="">Choose…</option><option>Horizontal only</option><option>Vertical only</option><option>Neither</option></select></label>
+<button>Check reasoning</button>
+</form><output id="grade"></output>
+<details><summary>Python practice</summary>Write acceleration(vx, vy, k) in your editor. Check a falling ball.
+<pre>import numpy as np
+np.testing.assert_allclose(
+    acceleration(10, -4, 0.5),
+    [-5, -7.81])</pre>
+<details><summary>Worked solution</summary><pre>def acceleration(vx, vy, k):
+    ax = -k * vx
+    ay = -9.81 - k * vy
+    return ax, ay</pre>Receive both speeds and the rate. Oppose horizontal motion. Add vertical drag to gravity. Return both accelerations in m/s².</details></details>
+</section></div>
+<button id="reset">Start over</button>
+</main>
+<footer>Offline Python traces · JavaScript draws the replay and calculates displayed differences. Linear drag is an idealisation. Real balls may need quadratic drag.</footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const fmt=x=>(Math.abs(x)<1e-10?0:x).toFixed(3);
+const last=path=>path[path.length-1];
+let current,base,path,frame;
+function select(){
+ pause();
+ current=data.cases[$('drag').selectedIndex];
+ const index=$('solver').selectedIndex;
+ base=data.cases[0].runs[index].path;
+ path=current.runs[index].path;
+ $('tick').max=base.length-1;
+ $('caption').textContent='k = '+current.k+' s⁻¹ · same physics';
+ $('metrics').innerHTML=current.runs.map(r=>`<tr><td>${r.method}</td><td>${r.calls}</td><td>${r.error.toExponential(2)}</td><td>${fmt(last(r.path)[1])}</td></tr>`).join('');
+ $('landing').textContent='Vacuum '+fmt(last(base)[1])+' m at '+fmt(last(base)[0])+' s. Selected '+fmt(last(path)[1])+' m at '+fmt(last(path)[0])+' s. Range lost: '+fmt(last(base)[1]-last(path)[1])+' m.';
+ $('fit').textContent='Learned y (m) = '+fmt(data.coef[0])+' × t + ('+fmt(data.coef[1])+') × t². At t = 2 s the estimate is '+fmt(data.prediction)+' m.';
+ $('failure').textContent='At k = '+current.k+' s⁻¹, absolute height error = |'+fmt(data.prediction)+' − '+fmt(current.height)+'| = '+fmt(Math.abs(data.prediction-current.height))+' m against the exact solution.';
+ draw();
+}
+function draw(){
+ const i=+$('tick').value;
+ const [t,x,y]=base[i];
+ const [time,u,v,vx,vy]=path[i]||last(path);
+ const landed=t>=last(path)[0];
+ const X=a=>32+7.5*a,Y=a=>155-7.5*a;
+ let s='<g fill="#c6d3e2" font-size="13"><text x="10" y="17">Height (m)</text><text x="230" y="17">Distance (m)</text>';
+ for(let a=0;a<=15;a+=5)s+=`<path stroke="#425970" d="M32 ${Y(a)}h300"/><text x="6" y="${Y(a)+4}">${a}</text>`;
+ for(let a=0;a<=40;a+=10)s+=`<text x="${X(a)-6}" y="178">${a}</text>`;
+ function line(points,color,dash){
+  return `<polyline points="${points.map(([,a,b])=>X(a)+','+Y(b)).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dash}"/>`;
+ }
+ $('plot').innerHTML=s+'</g>'+line(base,'white','5 4')+line(path,'#96efd3','none')+
+ `<circle cx="${X(x)}" cy="${Y(y)}" r="7" stroke="white" fill="none" stroke-width="2"/><circle cx="${X(u)}" cy="${Y(v)}" r="4" fill="#96efd3"/>`;
+ $('clock').textContent=fmt(t)+' s';
+ $('tick').setAttribute('aria-valuetext',fmt(t)+' seconds');
+ $('readout').textContent='Vacuum (x, y) = ('+fmt(x)+', '+fmt(y)+') m. Selected = ('+fmt(u)+', '+fmt(v)+') m.'+(landed?' Landed at '+fmt(time)+' s.':'');
+ const k=current.k;
+ $('force').textContent=landed?'Flight ended. Step back to inspect acceleration.':
+ 'v = ('+fmt(vx)+', '+fmt(vy)+') m/s. aₓ = −'+k+' × '+fmt(vx)+' = '+fmt(-k*vx)+' m/s². aᵧ = −9.81 − '+k+' × ('+fmt(vy)+') = '+fmt(-9.81-k*vy)+' m/s².';
+}
+function pause(){cancelAnimationFrame(frame);frame=null}
+function play(){
+ pause();
+ if(+$('tick').value===base.length-1)$('tick').value=0;
+ const start=+$('tick').value, now=performance.now();
+ const stride=matchMedia('(prefers-reduced-motion: reduce)').matches?5:1;
+ function advance(stamp){
+  const elapsed=Math.max(0,stamp-now)/1000;
+  const n=elapsed>=last(base)[0]-base[start][0]?base.length-1:start+stride*Math.floor(elapsed/(.05*stride));
+  if(n!==+$('tick').value){$('tick').value=n;draw()}
+  if(n<base.length-1)frame=requestAnimationFrame(advance);
+ }
+ draw();frame=requestAnimationFrame(advance);
+}
+$('play').onclick=play;$('pause').onclick=pause;
+$('replay').onclick=()=>{$('tick').value=0;play()};
+$('step').onclick=()=>{pause();$('tick').stepUp();draw()};
+$('tick').oninput=()=>{pause();draw()};
+$('drag').onchange=$('solver').onchange=select;
+$('why').oninput=e=>e.target.setCustomValidity('');
+$('guess').onsubmit=e=>{
+ e.preventDefault();
+ if(!$('why').value.trim()){
+  $('why').setCustomValidity('Explain your prediction.');
+  return $('why').reportValidity();
+ }
+ $('guess').hidden=true;$('lab').hidden=false;
+ $('feedback').textContent='You chose '+$('pick').value+'. '+($('pick').selectedIndex===1?'Correct. ':'Compare the ranges. ')+'Drag reduces horizontal speed and shortens this flight. Your reasoning — '+$('why').value;
+ select();$('feedback').focus();
+};
+$('quiz').onchange=()=>$('grade').textContent='';
+$('quiz').onsubmit=e=>{
+ e.preventDefault();
+ const mark=correct=>correct?'Correct. ':'Try again. ';
+ $('grade').textContent=mark($('fix').selectedIndex===2)+'Model drag or train across drag rates and validate on new conditions. '+mark($('apex').selectedIndex===1)+'At the apex vᵧ = 0 while vₓ remains positive. Gravity still acts.';
+};
+$('reset').onclick=()=>{
+ pause();document.querySelectorAll('form').forEach(f=>f.reset());
+ document.querySelectorAll('details').forEach(d=>d.open=false);
+ $('drag').selectedIndex=1;$('solver').selectedIndex=0;$('tick').value=0;
+ $('why').setCustomValidity('');$('feedback').textContent=$('grade').textContent='';
+ $('lab').hidden=true;$('guess').hidden=false;$('pick').focus();
+};
+const notes=[
+ ['SciPy · solve_ivp','Accept drag and method.','Define the rate function.','Unpack position and velocity.','Return velocity and acceleration.','Define the landing event.','Use height as its zero.','Detect downward crossings only.','Stop at impact.','Integrate up to 5 s from launch.','Choose solver, event and interpolation.','Set both tolerances.','Check for an event.','Reject incomplete flights.','Return the trace.'],
+ ['NumPy · exact reference','Accept time and drag.','Handle zero drag separately.','Apply constant acceleration.','Compute (1 − exp(−kt))/k accurately.','Integrate the decaying velocities to get x and y.'],
+ ['NumPy · numerical error','Receive solver output and drag.','Build 101 equally spaced times.','Interpolate both coordinates.','Take Euclidean distance from the formula at each time.','Return the largest error.'],
+ ['scikit-learn · LinearRegression','Define training.','Choose five times.','Stack t and t² as columns.','Use vacuum heights only.','Fit by least squares with zero intercept.']
+];
+notes.forEach(([name,...lines],i)=>{
+ const detail=document.createElement('details');
+ detail.innerHTML='<summary>'+name+' · Python by line</summary><pre></pre><ol>'+lines.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+ detail.querySelector('pre').textContent=data.code[i];
+ $(i===3?'model':'sources').append(detail);
+});
+</script></html>

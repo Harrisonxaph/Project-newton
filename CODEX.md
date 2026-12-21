@@ -9,12 +9,14 @@ Read README.md and AGENTS.md. Inspect the existing vertical slice before editing
 4. Add a small Python practice task to implement the feature transformation independently. Provide optional hints, a shape test and a worked solution hidden until requested. Do not execute arbitrary user code in the browser.
 5. Verify both worlds, controls, reset, keyboard operation and no horizontal overflow at 375, 390 and 820 px. Run python -m unittest -v and python build.py. Test with network disabled. Report changed files, results, limitations and a 3-minute learner walkthrough. Stop before M2.
 
-## M2 • implementation for review
+## M2 • merged
 - M2. Python loops vs NumPy vectorisation. Check identical values, repeated timings and hardware labels. Add Pandas sensor errors and a clean holdout.
 Keep the M1 calculations and add an offline lesson with prediction, inspection, explanation and transfer. Record raw trials separately so rebuilding does not change benchmark results.
 
-## Later milestones
+## M3 • implementation for review
 - M3. SciPy projectile motion with drag. Change one physical assumption, compare solvers and investigate model failure.
+
+## Later milestones
 - M4. PyTorch gradient steps, loss, activation and optimiser comparisons. Match initial weights, use repeated seeds and inspect a single update.
 - M5. Symbolic regression and SymPy. Compare supplied features with discovered expressions and test unfamiliar conditions.
 - M6. Orbital motion, numerical error, physical constraints and unseen worlds. Track experiments and demonstrate independent tool selection.
