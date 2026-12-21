@@ -32,7 +32,7 @@ Read AGENTS.md and CODEX.md for development rules and milestone scope.
 
 M1 merged. Predict on Earth, inspect synchronized drops and feature rows, practice Python, then answer both transfer questions to unlock the Moon. The journal stores free text and results locally when possible. Avoid personal information. Reset clears this lesson’s record. Playback uses larger jumps with reduced motion. Step always advances one saved sample up to the endpoint.
 
-M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) merged. M5 (symbolic regression) merged. M6 (orbital generalisation) merged. M7 (academy dashboard and installation) is in review.
+M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) merged. M5 (symbolic regression) merged. M6 (orbital generalisation) merged. M7 (academy dashboard and installation) merged. M8 (guided learning) is in review.
 
 ## M1 verification
 
@@ -149,3 +149,21 @@ The app saves submitted opening predictions, including the explanation, and sele
 Edit index.html, academy.js and worker.js directly. Run python build.py after changes to regenerate the lessons and versioned sw.js. Existing service workers update after older tabs close. Run python browser_check.py and python academy_check.py with Playwright and Chromium. The latter serves a temporary Pages-style subdirectory, stops the server and checks offline routing, resume, grading and reset. Actual Safari installation remains unverified.
 
 [Phone dashboard](docs/home-375.png) · [Tablet dashboard](docs/home-820.png)
+
+## M8 / Guided learning
+
+Start with Free fall. Basic multiplication, reading a graph and a willingness to predict are enough to begin. Each lesson has a three-step worked example followed by a different calculation, a Python expression to complete and an optional hint. Answers are checked locally against fixed examples. No arbitrary Python runs in the browser.
+
+Completion still requires both final questions correct. A mastery mark also requires a correct practice number and expression in the same submission. The two checks can be passed in either order. The mark represents these specific exercises, not independent programming proficiency. Older completions remain valid. Reset clears both marks for that lesson.
+
+### First three minutes
+
+1. Open lesson 01 and predict which feature will extrapolate better. A feature is an input to a model.
+2. Scrub from the final training point at 2 s to 3 s. Compare the simulated and predicted distances. Inspect how the input changes.
+3. Step through the worked calculation, then try the new gravity and complete the Python expression. Explain why the two models behave differently before attempting the Moon questions.
+
+Lesson 02 replays the five sensor samples. Lesson 04 links the input, weight and activation of one neuron to the current recorded update. Select a different observation to see its prediction before the update. Lesson 05 animates the test curves. All six lessons allow manual inspection without playback.
+
+Edit guides.py, guide.js and guide.css and rebuild with python build.py. The regular unit, browser and academy checks include M8. Chromium checks use phone and tablet viewports. Real iOS and assistive technology testing remain outstanding.
+
+[Guided calculation](docs/guide-375.png) · [Interactive neuron](docs/update-820.png)

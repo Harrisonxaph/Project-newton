@@ -30,6 +30,39 @@ with sync_playwright() as pw:
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             assert page.evaluate("""[...document.querySelectorAll('input,textarea,button,select,summary')]
                 .every(e=>!e.offsetWidth || (e.offsetWidth>=44 && e.offsetHeight>=44))""")
+        def playback(first):
+            buttons = page.locator('.timeline button')
+            buttons.nth(2).click()
+            assert page.inner_text('.timeline span').startswith(str(first)+' /')
+            buttons.first.click()
+            page.wait_for_function('''n => parseInt(document.querySelector(
+                '.timeline span').textContent) > n''', arg=first, timeout=3000)
+            buttons.nth(1).click()
+            check()
+
+        def practice(answer, option):
+            page.locator('#guide .pager button').last.click()
+            assert '2 / 3' in page.inner_text('.walk')
+            page.locator('#guide .pager button').last.click()
+            assert '3 / 3' in page.inner_text('.walk')
+            page.click('#guide .hint')
+            page.fill('#quantity', '99')
+            page.select_option('#expression', value=str(option))
+            page.press('#quantity', 'Enter')
+            assert 'Recheck the calculation' in page.inner_text('.outcome')
+            assert 'Mastered' not in page.inner_text('#academyStatus')
+            page.fill('#quantity', answer)
+            page.select_option('#expression', value=str((option+1)%3))
+            page.press('#quantity', 'Enter')
+            assert 'Recheck the Python' in page.inner_text('.outcome')
+            assert 'Mastered' not in page.inner_text('#academyStatus')
+            page.select_option('#expression', value=str(option))
+            page.press('#quantity', 'Enter')
+            assert 'Practice passed' in page.inner_text('.outcome')
+            if width != 375:
+                assert 'Mastered' in page.inner_text('#academyStatus')
+            check()
+
         check()
         page.keyboard.press('Tab')
         assert page.evaluate('document.activeElement.textContent') == '← Academy'
@@ -90,6 +123,8 @@ with sync_playwright() as pw:
             assert 'unavailable' in page.inner_text('#storage')
         page.click('#switch')
         assert 'Earth' in page.inner_text('#heading')
+        practice('36', 1)
+        page.locator('#guide').screenshot(path=f'/tmp/guide-{width}.png')
         page.click('#clear')
         assert page.is_hidden('#results') and not page.input_value('#reason')
         page.reload()
@@ -138,6 +173,9 @@ with sync_playwright() as pw:
             assert page.inner_text('#grade').count(expected) == 2
             if width != 375:
                 assert ('Complete' in page.inner_text('#academyStatus')) == (expected == 'Correct.')
+        playback(1)
+        assert 'sensor' in page.inner_text('#sampleInfo')
+        practice('2', 0)
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
         page.click('a[href="Newton-03.html"]')
@@ -188,6 +226,7 @@ with sync_playwright() as pw:
         assert page.inner_text('#grade').count('Correct.') == 2
         if width != 375:
             assert ('Complete' in page.inner_text('#academyStatus')) == (True)
+        practice('−12.81', 2)
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
         page.click('a[href="Newton-04.html"]')
@@ -199,6 +238,11 @@ with sync_playwright() as pw:
         assert '0.395805' in page.inner_text('#update')
         assert '0.1361434' in page.inner_text('#progress')
         assert '5.588 m' in page.inner_text('#initial')
+        page.locator('#network button').last.click()
+        assert '5.588 m' in page.inner_text('#signal')
+        page.select_option('#signalRow', index=2)
+        assert '1.397 m' in page.inner_text('#signal')
+        page.select_option('#signalRow', index=4)
         page.press('#step', 'ArrowRight')
         assert page.inner_text('#counter') == '2 / 30'
         page.click('#prev')
@@ -226,6 +270,9 @@ with sync_playwright() as pw:
         assert page.inner_text('#grade').count('Correct.') == 2
         if width != 375:
             assert ('Complete' in page.inner_text('#academyStatus')) == (True)
+        playback(1)
+        assert page.inner_text('.timeline span') == page.inner_text('#counter')
+        practice('0,7', 1)
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
         page.click('a[href="Newton-05.html"]')
@@ -262,6 +309,9 @@ with sync_playwright() as pw:
         assert page.inner_text('#grade').count('Correct.') == 2
         if width != 375:
             assert ('Complete' in page.inner_text('#academyStatus')) == (True)
+        playback(1)
+        assert int(page.input_value('#tick')) > 1
+        practice('1.5', 2)
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
         page.click('a[href="Newton-06.html"]')
@@ -307,6 +357,7 @@ with sync_playwright() as pw:
             assert ('Complete' in page.inner_text('#academyStatus')) == (True)
         assert '30360.860' in page.inner_text('#comparison')
         page.locator('#lab section').nth(3).screenshot(path=f'/tmp/transfer-{width}.png')
+        practice('3', 0)
         page.click('#mars')
         assert 'Mars' in page.inner_text('#heading')
         page.click('#save')

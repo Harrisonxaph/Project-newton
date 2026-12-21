@@ -53,9 +53,13 @@ def run(g):
 
 
 def render(source, number, data):
+    from guides import exercises
     template = (ROOT / source).read_text(encoding='utf8')
     payload = json.dumps(data, allow_nan=False).replace('<', r'\u003c')
     script = (ROOT / 'academy.js').read_text().replace('/*LESSON*/', str(number))
+    example = json.dumps(exercises()[number-1], allow_nan=False)
+    script += '\n' + (ROOT / 'guide.js').read_text() + '\nconst exercise=' + example + ';'
+    template = template.replace('</style>', (ROOT / 'guide.css').read_text() + '</style>')
     nav = """<nav aria-label="Academy" style="display:flex;align-items:center;justify-content:space-between">
 <a style="display:block;padding:11px 0;color:#96efd3" href="index.html">← Academy</a>
 <span id="academyStatus" role="status"></span></nav>"""

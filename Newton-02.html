@@ -29,6 +29,25 @@ caption{text-align:left;color:#96efd3;padding:8px 0}
 output{display:block;color:#ffcb86;overflow-wrap:anywhere}
 svg{display:block;width:100%;max-height:300px}
 @media(max-width:450px){body{padding:12px}section{padding:12px}}
+#guide{background:#19293b;border:1px solid #477565;border-radius:16px;margin:18px 0;padding:16px}
+#guide .walk{border-left:3px solid #96efd3;padding:8px 12px;color:#cedbea;background:#101b28}
+#guide .walk p{color:#ffcb86;font-size:1.12rem;font-variant-numeric:tabular-nums}
+#guide .pager{display:flex;justify-content:space-between;margin-top:8px}
+#guide button:disabled{opacity:.5;cursor:default}
+#guide input,#guide select{display:block;width:100%;margin:8px 0;min-height:46px;color:white;background:#253a50;border:1px solid #7990a7;border-radius:10px;padding:8px;font:inherit}
+#guide output{margin-top:12px;color:#ffcb86}
+#guide [hidden]{display:none}
+@media(min-width:760px){#guide{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;align-items:start}
+#guide small{grid-column:1/-1}#guide h2,#guide .walk,#guide .pager{grid-column:1}
+#guide h3{grid-area:2/2;margin:8px 0}#guide form{grid-area:3/2/6/3}}
+@media(max-width:500px){#guide{padding:12px}select,textarea,input{font-size:16px}button{touch-action:manipulation}}
+.timeline{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.timeline button{margin-right:0}
+#network{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#network button{padding:9px 2px;background:#101b28;color:#f5f6ef;font-size:15px;line-height:1.55}
+#network button[aria-pressed=true]{color:#102334;background:#96efd3}
+#network span{display:block;font-weight:400;font-variant-numeric:tabular-nums}
+#signal{display:block;padding:12px;background:#101b28;border-radius:10px;color:#ffcb86}
 </style>
 <nav aria-label="Academy" style="display:flex;align-items:center;justify-content:space-between">
 <a style="display:block;padding:11px 0;color:#96efd3" href="index.html">← Academy</a>
@@ -77,6 +96,7 @@ svg{display:block;width:100%;max-height:300px}
 <p>Return to five training times. Keep Earth gravity, zero initial speed, vacuum, t² and the same linear fit with intercept. Change only the simulated measurement error. SciPy supplies clean distances, not real sensor readings.</p>
 <label>Sensor condition
 <select id="condition"><option>Clean baseline</option><option>All readings +0.5 m</option><option>Last reading +0.5 m</option><option>First reading +0.5 m</option></select></label>
+<div id="sampleInfo"></div>
 <svg id="chart" viewBox="0 0 320 210" role="img" aria-label="Clean curve, training readings and fitted distances. Exact comparison follows."></svg>
 <div>— Clean &nbsp; · &nbsp; <span style="color:#ffcb86">– – Fit</span> &nbsp; · &nbsp; ○ Reading</div>
 <table><caption>Pandas · simulated training data</caption>
@@ -120,13 +140,14 @@ const academy = (() => {
  const status = get('academyStatus');
  const controls = [[], ['speed','tick'], ['size','condition'], ['drag','solver','tick'],
                    ['change','seed','side','step'], ['train','limit'], ['steps','method','tick']][id];
+ let practice=false;
  let snapshot = null;
  let checkpoint = null, passed = false, restoring = false;
  function unavailable(){
   status.textContent='Progress unavailable in this browser';
  }
  function display(){
-  status.textContent=passed?'✓ Complete':checkpoint?'In progress':'';
+  status.textContent=passed?(practice?'✓ Complete · Mastered':'✓ Complete'):practice?'Practice passed':checkpoint?'In progress':'';
  }
  function save(event){
   if(restoring || !checkpoint)return;
@@ -151,9 +172,15 @@ const academy = (() => {
   }catch{unavailable()}
  }
  function start(){
+  const resetGuide=installGuide(exercise,()=>{
+   practice=true;
+   display();
+   try{localStorage.setItem(key+'.practice','1')}catch{unavailable()}
+  });
   const form=get(id===1?'predict':'guess');
   let saved;
   try{
+   practice=localStorage.getItem(key+'.practice')==='1';
    passed=localStorage.getItem(key+'.done')==='1';
    display();
    snapshot=localStorage.getItem(key);
@@ -167,8 +194,9 @@ const academy = (() => {
   document.addEventListener('change',save);
   window.addEventListener('pagehide',save);
   get(id===1?'clear':'reset').addEventListener('click',()=>{
-   checkpoint=null;passed=false;
+   checkpoint=null;passed=false;practice=false;resetGuide();
    try{
+    localStorage.removeItem(key+'.practice');
     localStorage.removeItem(key);
     localStorage.removeItem(key+'.done');
     display();
@@ -199,6 +227,102 @@ const academy = (() => {
  return {start,complete};
 })();
 
+// Worked example and a separate, fixed-answer transfer exercise. No code execution.
+function installGuide(exercise, onPass) {
+ const panel=document.createElement('aside');
+ panel.id='guide';
+ panel.innerHTML=`
+ <small>GUIDED PRACTICE</small>
+ <h2>${exercise.title}</h2>
+ <div class="walk" aria-live="polite"></div>
+ <div class="pager"><button type="button">Back</button><button type="button">Next calculation</button></div>
+ <h3>Try a new case</h3>
+ <form>
+ <label>${exercise.task} (${exercise.unit})
+ <input id="quantity" required type="text" inputmode="text" maxlength="24" autocomplete="off"></label>
+ <pre></pre>
+ <label>Complete the Python line<select id="expression" required><option value="">Choose an expression…</option></select></label>
+ <p>Checks the number and code choice locally. Python is not executed here.</p>
+ <button>Check both answers</button>
+ <button type="button" class="hint">Hint</button>
+ <p hidden class="clue"></p>
+ <output class="outcome"></output>
+ </form>`;
+ const final=document.querySelector('#quiz, #transfer');
+ final.closest('section').before(panel);
+ const find=s=>panel.querySelector(s);
+ const [back,next]=panel.querySelectorAll('.pager button');
+ const field=find('input'), choice=find('select'), result=find('output');
+ find('pre').textContent=exercise.code;
+ exercise.options.forEach((value,i)=>choice.add(new Option(value,i)));
+ let index=0;
+ function step(i){
+  index=i;
+  const [title,formula,note]=exercise.steps[i];
+  find('.walk').innerHTML=`<strong>${i+1} / 3 · ${title}</strong><p>${formula}</p>${note}`;
+  back.disabled=i===0;next.disabled=i===2;
+ }
+ back.onclick=()=>step(index-1);
+ next.onclick=()=>step(index+1);
+ find('.hint').onclick=()=>{
+  find('.clue').hidden=false;
+  find('.clue').textContent=exercise.hint;
+ };
+ find('form').oninput=()=>result.textContent='';
+ find('form').onsubmit=e=>{
+  e.preventDefault();
+  const raw=field.value.trim().replace('−','-').replace(',','.');
+  const numeric=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw) && Math.abs(Number(raw)-exercise.answer)<1e-8;
+  const code=Number(choice.value)===exercise.right;
+  result.textContent=(numeric?'Calculation correct. ':'Recheck the calculation. ')+(code?'Python correct. ':'Recheck the Python expression. ');
+  if(numeric && code){
+   onPass();
+   result.textContent+='Practice passed. Both final questions also count toward mastery.';
+  }
+ };
+ function reset(){
+  step(0);find('form').reset();result.textContent='';find('.clue').hidden=true;
+ }
+ reset();
+ return reset;
+}
+
+// Advance existing discrete states only on request, preserving manual inspection.
+function timeline(host, max, seconds, render, first=0){
+ const controls=document.createElement('div');
+ controls.className='timeline';
+ controls.innerHTML='<button type="button">Play</button><button type="button">Pause</button><button type="button">Step</button><span></span>';
+ host.after(controls);
+ const [play,pause,step]=controls.querySelectorAll('button');
+ let frame,index=first;
+ function stop(){cancelAnimationFrame(frame)}
+ function show(n){
+  index=n;render(n);
+  controls.querySelector('span').textContent=' '+n+' / '+max;
+ }
+ play.onclick=()=>{
+  stop();
+  if(index===max)show(first);
+  const start=index, time=performance.now();
+  const stride=matchMedia('(prefers-reduced-motion: reduce)').matches?Math.ceil(max/10):1;
+  function advance(now){
+   const elapsed=Math.max(0,now-time)/1000;
+   const distance=elapsed*max/seconds;
+   const n=distance>=max-start?max:start+stride*Math.floor(distance/stride);
+   if(n!==index)show(n);
+   if(index<max)frame=requestAnimationFrame(advance);
+  }
+  frame=requestAnimationFrame(advance);
+ };
+ pause.onclick=stop;
+ step.onclick=()=>{stop();show(index===max?first:index+1)};
+ document.addEventListener('change',stop);
+ document.getElementById('reset').addEventListener('click',()=>{stop();index=first;controls.querySelector('span').textContent=first+' / '+max});
+ controls.querySelector('span').textContent=first+' / '+max;
+ return {sync(n){stop();index=n;controls.querySelector('span').textContent=' '+n+' / '+max}};
+}
+
+const exercise={"title": "How far off is the sensor?", "steps": [["Subtract the reference", "Readings [3, 5] \u2212 truth [2, 7] = [1, \u22122] m", "Keep the sign to see which reading is too low."], ["Remove signs", "|1| + |\u22122| = 3 m", "Opposite mistakes should not cancel."], ["Average", "MAE = 3 / 2 = 1.5 m", "Divide by the number of readings."]], "task": "A new sensor has signed errors of \u22123, 1 and 2 m. Find its mean absolute error.", "unit": "m", "answer": 2.0, "code": "errors = pd.Series([-3, 1, 2])\nmae = errors.____", "options": ["abs().mean()", "mean()", "abs().max()"], "right": 0, "hint": "Take each magnitude first, then average the three positive numbers."};
 const data={"trace": {"cpu": "AMD EPYC 9V74 80-Core Processor", "arch": "x86_64", "system": "Linux", "python": "3.12.14", "numpy": "2.3.5", "batches": [{"size": 5, "calls": 10000, "samples": {"loop": [3.432222500032367, 2.1653804999914428, 1.7761058999894885, 1.7094127999826014, 1.6408213999966392, 1.7813126000419288], "vector": [0.45022219997008506, 0.4660447999867756, 0.3835710999737785, 0.3806717999850662, 0.35021560001951, 0.38841630002934835]}, "median": {"loop": 1.7787092500157087, "vector": 0.3859937000015634}, "examples": [[0.0, 0.0, 0.0], [0.5, 0.25, 0.25], [2.0, 4.0, 4.0]]}, {"size": 1000, "calls": 100, "samples": {"loop": [144.86651999959577, 171.90201000175875, 125.56222999592137, 141.92044000083115, 131.82623999909993, 132.64956000057282], "vector": [0.7144600022002123, 0.6117099974289886, 1.1657400000331108, 0.5989900000713533, 0.6843099981779233, 0.6020000000717118]}, "median": {"loop": 137.28500000070198, "vector": 0.6480099978034559}, "examples": [[0.0, 0.0, 0.0], [0.002002002002002002, 4.008012016020024e-06, 4.008012016020024e-06], [2.0, 4.0, 4.0]]}, {"size": 100000, "calls": 1, "samples": {"loop": [14319.25399992906, 12914.37500003667, 12286.602000131097, 12187.414999971224, 12215.616000048612, 13898.948999667482], "vector": [51.37599964655237, 25.828999696386745, 41.00100022697006, 26.929999876301736, 39.368000216200016, 21.09200022459845]}, "median": {"loop": 12600.488500083884, "vector": 33.149000046250876}, "examples": [[0.0, 0.0, 0.0], [2.000020000200002e-05, 4.000080001200016e-10, 4.000080001200016e-10], [2.0, 4.0, 4.0]]}]}, "target": 44.144999999999996, "cases": [{"rows": [{"seconds": 0.0, "clean": 0.0, "offset": 0, "reading": 0.0, "error": 0.0}, {"seconds": 0.5, "clean": 1.2262500000000014, "offset": 0, "reading": 1.2262500000000014, "error": 0.0}, {"seconds": 1.0, "clean": 4.9049999999999905, "offset": 0, "reading": 4.9049999999999905, "error": 0.0}, {"seconds": 1.5, "clean": 11.036249999999999, "offset": 0, "reading": 11.036249999999999, "error": 0.0}, {"seconds": 2.0, "clean": 19.620000000000005, "offset": 0, "reading": 19.620000000000005, "error": 0.0}], "mae": 0.0, "slope": 4.905000000000003, "bias": -5.329070518200751e-15, "prediction": 44.14500000000002, "error": 2.1316282072803006e-14}, {"rows": [{"seconds": 0.0, "clean": 0.0, "offset": 0.5, "reading": 0.5, "error": 0.5}, {"seconds": 0.5, "clean": 1.2262500000000014, "offset": 0.5, "reading": 1.7262500000000014, "error": 0.5}, {"seconds": 1.0, "clean": 4.9049999999999905, "offset": 0.5, "reading": 5.4049999999999905, "error": 0.5}, {"seconds": 1.5, "clean": 11.036249999999999, "offset": 0.5, "reading": 11.536249999999999, "error": 0.5}, {"seconds": 2.0, "clean": 19.620000000000005, "offset": 0.5, "reading": 20.120000000000005, "error": 0.5}], "mae": 0.5, "slope": 4.905000000000003, "bias": 0.49999999999999467, "prediction": 44.64500000000002, "error": 0.5000000000000213}, {"rows": [{"seconds": 0.0, "clean": 0.0, "offset": 0.0, "reading": 0.0, "error": 0.0}, {"seconds": 0.5, "clean": 1.2262500000000014, "offset": 0.0, "reading": 1.2262500000000014, "error": 0.0}, {"seconds": 1.0, "clean": 4.9049999999999905, "offset": 0.0, "reading": 4.9049999999999905, "error": 0.0}, {"seconds": 1.5, "clean": 11.036249999999999, "offset": 0.0, "reading": 11.036249999999999, "error": 0.0}, {"seconds": 2.0, "clean": 19.620000000000005, "offset": 0.5, "reading": 20.120000000000005, "error": 0.5}], "mae": 0.1, "slope": 5.019942528735634, "bias": -0.0724137931034532, "prediction": 45.10706896551726, "error": 0.9620689655172612}, {"rows": [{"seconds": 0.0, "clean": 0.0, "offset": 0.5, "reading": 0.5, "error": 0.5}, {"seconds": 0.5, "clean": 1.2262500000000014, "offset": 0.0, "reading": 1.2262500000000014, "error": 0.0}, {"seconds": 1.0, "clean": 4.9049999999999905, "offset": 0.0, "reading": 4.9049999999999905, "error": 0.0}, {"seconds": 1.5, "clean": 11.036249999999999, "offset": 0.0, "reading": 11.036249999999999, "error": 0.0}, {"seconds": 2.0, "clean": 19.620000000000005, "offset": 0.0, "reading": 19.620000000000005, "error": 0.0}], "mae": 0.1, "slope": 4.836034482758622, "bias": 0.2034482758620655, "prediction": 43.72775862068966, "error": 0.4172413793103331}], "code": ["def loop(times):\n    result = np.empty_like(times)\n    for i, t in enumerate(times):\n        result[i] = t * t\n    return result\n", "def vector(times):\n    return np.square(times)\n", "def benchmark(size, calls):\n    times = np.linspace(0, 2, size)\n    if not np.array_equal(loop(times), vector(times)):\n        raise ValueError('Squared values differ')\n    samples = {'loop': [], 'vector': []}\n    for trial in range(6):\n        order = (loop, vector) if trial % 2 == 0 else (vector, loop)\n        for method in order:\n            elapsed = timeit.timeit(lambda: method(times), number=calls)\n            samples[method.__name__].append(elapsed * 1e6 / calls)\n    return dict(size=size, calls=calls, samples=samples)\n", "def sensor(times, clean, offsets):\n    frame = pd.DataFrame({'seconds': times, 'clean': clean, 'offset': offsets})\n    frame['reading'] = frame['clean'] + frame['offset']\n    frame['error'] = frame['reading'] - frame['clean']\n    mae = frame['error'].abs().mean()\n    return frame, float(mae)\n", "def estimate(frame, target):\n    from sklearn.linear_model import LinearRegression\n    inputs = vector(frame['seconds'].to_numpy()).reshape(-1, 1)\n    model = LinearRegression().fit(inputs, frame['reading'])\n    prediction = model.predict([[3.0 ** 2]])[0]\n    return dict(slope=float(model.coef_[0]), bias=float(model.intercept_),\n                prediction=float(prediction), error=float(abs(prediction - target)))\n"]};
 const $=id=>document.getElementById(id);
 const fmt=x=>Number(x.toFixed(10)).toFixed(3);
@@ -217,6 +341,8 @@ function display(){
  $('examples').innerHTML=examples.map(values=>row(values.map(x=>+x.toPrecision(5)))).join('');
  $('tiny').textContent='Second input: '+examples[1][0].toPrecision(5)+' s squared ≈ '+examples[1][1].toPrecision(5)+' s².';
 }
+let sampleIndex=0;
+const replay=timeline($('chart'),4,2,n=>{sampleIndex=n;observe()});
 function observe(){
  const c=cases[$('condition').selectedIndex];
  $('readings').innerHTML=c.rows.map(r=>row([r.seconds,fmt(r.clean),fmt(r.reading),fmt(r.error)])).join('');
@@ -240,6 +366,9 @@ function observe(){
  }
  svg+='</g>'+curve(9.81/2,0,'white','none')+curve(c.slope,c.bias,'#ffcb86','6 4');
  for(const r of c.rows)svg+=`<circle cx="${x(r.seconds)}" cy="${y(r.reading)}" r="4" fill="#19293b" stroke="#96efd3" stroke-width="2"/>`;
+ const sample=c.rows[sampleIndex];
+ svg+=`<circle cx="${x(sample.seconds)}" cy="${y(sample.reading)}" r="8" fill="none" stroke="#ffcb86"/>`;
+ $('sampleInfo').textContent=sample.seconds+' s · sensor '+fmt(sample.reading)+' m · clean '+fmt(sample.clean)+' m';
  $('chart').innerHTML=svg+`<path stroke="white" d="M302 18V178"/><circle cx="302" cy="${y(target)}" r="3" fill="white"/>`;
 }
 $('why').oninput=e=>e.target.setCustomValidity('');
@@ -268,6 +397,7 @@ $('quiz').onsubmit=e=>{
 $('reset').onclick=()=>{
  document.querySelectorAll('form').forEach(f=>f.reset());
  document.querySelectorAll('details').forEach(d=>d.open=false);
+ sampleIndex=0;
  $('size').selectedIndex=1;$('condition').selectedIndex=0;
  $('why').setCustomValidity('');$('grade').textContent=$('answer').textContent='';
  $('lab').hidden=true;$('guess').hidden=false;$('pick').focus();

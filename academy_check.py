@@ -74,8 +74,13 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
     page.select_option('#bound', index=2)
     page.click('#quiz button')
     assert 'Complete' in page.inner_text('#academyStatus')
+    assert 'Mastered' not in page.inner_text('#academyStatus')
+    page.fill('#quantity', '0.7')
+    page.select_option('#expression', value='1')
+    page.press('#quantity', 'Enter')
+    assert 'Mastered' in page.inner_text('#academyStatus')
     page.locator('nav a').click()
-    assert '1 of 6' in page.inner_text('#count')
+    assert '1 of 6 complete · 1 mastered' in page.inner_text('#count')
     assert 'Resume lesson 02' in page.inner_text('#resume')
     page.click('#resume')
     assert page.is_visible('#lab')
@@ -89,6 +94,11 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
     page.click('#reset')
     page.locator('nav a').click()
     assert '0 of 6' in page.inner_text('#count')
+    # Existing M7 completion records remain complete but do not grant practice.
+    page.evaluate("localStorage.setItem('newton.academy.1.done','1')")
+    page.reload()
+    assert page.inner_text('#count') == '1 of 6 complete · 0 mastered'
+    assert page.locator('li em').first.inner_text() == '✓ Complete'
     assert not errors, errors
     browser.close()
     print('Offline navigation, dashboard, resume, grading and reset passed')

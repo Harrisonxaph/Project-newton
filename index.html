@@ -45,7 +45,10 @@ summary{cursor:pointer;min-height:44px;padding:10px 0;color:#96efd3}
 <div><label for="progress" id="count">Your progress</label><progress id="progress" value="0" max="6"></progress></div>
 <a id="resume" href="Newton.html">Start lesson 01 →</a>
 </article>
-<p id="storage">Progress stays in this browser. Answer both final questions correctly to complete a lesson. Written reflections are ungraded.</p>
+<p id="storage">Progress stays in this browser. Answer both final questions correctly to complete a lesson. Pass its guided calculation and Python check too for a mastery mark. Written reflections are ungraded.</p>
+<details><summary>First visit? Start here</summary>
+<p>No Python installation is needed. You’ll use multiplication and simple graphs. A feature is a number you give a model. A prediction is its estimate. Error measures how far that estimate misses.</p>
+<p>Open Free fall. Guess which input will work better and write a reason. Scrub from 2 to 3 seconds. Follow the three calculation steps, try the new case and explain the result before changing worlds.</p></details>
 <h2>Experiments</h2>
 <ol>
 <li><a href="Newton.html"><strong>01</strong><span><b>Free fall</b><small>Engineer a feature with NumPy</small><em></em></span>→</a></li>
@@ -63,25 +66,28 @@ summary{cursor:pointer;min-height:44px;padding:10px 0;color:#96efd3}
 <script>
 const links=[...document.querySelectorAll('li a')];
 function refresh(){
- let count=0,last=0;
+ let count=0,last=0,mastered=0;
  try{
   links.forEach((link,i)=>{
    const key='newton.academy.'+(i+1);
    const done=localStorage.getItem(key+'.done')==='1';
+   const practice=localStorage.getItem(key+'.practice')==='1';
+   if(done && practice)mastered++;
    const started=localStorage.getItem(key)!==null;
-   link.querySelector('em').textContent=done?'✓ Complete':started?'In progress':'Not started';
-   link.hash=started&&!done?'resume':'';
+   link.querySelector('em').textContent=done?(practice?'✓ Mastered':'✓ Complete'):started?'In progress':'Not started';
+   link.dataset.done=String(done);
+   link.hash=started&&!(done&&practice)?'resume':'';
    if(done)count++;
   });
   last=Number(localStorage.getItem('newton.academy.last'));
  }catch{
   document.getElementById('storage').textContent='Browser storage unavailable. Lessons still work without saved progress.';
  }
- document.getElementById('count').textContent=count+' of 6 complete';
+ document.getElementById('count').textContent=count+' of 6 complete · '+mastered+' mastered';
  document.getElementById('progress').value=count;
  const link=document.getElementById('resume');
- const pending=links.findIndex(a=>a.querySelector('em').textContent!=='✓ Complete');
- const active=links[last-1]?.hash==='#resume'?last-1:links.findIndex(a=>a.hash==='#resume');
+ const pending=links.findIndex(a=>a.dataset.done!=='true');
+ const active=links[last-1]?.dataset.done==='false' && links[last-1].hash?last-1:links.findIndex(a=>a.hash && a.dataset.done==='false');
  const resume=active>=0;
  const index=resume?active:Math.max(0,pending);
  link.href=links[index].href;
