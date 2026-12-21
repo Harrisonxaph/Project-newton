@@ -1,4 +1,6 @@
-# First Codex task • M1
+# Project Newton milestones
+
+## M1 • merged (historical scope)
 Read README.md and AGENTS.md. Inspect the existing vertical slice before editing. Complete M1 only. Preserve offline operation and avoid a framework rewrite.
 
 1. Add a side-by-side drop view synchronised to the chart with play, pause, single sample step, replay and speed. Keep actual and estimated distances labelled. Use the same physical ruler within a world. Represent negative estimates explicitly. Never silently clamp data.
@@ -7,8 +9,11 @@ Read README.md and AGENTS.md. Inspect the existing vertical slice before editing
 4. Add a small Python practice task to implement the feature transformation independently. Provide optional hints, a shape test and a worked solution hidden until requested. Do not execute arbitrary user code in the browser.
 5. Verify both worlds, controls, reset, keyboard operation and no horizontal overflow at 375, 390 and 820 px. Run python -m unittest -v and python build.py. Test with network disabled. Report changed files, results, limitations and a 3-minute learner walkthrough. Stop before M2.
 
-## Later milestones
+## M2 • implementation for review
 - M2. Python loops vs NumPy vectorisation. Check identical values, repeated timings and hardware labels. Add Pandas sensor errors and a clean holdout.
+Keep the M1 calculations and add an offline lesson with prediction, inspection, explanation and transfer. Record raw trials separately so rebuilding does not change benchmark results.
+
+## Later milestones
 - M3. SciPy projectile motion with drag. Change one physical assumption, compare solvers and investigate model failure.
 - M4. PyTorch gradient steps, loss, activation and optimiser comparisons. Match initial weights, use repeated seeds and inspect a single update.
 - M5. Symbolic regression and SymPy. Compare supplied features with discovered expressions and test unfamiliar conditions.

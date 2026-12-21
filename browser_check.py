@@ -13,6 +13,8 @@ with sync_playwright() as pw:
         if width == 375:
             page.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error()}})")
         page.route(url, lambda route: route.fulfill(path='Newton.html', content_type='text/html'))
+        page.route(url+'Newton-02.html', lambda route: route.fulfill(
+            path='Newton-02.html', content_type='text/html'))
         page.goto(url)
         def check():
             assert not errors, errors
@@ -89,6 +91,40 @@ with sync_playwright() as pw:
             page.reload()
             assert page.is_visible('#transfer')
             assert 'quadratically' in page.inner_text('#journal')
+        page.click('a[href="Newton-02.html"]')
+        check()
+        assert page.is_hidden('#lab')
+        page.focus('#pick')
+        page.keyboard.press('ArrowDown')
+        page.keyboard.press('Tab')
+        page.keyboard.type('The arithmetic stays the same.')
+        page.keyboard.press('Tab')
+        page.keyboard.press('Enter')
+        assert page.is_visible('#lab')
+        assert page.locator('#trials tr').count() == 6
+        for index, count in enumerate([5, 1000, 100000]):
+            page.select_option('#size', index=index)
+            assert f'All {count} squared' in page.inner_text('#ratio')
+            check()
+        page.select_option('#size', index=1)
+        page.locator('#lab section').first.screenshot(path=f'/tmp/timing-{width}.png')
+        for index, error in enumerate(['0.000', '0.500', '0.962', '0.417']):
+            page.select_option('#condition', index=index)
+            assert page.inner_text('#result').endswith(error+' m.')
+            assert page.locator('#readings tr').count() == 5
+            check()
+        page.locator('#lab section').nth(1).screenshot(path=f'/tmp/sensor-{width}.png')
+        for summary in page.locator('summary').all():
+            summary.click()
+            check()
+        for effect, fix, expected in [(2, 1, 'Try again.'), (1, 2, 'Correct.')]:
+            page.select_option('#effect', index=effect)
+            assert not page.inner_text('#grade')
+            page.select_option('#fix', index=fix)
+            page.click('#quiz button')
+            assert page.inner_text('#grade').count(expected) == 2
+        page.click('#reset')
+        assert page.is_hidden('#lab') and not page.input_value('#why')
         page.close()
         print(width, 'passed')
     browser.close()

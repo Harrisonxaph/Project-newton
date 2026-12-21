@@ -25,9 +25,9 @@ Read AGENTS.md and CODEX.md for development rules and milestone scope.
 
 ## Roadmap
 
-M1 implemented for review. Predict on Earth, inspect synchronized drops and feature rows, practice Python, then answer both transfer questions to unlock the Moon. The journal stores free text and results locally when possible. Avoid personal information. Reset clears this lesson’s record. Playback uses larger jumps with reduced motion. Step always advances one saved sample up to the endpoint.
+M1 merged. Predict on Earth, inspect synchronized drops and feature rows, practice Python, then answer both transfer questions to unlock the Moon. The journal stores free text and results locally when possible. Avoid personal information. Reset clears this lesson’s record. Playback uses larger jumps with reduced motion. Step always advances one saved sample up to the endpoint.
 
-Next is M2 (loops, vectorisation, repeated timing and noisy sensors). M3 covers drag and solvers, M4 gradient training, M5 symbolic regression and M6 orbital generalisation. All remain future work.
+M2 is ready for review. M3 is next and covers drag and solvers, M4 gradient training, M5 symbolic regression and M6 orbital generalisation. All remain future work.
 
 ## M1 verification
 
@@ -36,3 +36,23 @@ The original slice passed three tests and already supplied both simulations and 
 After rebuilding, optionally run `python browser_check.py` with Python Playwright and local Chromium. The test intercepts the document request with Newton.html and disables networking. Widths 375, 390 and 820 passed including keyboard input, minimum target sizes, overflow, replay controls, transfer and reset. The smallest viewport also exercises denied storage and reduced motion. Screenshots go to /tmp. Direct file navigation was blocked by managed Chromium. Apple hardware, Safari and screen readers remain unverified.
 
 [Earth at 390 px](docs/earth-390.png) · [Moon at 820 px](docs/moon-820.png)
+
+## 02 / Loops, arrays and sensor errors
+
+Open Newton-02.html directly or keep both generated pages together for navigation. Each page contains its own assets. M2 responses last until reset or reload. Python and Pandas are build tools only.
+
+### Three minutes in the lab
+
+1. Predict which method squares 1,000 times faster. Explain whether the values should differ. Compare the six recorded trials, then switch to five inputs. What happens to the ratio?
+2. Open the two functions. Trace one value from seconds to seconds squared. Return to five observations and add 0.5 m to every reading. Check whether the slope or intercept moves.
+3. Move a single fault from the first to the last row. Both have mean absolute sensor error 0.100 m, yet the 3 s absolute prediction error changes from 0.417 to 0.962 m. Explain why, then answer the transfer questions.
+
+### Reproduce M2
+
+Edit vector.html and vector_lab.py. The regular build reads timings.json and regenerates both pages. To deliberately replace the machine-specific trace, run `python vector_lab.py` before the normal tests and build. The build rejects recordings from different benchmark source code. Review the changed machine label and samples before committing. The benchmark uses a Python loop over a NumPy float64 array versus np.square on the same input. It measures allocation and execution, excluding input creation. Six alternating batches per method yield a median per call. Array equality is checked before timing and again at build time. Other workloads, hardware and system load can change these ratios.
+
+Pandas constructs simulated readings from the original SciPy solution. Only training times and readings enter the scikit-learn fit. The clean 3 s reference never trains the model. The faults are controlled illustrations, with no claim about real instrument accuracy.
+
+Ten unit tests passed, including analytical regression, holdout isolation, array equality and timing checks. Both lessons passed offline Chromium checks at 375, 390 and 820 px. These checks cover keyboard input, 44 px controls, expanded details, overflow and reset. The same browser limitations as M1 apply.
+
+[Timing comparison at 375 px](docs/timing-375.png) · [Sensor experiment at 390 px](docs/sensor-390.png)

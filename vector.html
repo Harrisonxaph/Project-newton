@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newton 02 · Loops and sensors</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:16px;max-width:780px;background:#101b28;color:#f5f6ef;font:16px/1.5 system-ui}
+a,small,summary{color:#96efd3}
+a,summary{display:block;padding:11px 0;cursor:pointer}
+small{font-weight:bold;letter-spacing:.08em}
+h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.04em}
+h1,h2{line-height:1.15;margin:12px 0}
+h2{font-size:22px}
+p,li{color:#cedbea}
+section{padding:16px;border:1px solid #435b72;border-radius:16px;margin:18px 0;background:#19293b}
+button,select,textarea{font:inherit;color:white;background:#253a50;max-width:100%;border:1px solid #7894af;border-radius:10px;padding:10px;min-height:46px;margin:6px 0}
+button{color:#102334;background:#96efd3;cursor:pointer;font-weight:bold}
+textarea,select{width:100%;display:block}
+label{display:block;margin:10px 0}
+:focus-visible{outline:3px solid #ffcb86;outline-offset:3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;background:#101b28;padding:10px}
+table{width:100%;font-size:14px;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 2px;border-bottom:1px solid #425970}
+th:first-child,td:first-child{text-align:left}
+caption{text-align:left;color:#96efd3;padding:8px 0}
+.track{background:#101b28;height:14px;border-radius:4px;overflow:hidden;margin:5px 0 14px}
+.track div{height:100%;background:#ffcb86}
+.track:last-child div{background:#96efd3}
+output{display:block;color:#ffcb86;overflow-wrap:anywhere}
+svg{display:block;width:100%;max-height:300px}
+@media(max-width:450px){body{padding:12px}section{padding:12px}}
+</style>
+<a href="Newton.html">← 01 / Free fall</a>
+<main>
+<small>NEWTON &nbsp; / &nbsp; 02 &nbsp; • &nbsp; FEATURE ENGINEERING</small>
+<h1>Faster or more accurate?</h1>
+<p>On Earth, a falling ball travels d = 9.81 × t² / 2 metres from rest in a vacuum. Can we calculate the squared times faster? Can faster code rescue a faulty sensor?</p>
+<p>Offline replay · Python ran on the benchmark machine. JavaScript displays saved values and draws the chart. No timing runs on this device.</p>
+<section>
+<small>01 &nbsp; / &nbsp; PREDICT</small>
+<h2>Square 1,000 time values</h2>
+<form id="guess">
+<label>Which method will take less time?
+<select id="pick" required><option value="">Choose…</option><option>Python loop</option><option>NumPy</option><option>Equal medians</option></select></label>
+<label>Will the numbers change? Why?
+<textarea id="why" maxlength="500" required></textarea></label>
+<button>Compare recorded runs</button>
+</form>
+<output id="answer"></output>
+</section>
+<div id="lab" hidden>
+<section>
+<small>02 &nbsp; / &nbsp; OBSERVE</small>
+<h2 tabindex="-1" id="timing">Same work, different code</h2>
+<p id="hardware"></p>
+<label>Sample count, evenly spaced from 0 to 2 s
+<select id="size"><option>5</option><option selected>1,000</option><option>100,000</option></select></label>
+<p>Median time per call · shorter is faster. Both methods allocate a new float64 array. Input creation is excluded.</p>
+<div id="bars"></div>
+<output id="ratio"></output>
+<p id="method"></p>
+<details><summary>Inspect all six trials</summary><table>
+<caption>Microseconds per call (µs)</caption>
+<thead><tr><th>Trial</th><th>Loop</th><th>NumPy</th></tr></thead><tbody id="trials"></tbody></table></details>
+<table><caption>First two and last rows · rounded</caption>
+<thead><tr><th>t (s)</th><th>Loop (s²)</th><th>NumPy (s²)</th></tr></thead><tbody id="examples"></tbody></table>
+<p id="tiny"></p>
+<p>Python visits each element. NumPy dispatches one compiled array operation. Use loops for irregular decisions or early exits. Timing depends on hardware, input size and other work on the machine.</p>
+<div id="methods"></div>
+</section>
+<section>
+<small>03 &nbsp; / &nbsp; INSPECT</small>
+<h2>What if the sensor is wrong?</h2>
+<p>Return to five training times. Keep Earth gravity, zero initial speed, vacuum, t² and the same linear fit with intercept. Change only the simulated measurement error. SciPy supplies clean distances, not real sensor readings.</p>
+<label>Sensor condition
+<select id="condition"><option>Clean baseline</option><option>All readings +0.5 m</option><option>Last reading +0.5 m</option><option>First reading +0.5 m</option></select></label>
+<svg id="chart" viewBox="0 0 320 210" role="img" aria-label="Clean curve, training readings and fitted distances. Exact comparison follows."></svg>
+<div>— Clean &nbsp; · &nbsp; <span style="color:#ffcb86">– – Fit</span> &nbsp; · &nbsp; ○ Reading</div>
+<table><caption>Pandas · simulated training data</caption>
+<thead><tr><th>t (s)</th><th>Clean (m)</th><th>Read (m)</th><th>Error (m)</th></tr></thead><tbody id="readings"></tbody></table>
+<p id="mae"></p>
+<p id="fit"></p>
+<output id="result"></output>
+<p>Prediction relative to clean distance at 3 s (m)</p>
+<svg id="zoom" viewBox="0 0 320 60" role="img" aria-label="Signed prediction error"></svg>
+<p>Only the five readings enter the fit as targets. The clean 3 s distance is reserved for evaluation. Training sensor error measures instrument quality. Holdout error measures extrapolation.</p>
+<div id="analysis"></div>
+</section>
+<section>
+<small>04 &nbsp; / &nbsp; EXPLAIN &amp; TRANSFER</small>
+<h2>Where does the error matter?</h2>
+<form id="quiz">
+<label>Compare first and last reading faults. Why can identical mean absolute sensor errors give different predictions?
+<select required id="effect"><option value="">Choose…</option><option>The sample position affects the slope</option><option>NumPy changes gravity</option><option>The holdout was fitted</option></select></label>
+<label>A new sensor always adds 1 m. Which change addresses the cause?
+<select required id="fix"><option value="">Choose…</option><option>Replace NumPy with a loop</option><option>Calibrate the sensor</option><option>Train on the holdout</option></select></label>
+<button>Check reasoning</button>
+</form>
+<output id="grade"></output>
+<details><summary>Practice in your Python editor</summary>
+Write a function returning the largest absolute sensor error in metres. Check both signs.
+<pre>errors = pd.Series([-0.8, 0.2])
+assert worst(errors) == 0.8</pre>
+<details><summary>Worked solution</summary><pre>def worst(errors):
+    return errors.abs().max()</pre>Accept a Pandas Series. Remove signs, then take the largest magnitude.</details></details>
+</section>
+</div>
+<button id="reset">Start over</button>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const fmt=x=>Number(x.toFixed(10)).toFixed(3);
+const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+const {trace,target,cases}=data;
+$('hardware').textContent=[trace.cpu,trace.arch,trace.system,'Python '+trace.python,'NumPy '+trace.numpy].join(' · ');
+function display(){
+ const batch=trace.batches[$('size').selectedIndex];
+ const {size,calls,samples,median,examples}=batch;
+ const {loop,vector}=median;
+ const bar=(name,v)=>name+' · '+fmt(v)+' µs<div class="track"><div style="width:'+100*v/Math.max(loop,vector)+'%"></div></div>';
+ $('bars').innerHTML=bar('Python loop',loop)+bar('NumPy',vector);
+ $('ratio').textContent='Loop ÷ NumPy (rounded) ≈ '+fmt(loop)+' / '+fmt(vector)+' ≈ '+(loop/vector).toFixed(2)+'×. All '+size+' squared values matched exactly.';
+ $('method').textContent='Six trials per method, alternating order. Each trial averages '+calls+(calls===1?' call.':' calls.')+' Median = average of the middle two sorted trial times.';
+ $('trials').innerHTML=samples.loop.map((v,i)=>row([i+1,fmt(v),fmt(samples.vector[i])])).join('');
+ $('examples').innerHTML=examples.map(values=>row(values.map(x=>+x.toPrecision(5)))).join('');
+ $('tiny').textContent='Second input: '+examples[1][0].toPrecision(5)+' s squared ≈ '+examples[1][1].toPrecision(5)+' s².';
+}
+function observe(){
+ const c=cases[$('condition').selectedIndex];
+ $('readings').innerHTML=c.rows.map(r=>row([r.seconds,fmt(r.clean),fmt(r.reading),fmt(r.error)])).join('');
+ $('mae').textContent='Mean absolute sensor error = ('+c.rows.map(r=>Math.abs(r.error).toFixed(1)).join(' + ')+') / 5 = '+fmt(c.mae)+' m.';
+ $('fit').textContent='Fitted distance (m) ≈ '+fmt(c.slope)+' × t² + ('+fmt(c.bias)+'). At 3 s, use 9 s² with the unrounded coefficients.';
+ $('result').textContent='Clean holdout error = |'+fmt(c.prediction)+' − '+fmt(target)+'| = '+fmt(c.error)+' m.';
+ const delta=c.prediction-target;
+ $('zoom').setAttribute('aria-label','Signed error '+fmt(delta)+' metres');
+ $('zoom').innerHTML=`<path stroke="#cedbea" d="M20 20H300 M160 4V32"/>
+ <path stroke="#ffcb86" stroke-width="7" d="M160 20h${140*delta}"/>
+ <circle fill="#ffcb86" cx="${160+140*delta}" cy="20" r="5"/>
+ <g fill="#cedbea" font-size="14" text-anchor="middle"><text x="20" y="51">−1</text>
+ <text x="160" y="51">0</text><text x="300" y="51">+1</text></g>`;
+ const x=t=>32+90*t, y=d=>178-3.2*d;
+ let svg='<g fill="#cedbea" font-size="12"><text x="30" y="12">Distance (m)</text><text x="220" y="12">Holdout ↓</text>';
+ for(const m of [0,10,20,30,40,50])svg+=`<text x="4" y="${y(m)+4}">${m}</text><path stroke="#425970" d="M32 ${y(m)}h270"/>`;
+ for(const t of [0,1,2,3])svg+=`<text x="${x(t)-6}" y="204">${t}s</text>`;
+ // A quadratic Bézier with a horizontal starting tangent draws b + a*t² exactly.
+ function curve(a,b,color,dash){
+  return `<path fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}" d="M32 ${y(b)} Q167 ${y(b)} 302 ${y(9*a+b)}"/>`;
+ }
+ svg+='</g>'+curve(9.81/2,0,'white','none')+curve(c.slope,c.bias,'#ffcb86','6 4');
+ for(const r of c.rows)svg+=`<circle cx="${x(r.seconds)}" cy="${y(r.reading)}" r="4" fill="#19293b" stroke="#96efd3" stroke-width="2"/>`;
+ $('chart').innerHTML=svg+`<path stroke="white" d="M302 18V178"/><circle cx="302" cy="${y(target)}" r="3" fill="white"/>`;
+}
+$('why').oninput=e=>e.target.setCustomValidity('');
+$('guess').onsubmit=e=>{
+ e.preventDefault();
+ if(!$('why').value.trim()){
+  $('why').setCustomValidity('Explain your prediction in words.');
+  return $('why').reportValidity();
+ }
+ const {loop,vector}=trace.batches[1].median;
+ const winner=loop===vector?'Equal medians':loop<vector?'Python loop':'NumPy';
+ $('answer').textContent='You chose '+$('pick').value+'. Recorded result for 1,000 inputs — '+winner+'. Your explanation — '+$('why').value;
+ $('guess').hidden=true;$('lab').hidden=false;
+ display();observe();$('timing').focus();
+};
+$('size').onchange=display;
+$('condition').onchange=observe;
+$('quiz').onchange=()=>{$('grade').textContent=''};
+$('quiz').onsubmit=e=>{
+ e.preventDefault();
+ const mark=ok=>ok?'Correct. ':'Try again. ';
+ $('grade').textContent=mark($('effect').selectedIndex===1)+'A late error pulls the far end of the line in t², changing extrapolation. '+mark($('fix').selectedIndex===2)+'Calibration removes a known offset. Faster arithmetic preserves faulty readings.';
+};
+$('reset').onclick=()=>{
+ document.querySelectorAll('form').forEach(f=>f.reset());
+ document.querySelectorAll('details').forEach(d=>d.open=false);
+ $('size').selectedIndex=1;$('condition').selectedIndex=0;
+ $('why').setCustomValidity('');$('grade').textContent=$('answer').textContent='';
+ $('lab').hidden=true;$('guess').hidden=false;$('pick').focus();
+};
+const explanations=[
+ ['Python loop','Accept a float64 time array.','Allocate matching output.','Visit each index and time.','Store its square.','Return all squared times.'],
+ ['NumPy vector','Accept the same array.','Square all entries with one NumPy call.'],
+ ['Python timeit','Set size and calls per trial.','Create times in seconds.','Compare every output before timing.','Stop if any differ.','Prepare two result lists.','Repeat six times.','Alternate which runs first.','Visit both methods.','Measure a batch in seconds.','Convert to µs per call.','Return raw measurements.'],
+ ['Pandas sensor','Accept times, clean distances and offsets.','Align columns by row.','Add the simulated fault.','Subtract clean distance.','Average absolute differences.','Return table and metric.'],
+ ['scikit-learn fit','Receive training rows and a separate target.','Import the regression estimator.','Square times and form one column.','Fit slope and intercept by least squares.','Predict at 9 s².','Read the fitted coefficients.','Report prediction and absolute holdout error.']
+];
+explanations.forEach(([name,...notes],i)=>{
+ const detail=document.createElement('details');
+ detail.innerHTML='<summary>'+name+' · Python by line</summary><pre></pre><ol>'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ol>';
+ detail.querySelector('pre').textContent=data.code[i];
+ $(i<3?'methods':'analysis').append(detail);
+});
+</script></html>
