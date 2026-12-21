@@ -19,6 +19,8 @@ with sync_playwright() as pw:
             path='Newton-03.html', content_type='text/html'))
         page.route(url+'Newton-04.html', lambda route: route.fulfill(
             path='Newton-04.html', content_type='text/html'))
+        page.route(url+'Newton-05.html', lambda route: route.fulfill(
+            path='Newton-05.html', content_type='text/html'))
         page.goto(url)
         def check():
             assert not errors, errors
@@ -209,6 +211,40 @@ with sync_playwright() as pw:
             check()
         page.select_option('#bound', index=2)
         page.select_option('#control', index=1)
+        page.click('#quiz button')
+        assert page.inner_text('#grade').count('Correct.') == 2
+        page.click('#reset')
+        assert page.is_hidden('#lab') and not page.input_value('#why')
+        page.click('a[href="Newton-05.html"]')
+        check()
+        assert page.is_hidden('#lab')
+        page.select_option('#pick', index=2)
+        page.fill('#why', 'Gravity stays fixed.')
+        page.press('#guess button', 'Enter')
+        assert 'Correct' in page.inner_text('#answer')
+        for train, limit, answer in [(0, 1, 3), (0, 0, 3), (1, 0, 2), (1, 1, 2)]:
+            page.select_option('#train', index=train)
+            page.select_option('#limit', index=limit)
+            assert page.is_hidden('#test')
+            assert page.inner_text('#winner') in page.inner_text('#frozen')
+            assert page.locator('#scores tr').count() == (9 if limit else 5)
+            page.select_option('#prediction', index=answer)
+            page.press('#transfer button', 'Enter')
+            assert 'Correct' in page.inner_text('#verdict')
+            assert '7.290' in page.inner_text('#numbers')
+            for world in [0, 1, 2]:
+                page.select_option('#world', index=world)
+                check()
+        assert '0.500 × g × t²' in page.inner_text('#winner')
+        page.locator('#lab section').first.screenshot(path=f'/tmp/search-{width}.png')
+        page.locator('#lab section').nth(2).screenshot(path=f'/tmp/moon-test-{width}.png')
+        page.press('#tick', 'Home')
+        assert page.inner_text('#clock') == '0.00 s'
+        for summary in page.locator('summary').all():
+            summary.click()
+            check()
+        page.select_option('#evidence', index=2)
+        page.select_option('#operator', index=1)
         page.click('#quiz button')
         assert page.inner_text('#grade').count('Correct.') == 2
         page.click('#reset')
