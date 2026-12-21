@@ -15,6 +15,8 @@ with sync_playwright() as pw:
         page.route(url, lambda route: route.fulfill(path='Newton.html', content_type='text/html'))
         page.route(url+'Newton-02.html', lambda route: route.fulfill(
             path='Newton-02.html', content_type='text/html'))
+        page.route(url+'Newton-03.html', lambda route: route.fulfill(
+            path='Newton-03.html', content_type='text/html'))
         page.goto(url)
         def check():
             assert not errors, errors
@@ -123,6 +125,54 @@ with sync_playwright() as pw:
             page.select_option('#fix', index=fix)
             page.click('#quiz button')
             assert page.inner_text('#grade').count(expected) == 2
+        page.click('#reset')
+        assert page.is_hidden('#lab') and not page.input_value('#why')
+        page.click('a[href="Newton-03.html"]')
+        check()
+        assert page.is_hidden('#lab')
+        page.select_option('#pick', index=1)
+        page.fill('#why', 'Drag slows horizontal motion.')
+        page.press('#guess button', 'Enter')
+        assert 'Correct' in page.inner_text('#feedback')
+        page.press('#step', 'Enter')
+        assert page.inner_text('#clock') == '0.050 s'
+        page.click('#play')
+        page.wait_for_function('document.querySelector("#tick").valueAsNumber > 1')
+        page.click('#pause')
+        page.press('#tick', 'End')
+        assert 'Landed' in page.inner_text('#readout')
+        page.click('#replay')
+        page.click('#pause')
+        assert float(page.input_value('#tick')) < 66
+        page.press('#tick', 'Home')
+        for _ in range(4):
+            page.press('#tick', 'PageUp')
+        for index, distance in enumerate(['39.144', '26.871', '17.717']):
+            page.select_option('#drag', index=index)
+            for method in ('DOP853', 'RK45'):
+                page.select_option('#solver', label=method)
+                assert 'Selected '+distance in page.inner_text('#landing')
+                assert page.locator('#metrics tr').count() == 2
+                check()
+        assert '6.588' in page.inner_text('#failure')
+        assert page.locator('#heights tr').count() == 3
+        assert page.input_value('#testDrag') == page.input_value('#drag')
+        page.select_option('#testDrag', index=0)
+        assert page.inner_text('#heights').count('< 1e-10') == 3
+        assert page.input_value('#drag').startswith('0 ·')
+        page.select_option('#testDrag', index=2)
+        assert '6.588' in page.inner_text('#heights')
+        check()
+        page.locator('#lab section').nth(2).screenshot(path=f'/tmp/model-{width}.png')
+        page.locator('#lab section').first.screenshot(path=f'/tmp/flight-{width}.png')
+        page.locator('#lab section').nth(1).screenshot(path=f'/tmp/solver-{width}.png')
+        for summary in page.locator('summary').all():
+            summary.click()
+            check()
+        page.select_option('#fix', index=2)
+        page.select_option('#apex', index=1)
+        page.click('#quiz button')
+        assert page.inner_text('#grade').count('Correct.') == 2
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
         page.close()

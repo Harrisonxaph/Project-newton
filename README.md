@@ -27,7 +27,7 @@ Read AGENTS.md and CODEX.md for development rules and milestone scope.
 
 M1 merged. Predict on Earth, inspect synchronized drops and feature rows, practice Python, then answer both transfer questions to unlock the Moon. The journal stores free text and results locally when possible. Avoid personal information. Reset clears this lesson’s record. Playback uses larger jumps with reduced motion. Step always advances one saved sample up to the endpoint.
 
-M2 is ready for review. M3 is next and covers drag and solvers, M4 gradient training, M5 symbolic regression and M6 orbital generalisation. All remain future work.
+M2 merged. M3 is ready for review and covers drag and solvers, M4 gradient training, M5 symbolic regression and M6 orbital generalisation. All remain future work.
 
 ## M1 verification
 
@@ -56,3 +56,21 @@ Pandas constructs simulated readings from the original SciPy solution. Only trai
 Ten unit tests passed, including analytical regression, holdout isolation, array equality and timing checks. Both lessons passed offline Chromium checks at 375, 390 and 820 px. These checks cover keyboard input, 44 px controls, expanded details, overflow and reset. The same browser limitations as M1 apply.
 
 [Timing comparison at 375 px](docs/timing-375.png) · [Sensor experiment at 390 px](docs/sensor-390.png)
+
+## 03 / Projectile motion and linear drag
+
+Open Newton-03.html alone or follow the link from lesson 02. Edit flight.py and flight.html, then use the same build and test commands. The page embeds Python calculations and works offline. Reset or reload clears the session.
+
+### Three minutes in the flight lab
+
+1. Predict where the ball lands. Play, pause around 1.4 seconds, then switch from vacuum to stronger drag. The markers show both balls at the same instant.
+2. Open acceleration and step through the apex. Check which velocity changes sign. Switch RK45 to DOP853 and compare derivative calls and maximum sampled position errors.
+3. Inspect the frozen height model at 2 seconds. Explain why training in a vacuum leads to a 6.588 m error at k = 0.5 per second. Answer both transfer questions.
+
+The controlled variable is linear drag rate k. The fixed launch velocity is (12, 16) m/s with upward positive and g = 9.81 m/s². SciPy stops at the descending ground event. The exact solution for k > 0 uses F = (1 − exp(−kt))/k, x = 12F and y = 16F + g(F − t)/k. At k = 0 the vacuum parabola applies. The model omits wind, lift, bounce and nonlinear drag. It tests a physical assumption using simulations, without experimental measurements.
+
+All 15 scientific tests passed. All three lessons passed offline Chromium checks at 375, 390 and 820 px, including keyboard controls, reset, target sizing and overflow. Physical devices, Safari and screen readers remain unverified.
+
+[Phone replay](docs/flight-375.png) · [Solver comparison](docs/solver-390.png) · [Height errors](docs/model-820.png)
+
+Next after the M3 merge is M4, covering PyTorch gradient steps and controlled optimisation experiments.
