@@ -6,13 +6,14 @@ const academy = (() => {
  const status = get('academyStatus');
  const controls = [[], ['speed','tick'], ['size','condition'], ['drag','solver','tick'],
                    ['change','seed','side','step'], ['train','limit'], ['steps','method','tick']][id];
+ let practice=false;
  let snapshot = null;
  let checkpoint = null, passed = false, restoring = false;
  function unavailable(){
   status.textContent='Progress unavailable in this browser';
  }
  function display(){
-  status.textContent=passed?'✓ Complete':checkpoint?'In progress':'';
+  status.textContent=passed?(practice?'✓ Complete · Mastered':'✓ Complete'):practice?'Practice passed':checkpoint?'In progress':'';
  }
  function save(event){
   if(restoring || !checkpoint)return;
@@ -37,9 +38,15 @@ const academy = (() => {
   }catch{unavailable()}
  }
  function start(){
+  const resetGuide=installGuide(exercise,()=>{
+   practice=true;
+   display();
+   try{localStorage.setItem(key+'.practice','1')}catch{unavailable()}
+  });
   const form=get(id===1?'predict':'guess');
   let saved;
   try{
+   practice=localStorage.getItem(key+'.practice')==='1';
    passed=localStorage.getItem(key+'.done')==='1';
    display();
    snapshot=localStorage.getItem(key);
@@ -53,8 +60,9 @@ const academy = (() => {
   document.addEventListener('change',save);
   window.addEventListener('pagehide',save);
   get(id===1?'clear':'reset').addEventListener('click',()=>{
-   checkpoint=null;passed=false;
+   checkpoint=null;passed=false;practice=false;resetGuide();
    try{
+    localStorage.removeItem(key+'.practice');
     localStorage.removeItem(key);
     localStorage.removeItem(key+'.done');
     display();

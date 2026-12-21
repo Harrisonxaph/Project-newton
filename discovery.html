@@ -133,8 +133,10 @@ function choose(){
  $('math').textContent='Selected x = '+label(expr)+'. c = '+fmt(sum((x,d)=>x*d))+' / '+fmt(sum(x=>x*x))+' ≈ '+fmt(c)+'.';
  $('prediction').selectedIndex=0;$('test').hidden=true;$('transfer').hidden=false;
 }
-function draw(){
+const replay=timeline($('plot'),60,3,n=>{$('tick').value=n;draw(true)});
+function draw(playing=false){
  const i=+$('tick').value, test=current.tests[$('world').selectedIndex];
+ if(playing!==true)replay.sync(i);
  const {name,gravity,truth,supplied,found}=test;
  $('status').textContent=name+' · '+gravity+' m/s² · '+($('world').selectedIndex<current.count?'Training world, unseen beyond 2 s.':'Unseen world.');
  const X=j=>32+j*4.85,Y=d=>175-d*3.3;
@@ -144,6 +146,9 @@ function draw(){
  svg+='</g>';
  for(const [values,color,dash] of [[truth,'white','none'],[supplied,'#ffcb86','8 5'],[found,'#96efd3','2 3']]){
   svg+=`<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dash}" points="${values.map((v,j)=>X(j)+','+Y(v)).join(' ')}"/>`;
+ }
+ for(const [values,r,color] of [[truth,7,'white'],[supplied,5,'#ffcb86'],[found,3,'#96efd3']]){
+  svg+=`<circle cx="${X(i)}" cy="${Y(values[i])}" r="${r}" stroke="${color}" fill="none"/>`;
  }
  $('plot').innerHTML=svg+`<path stroke="white" d="M${X(i)} 20v155"/>`;
  $('clock').textContent=(i/20).toFixed(2)+' s';

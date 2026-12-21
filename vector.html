@@ -74,6 +74,7 @@ svg{display:block;width:100%;max-height:300px}
 <p>Return to five training times. Keep Earth gravity, zero initial speed, vacuum, t² and the same linear fit with intercept. Change only the simulated measurement error. SciPy supplies clean distances, not real sensor readings.</p>
 <label>Sensor condition
 <select id="condition"><option>Clean baseline</option><option>All readings +0.5 m</option><option>Last reading +0.5 m</option><option>First reading +0.5 m</option></select></label>
+<div id="sampleInfo"></div>
 <svg id="chart" viewBox="0 0 320 210" role="img" aria-label="Clean curve, training readings and fitted distances. Exact comparison follows."></svg>
 <div>— Clean &nbsp; · &nbsp; <span style="color:#ffcb86">– – Fit</span> &nbsp; · &nbsp; ○ Reading</div>
 <table><caption>Pandas · simulated training data</caption>
@@ -127,6 +128,8 @@ function display(){
  $('examples').innerHTML=examples.map(values=>row(values.map(x=>+x.toPrecision(5)))).join('');
  $('tiny').textContent='Second input: '+examples[1][0].toPrecision(5)+' s squared ≈ '+examples[1][1].toPrecision(5)+' s².';
 }
+let sampleIndex=0;
+const replay=timeline($('chart'),4,2,n=>{sampleIndex=n;observe()});
 function observe(){
  const c=cases[$('condition').selectedIndex];
  $('readings').innerHTML=c.rows.map(r=>row([r.seconds,fmt(r.clean),fmt(r.reading),fmt(r.error)])).join('');
@@ -150,6 +153,9 @@ function observe(){
  }
  svg+='</g>'+curve(9.81/2,0,'white','none')+curve(c.slope,c.bias,'#ffcb86','6 4');
  for(const r of c.rows)svg+=`<circle cx="${x(r.seconds)}" cy="${y(r.reading)}" r="4" fill="#19293b" stroke="#96efd3" stroke-width="2"/>`;
+ const sample=c.rows[sampleIndex];
+ svg+=`<circle cx="${x(sample.seconds)}" cy="${y(sample.reading)}" r="8" fill="none" stroke="#ffcb86"/>`;
+ $('sampleInfo').textContent=sample.seconds+' s · sensor '+fmt(sample.reading)+' m · clean '+fmt(sample.clean)+' m';
  $('chart').innerHTML=svg+`<path stroke="white" d="M302 18V178"/><circle cx="302" cy="${y(target)}" r="3" fill="white"/>`;
 }
 $('why').oninput=e=>e.target.setCustomValidity('');
@@ -178,6 +184,7 @@ $('quiz').onsubmit=e=>{
 $('reset').onclick=()=>{
  document.querySelectorAll('form').forEach(f=>f.reset());
  document.querySelectorAll('details').forEach(d=>d.open=false);
+ sampleIndex=0;
  $('size').selectedIndex=1;$('condition').selectedIndex=0;
  $('why').setCustomValidity('');$('grade').textContent=$('answer').textContent='';
  $('lab').hidden=true;$('guess').hidden=false;$('pick').focus();

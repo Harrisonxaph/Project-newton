@@ -27,5 +27,8 @@ Keep the M1 calculations and add an offline lesson with prediction, inspection, 
 
 A future live Python backend is optional. Do not introduce it during M1.
 
-## M7 • Academy dashboard and installation · in review
+## M7 • Academy dashboard and installation · merged
 - Link the six lessons from a Pages-compatible homepage. Include browser-local progress, assessed completion, resume, install metadata and offline caching. Keep individual HTML lessons self-contained. No publishing or hosting changes.
+
+## M8 • Interactive learning and visualisation · in review
+- Strengthen the existing six lessons with animated experiments, a neuron diagram, worked calculations, guided Python practice and local mastery tracking. Assess readiness for a first learner.

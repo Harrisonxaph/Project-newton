@@ -1,0 +1,19 @@
+#guide{background:#19293b;border:1px solid #477565;border-radius:16px;margin:18px 0;padding:16px}
+#guide .walk{border-left:3px solid #96efd3;padding:8px 12px;color:#cedbea;background:#101b28}
+#guide .walk p{color:#ffcb86;font-size:1.12rem;font-variant-numeric:tabular-nums}
+#guide .pager{display:flex;justify-content:space-between;margin-top:8px}
+#guide button:disabled{opacity:.5;cursor:default}
+#guide input,#guide select{display:block;width:100%;margin:8px 0;min-height:46px;color:white;background:#253a50;border:1px solid #7990a7;border-radius:10px;padding:8px;font:inherit}
+#guide output{margin-top:12px;color:#ffcb86}
+#guide [hidden]{display:none}
+@media(min-width:760px){#guide{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;align-items:start}
+#guide small{grid-column:1/-1}#guide h2,#guide .walk,#guide .pager{grid-column:1}
+#guide h3{grid-area:2/2;margin:8px 0}#guide form{grid-area:3/2/6/3}}
+@media(max-width:500px){#guide{padding:12px}select,textarea,input{font-size:16px}button{touch-action:manipulation}}
+.timeline{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.timeline button{margin-right:0}
+#network{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#network button{padding:9px 2px;background:#101b28;color:#f5f6ef;font-size:15px;line-height:1.55}
+#network button[aria-pressed=true]{color:#102334;background:#96efd3}
+#network span{display:block;font-weight:400;font-variant-numeric:tabular-nums}
+#signal{display:block;padding:12px;background:#101b28;border-radius:10px;color:#ffcb86}

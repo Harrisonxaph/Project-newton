@@ -70,6 +70,11 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <small>03 &nbsp; / &nbsp; INSPECT</small>
 <h2>Inside one update</h2>
 <label>Trace this run<select id="side"><option>A · Baseline</option><option>B · Changed</option></select></label>
+<h3>Follow the signal</h3>
+<p>One neuron, no bias. Select each node to inspect the prediction before the update.</p>
+<label>Training observation<select id="signalRow"><option>0 s</option><option>0.5 s</option><option>1 s</option><option>1.5 s</option><option selected>2 s</option></select></label>
+<div id="network" role="group" aria-label="Forward pass"><button>Input →<span></span></button><button>Weight →<span></span></button><button>Output<span></span></button></div>
+<div id="signal"></div>
 <p id="context"></p>
 <p>SciPy supplies distances d = 9.81t²/2. Scale time and distance to keep the numbers small. The input x = (t / 2 s)² and target y = d / 20 m are dimensionless.</p>
 <p id="formula"></p>
@@ -133,8 +138,23 @@ function chart(run,change,n){
  }
  $('plot').innerHTML=svg+`<path stroke="#ffcb86" d="M${X(n)} 22v140"/>`;
 }
+let node=0;
+const nodes=[...$('network').children];
+nodes.forEach((button,j)=>button.onclick=()=>{node=j;draw()});
+$('signalRow').onchange=draw;
 function inspect(run,kind,n){
  const s=run[kind][n-1], abs=kind==='loss', tanh=kind==='activation';
+ const j=$('signalRow').selectedIndex,t=data.times[j],x=(t/2)**2,z=s.w*x,p=activate(kind,z);
+ const notes=[
+  'Scale and square time. x = ('+t+' / 2)² = '+fmt(x),
+  'Multiply by the current weight. z = '+fmt(s.w)+' × '+fmt(x)+' ≈ '+fmt(z),
+  (tanh?'tanh':'Identity')+'('+fmt(z)+') ≈ '+fmt(p)+'. Predicted drop '+fmt(20*p,3)+' m. Target '+fmt(data.distances[j],3)+' m.'
+ ];
+ nodes.forEach((button,k)=>{
+  button.setAttribute('aria-pressed',k===node);
+  button.querySelector('span').textContent=fmt([x,s.w,p][k]);
+ });
+ $('signal').textContent=notes[node];
  $('context').textContent='Seed '+run.seed+' · update '+n+' · '+kind+' · starting w = '+fmt(s.w,6);
  $('formula').textContent='Prediction = '+(tanh?'tanh(wx)':'wx')+'. Row gradient = '+(abs?'sign(r)':'2r')+' × x'+(tanh?' × (1 − prediction²)':'')+'. Average the five row gradients.';
  const rows=data.times.map((t,i)=>{
@@ -153,8 +173,12 @@ function inspect(run,kind,n){
  $('progress').textContent='Training '+(abs?'MAE':'MSE')+' before → after: '+fmt(s.loss,7)+' → '+fmt(s.new_loss,7)+'. '+(s.new_loss>s.loss?'Loss rose. A fixed step or accumulated momentum can carry w past the minimum.':'');
  $('test').textContent='At 3 s, x = 2.25. Drop = 20 × '+(tanh?'tanh':'')+'('+fmt(s.after,6)+' × 2.25) ≈ '+fmt(drop(kind,s.after),3)+' m.';
 }
-function draw(){
+const training=timeline($('plot'),30,6,n=>{
+ $('step').value=Math.max(1,n);draw(true);
+});
+function draw(playing=false){
  const change=$('change').value, run=data.runs[$('seed').selectedIndex], n=+$('step').value;
+ if(playing!==true)training.sync(n);
  $('counter').textContent=n+' / 30';
  $('step').setAttribute('aria-valuetext','Update '+n+' of 30');
  $('explain').textContent=settings[change];
@@ -195,6 +219,7 @@ $('reset').onclick=()=>{
  document.querySelectorAll('form').forEach(f=>f.reset());
  document.querySelectorAll('details').forEach(d=>d.open=false);
  for(const id of ['seed','side','change'])$(id).selectedIndex=0;
+ node=0;$('signalRow').selectedIndex=4;
  $('step').value=1;$('why').setCustomValidity('');
  $('grade').textContent=$('feedback').textContent='';
  $('lab').hidden=true;$('guess').hidden=false;$('pick').focus();
