@@ -57,3 +57,9 @@ if __name__ == '__main__':
                 code=[inspect.getsource(f) for f in (simulate, sample, feature, fit, evaluate)])
     page = (ROOT / 'lesson.html').read_text(encoding='utf8')
     (ROOT / 'Newton.html').write_text(page.replace('/*DATA*/', json.dumps(data, allow_nan=False)), encoding='utf8')
+
+    from vector_lab import lesson
+    lab = lesson(simulate(9.81), sample)
+    template = (ROOT / 'vector.html').read_text(encoding='utf8')
+    payload = json.dumps(lab, allow_nan=False).replace('<', r'\u003c')
+    (ROOT / 'Newton-02.html').write_text(template.replace('/*DATA*/', payload), encoding='utf8')
