@@ -21,6 +21,8 @@ with sync_playwright() as pw:
             path='Newton-04.html', content_type='text/html'))
         page.route(url+'Newton-05.html', lambda route: route.fulfill(
             path='Newton-05.html', content_type='text/html'))
+        page.route(url+'Newton-06.html', lambda route: route.fulfill(
+            path='Newton-06.html', content_type='text/html'))
         page.goto(url)
         def check():
             assert not errors, errors
@@ -249,6 +251,58 @@ with sync_playwright() as pw:
         assert page.inner_text('#grade').count('Correct.') == 2
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
+        page.click('a[href="Newton-06.html"]')
+        check()
+
+        def launch():
+            page.select_option('#pick', index=3)
+            page.fill('#why', 'A tangent leaves the circle.')
+            page.press('#guess button', 'Enter')
+            assert page.is_hidden('#world')
+            assert 'Correct' in page.inner_text('#feedback')
+
+        launch()
+        page.press('#tick', 'Home')
+        page.press('#next', 'Enter')
+        assert page.inner_text('#clock').startswith('1 /')
+        page.click('#play')
+        page.click('#pause')
+        page.click('#end')
+        for n in ('32', '512', '128'):
+            page.select_option('#steps', label=n)
+            for method in ('Euler', 'Verlet'):
+                page.select_option('#method', label=method)
+                assert method in page.inner_text('#position')
+                check()
+            page.click('#save')
+        assert '50.420' in page.inner_text('#metrics')
+        assert page.locator('#journal p').count() == 3
+        page.locator('#lab section').first.screenshot(path=f'/tmp/orbit-{width}.png')
+        if width != 375:
+            page.reload()
+            launch()
+            assert page.locator('#journal p').count() == 3
+        else:
+            assert 'unavailable' in page.inner_text('#notice')
+        page.select_option('#period', index=1)
+        page.select_option('#tool', index=2)
+        page.fill('#reason', 'The known parameters give an exact result.')
+        page.click('#transfer button')
+        assert page.inner_text('#grade').count('Correct.') == 2
+        assert '30360.860' in page.inner_text('#comparison')
+        page.locator('#lab section').nth(3).screenshot(path=f'/tmp/transfer-{width}.png')
+        page.click('#mars')
+        assert 'Mars' in page.inner_text('#heading')
+        page.click('#save')
+        assert page.locator('#journal p').count() == 4
+        for summary in page.locator('summary').all():
+            summary.click()
+            check()
+        page.click('#reset')
+        assert page.is_hidden('#lab') and not page.input_value('#why')
+        page.reload()
+        launch()
+        assert not page.locator('#journal p').count()
         page.close()
         print(width, 'passed')
     browser.close()

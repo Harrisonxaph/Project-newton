@@ -28,7 +28,7 @@ Read AGENTS.md and CODEX.md for development rules and milestone scope.
 
 M1 merged. Predict on Earth, inspect synchronized drops and feature rows, practice Python, then answer both transfer questions to unlock the Moon. The journal stores free text and results locally when possible. Avoid personal information. Reset clears this lesson’s record. Playback uses larger jumps with reduced motion. Step always advances one saved sample up to the endpoint.
 
-M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) merged. M5 (symbolic regression) is in review. M6 (orbital generalisation) is planned.
+M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) merged. M5 (symbolic regression) merged. M6 (orbital generalisation) is the final milestone in review.
 
 ## M1 verification
 
@@ -110,4 +110,22 @@ The learner controls training coverage and the grammar independently. The exhaus
 
 [Search results](docs/search-375.png) · [Moon transfer](docs/moon-test-390.png)
 
-Next after M5 merges is M6, covering orbits, numerical error and independent tool selection.
+M6 covers orbits, numerical error and independent tool selection.
+
+## 06 / Orbital motion
+
+Open Newton-06.html directly or use the link from lesson 05. Edit orbit.py and orbit.html, then use the same test and build instructions. No new dependencies. The journal stores one summary per planet and resolution locally with a tab-only fallback. Reset clears this lesson's records.
+
+### Three minutes in orbit
+
+1. Predict where the first Euler step lands. Replay and pause the traces. Compare the tangent step with the inward correction in velocity Verlet.
+2. Record 32 and 512 steps for Earth. Compare the endpoint miss after one exact period. Check energy and angular momentum along the orbit. Explain why conserving a quantity alone cannot verify position.
+3. Predict the period change on Mars and justify a tool choice. Compare the frozen Earth model with the exact formula. Explore Mars and explain why a similar plot spans a different time.
+
+The point satellite starts at radius 10,000 km with circular speed √(μ/r). The two-body model uses fixed gravitational parameters of 398600.4418 and 42828.375214 km³/s² for Earth and Mars. The analytical circle provides a reference at every step. This ignores drag, oblateness and other bodies. The exact period formula is also the source of the Earth training labels. Neither Mars nor the 10,000 km test radius enters regression training.
+
+27 tests passed, including analytic orbit checks, convergence, conserved quantities and the frozen model. Offline Chromium checks covered all six lessons at 375, 390 and 820 px including the prediction gate, keyboard, reset, storage fallback, target sizes and overflow. Physical iOS, Safari and screen readers remain unverified.
+
+[Orbit replay](docs/orbit-375.png) · [Mars transfer](docs/transfer-390.png)
+
+The planned roadmap ends with M6. Further development requires a new scope.
