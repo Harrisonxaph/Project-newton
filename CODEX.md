@@ -13,11 +13,13 @@ Read README.md and AGENTS.md. Inspect the existing vertical slice before editing
 - M2. Python loops vs NumPy vectorisation. Check identical values, repeated timings and hardware labels. Add Pandas sensor errors and a clean holdout.
 Keep the M1 calculations and add an offline lesson with prediction, inspection, explanation and transfer. Record raw trials separately so rebuilding does not change benchmark results.
 
-## M3 • implementation for review
+## M3 • merged
 - M3. SciPy projectile motion with drag. Change one physical assumption, compare solvers and investigate model failure.
 
-## Later milestones
+## M4 • implementation for review
 - M4. PyTorch gradient steps, loss, activation and optimiser comparisons. Match initial weights, use repeated seeds and inspect a single update.
+
+## Later milestones
 - M5. Symbolic regression and SymPy. Compare supplied features with discovered expressions and test unfamiliar conditions.
 - M6. Orbital motion, numerical error, physical constraints and unseen worlds. Track experiments and demonstrate independent tool selection.
 

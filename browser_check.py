@@ -17,6 +17,8 @@ with sync_playwright() as pw:
             path='Newton-02.html', content_type='text/html'))
         page.route(url+'Newton-03.html', lambda route: route.fulfill(
             path='Newton-03.html', content_type='text/html'))
+        page.route(url+'Newton-04.html', lambda route: route.fulfill(
+            path='Newton-04.html', content_type='text/html'))
         page.goto(url)
         def check():
             assert not errors, errors
@@ -171,6 +173,42 @@ with sync_playwright() as pw:
             check()
         page.select_option('#fix', index=2)
         page.select_option('#apex', index=1)
+        page.click('#quiz button')
+        assert page.inner_text('#grade').count('Correct.') == 2
+        page.click('#reset')
+        assert page.is_hidden('#lab') and not page.input_value('#why')
+        page.click('a[href="Newton-04.html"]')
+        check()
+        assert page.is_hidden('#lab')
+        page.select_option('#pick', index=1)
+        page.fill('#why', 'Too short a drop.')
+        page.press('#guess button', 'Enter')
+        assert '0.395805' in page.inner_text('#update')
+        assert '0.1361434' in page.inner_text('#progress')
+        assert '5.588 m' in page.inner_text('#initial')
+        page.press('#step', 'ArrowRight')
+        assert page.inner_text('#counter') == '2 / 30'
+        page.click('#prev')
+        page.select_option('#change', 'optimiser')
+        assert 'Equal error' in page.inner_text('#summary')
+        page.click('#next')
+        page.select_option('#side', index=1)
+        assert 'Direction = 0.8' in page.inner_text('#gradient')
+        page.locator('#lab section').nth(1).screenshot(path=f'/tmp/update-{width}.png')
+        page.click('#last')
+        for change in ('loss', 'optimiser', 'activation'):
+            page.select_option('#change', change)
+            for seed in range(3):
+                page.select_option('#seed', index=seed)
+                assert page.locator('#rows tr').count() == 5
+                assert page.locator('#seeds tr').count() == 3
+                check()
+        page.locator('#lab section').first.screenshot(path=f'/tmp/learn-{width}.png')
+        for summary in page.locator('summary').all():
+            summary.click()
+            check()
+        page.select_option('#bound', index=2)
+        page.select_option('#control', index=1)
         page.click('#quiz button')
         assert page.inner_text('#grade').count('Correct.') == 2
         page.click('#reset')
