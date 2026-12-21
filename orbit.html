@@ -51,7 +51,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <svg id="plot" viewBox="0 0 340 300" role="img" aria-label="Orbital paths on equal x and y scales. Selected coordinates and both position errors follow."></svg>
 <p>○ Exact &nbsp; <span style="color:#ffcb86">– – Euler □</span> &nbsp; <span style="color:#96efd3">━ Verlet ●</span></p>
 <p>Centre marker is illustrative. Both traces use the same start, velocity and step size. The paths can overlap.</p>
-<label>Step <strong id="clock"></strong><input id="tick" type="range" min="0" max="128" value="128"></label>
+<label>Step <strong id="clock"></strong><input id="tick" type="range" min="0" max="128" value="0"></label>
 <button id="play">Replay</button><button id="pause">Pause</button><button id="next">Step</button><button id="end">Finish</button>
 <p id="position"></p>
 <table><caption>At the selected instant</caption><thead><tr><th>Method</th><th>Miss (km)</th><th>ΔE (%)</th><th>Δh (%)</th></tr></thead><tbody id="metrics"></tbody></table>
@@ -111,25 +111,48 @@ const data=/*DATA*/;
 const $=id=>document.getElementById(id);
 const fmt=(x,n=3)=>Number(x.toFixed(10)).toFixed(n);
 const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
-const key='newton.orbits.v1';
+// Keep old summaries readable. Independent keys prevent competing tab writes.
+const legacy='newton.orbits.v1';
+const prefix='newton.orbits.v2.';
+const recordKey=(world,n)=>prefix+world.name+'.'+n;
+const keys=data.worlds.flatMap(world=>world.runs
+ .filter(run=>run.method==='Euler').map(run=>recordKey(world,run.steps)));
 let records=[],frame;
-try{
- const saved=JSON.parse(localStorage.getItem(key));
- if(Array.isArray(saved))records=saved.filter(x=>typeof x==='string');
-}catch{$('notice').textContent='Storage unavailable. Journal lasts only in this tab.'}
 function journal(){
  const visible=records.filter(text=>!$('worldLabel').hidden || text.startsWith('Earth '));
  $('journal').replaceChildren(...visible.map(text=>{
   const p=document.createElement('p');p.textContent=text;return p;
  }));
 }
-function store(){
+function refresh(){
  try{
-  if(records.length)localStorage.setItem(key,JSON.stringify(records));
-  else localStorage.removeItem(key);
+  const raw=localStorage.getItem(legacy);
+  let saved;
+  try{saved=JSON.parse(raw)}catch{saved=[]}
+  const old=Array.isArray(saved)?saved.filter(x=>typeof x==='string'):[];
+  const current=keys.map(key=>localStorage.getItem(key)).filter(Boolean);
+  records=[...new Set([...old,...current])];
   $('notice').textContent=records.length+' records on this device.';
- }catch{$('notice').textContent='Storage unavailable. Changes last only in this tab.'}
+ }catch{
+  $('notice').textContent='Storage unavailable. Changes last only in this tab.';
+ }
  journal();
+}
+window.addEventListener('storage',event=>{
+ if(event.key===null || event.key===legacy || keys.includes(event.key))refresh();
+});
+window.addEventListener('pageshow',refresh);
+function store(key,text){
+ try{
+  if(key)localStorage.setItem(key,text);
+  else for(const item of [legacy,...keys])localStorage.removeItem(item);
+  refresh();
+ }catch{
+  if(!key)records=[];
+  else if(!records.includes(text))records.push(text);
+  $('notice').textContent='Storage unavailable. Changes last only in this tab.';
+  journal();
+ }
 }
 function selection(){
  const world=data.worlds[$('worldLabel').hidden?0:$('world').selectedIndex];
@@ -195,8 +218,7 @@ $('play').onclick=()=>{
 $('save').onclick=()=>{
  const {world,n,runs}=selection();
  const text=world.name+' · '+n+' steps · '+runs.map(r=>r.method+' '+fmt(r.path[n][6])+' km').join(' / ');
- if(!records.includes(text))records.push(text);
- store();
+ store(recordKey(world,n),text);
 };
 $('fit').textContent='Fitted c = '+fmt(data.coef,7)+' s/km¹·⁵. Predicted T = '+fmt(data.prediction)+' s. Exact Earth T = '+fmt(data.worlds[0].period)+' s.';
 for(const id of ['why','reason'])$(id).oninput=e=>e.target.setCustomValidity('');
@@ -222,11 +244,11 @@ $('transfer').onsubmit=e=>{
 $('transfer').oninput=()=>$('review').hidden=true;
 $('mars').onclick=()=>{$('world').selectedIndex=1;configure();$('heading').focus()};
 $('reset').onclick=()=>{
- pause();records=[];store();
+ pause();store();
  document.querySelectorAll('form').forEach(f=>f.reset());
  document.querySelectorAll('details').forEach(d=>d.open=false);
  $('world').selectedIndex=0;$('steps').selectedIndex=1;$('method').selectedIndex=0;
- $('tick').max=128;$('tick').value=128;
+ $('tick').max=128;$('tick').value=0;
  $('reason').setCustomValidity('');$('why').setCustomValidity('');
  $('grade').textContent=$('feedback').textContent='';
  $('worldLabel').hidden=$('review').hidden=$('lab').hidden=true;

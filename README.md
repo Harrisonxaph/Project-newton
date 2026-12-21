@@ -114,7 +114,7 @@ M6 covers orbits, numerical error and independent tool selection.
 
 ## 06 / Orbital motion
 
-Open Newton-06.html directly or use the link from lesson 05. Edit orbit.py and orbit.html, then use the same test and build instructions. No new dependencies. The journal stores one summary per planet and resolution locally with a tab-only fallback. Reset clears this lesson's records.
+Open Newton-06.html directly or use the link from lesson 05. Edit orbit.py and orbit.html, then use the same test and build instructions. No new dependencies. The journal saves each planet and resolution separately, synchronises tabs sharing the same browser storage, and reads older summaries. Blocked storage falls back to this tab. The simulation starts at step zero on launch and reset. Reset clears this lesson's records.
 
 ### Three minutes in orbit
 
