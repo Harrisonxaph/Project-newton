@@ -68,3 +68,9 @@ if __name__ == '__main__':
     template = (ROOT / 'flight.html').read_text(encoding='utf8')
     payload = json.dumps(flight.lesson(), allow_nan=False).replace('<', r'\u003c')
     (ROOT / 'Newton-03.html').write_text(template.replace('/*DATA*/', payload), encoding='utf8')
+
+    import learning
+    template = (ROOT / 'learning.html').read_text(encoding='utf8')
+    lab = learning.lesson(simulate(9.81), sample)
+    payload = json.dumps(lab, allow_nan=False).replace('<', r'\u003c')
+    (ROOT / 'Newton-04.html').write_text(template.replace('/*DATA*/', payload), encoding='utf8')

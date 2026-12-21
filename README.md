@@ -12,6 +12,7 @@ A mobile-first experiment about feature engineering. Open Newton.html in a JavaS
 ## Reproduce the calculations
 Use Python 3.12 in a virtual environment. Run from this directory.
 
+    python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
     python -m pip install -r requirements.txt
     python -m unittest -v
     python build.py
@@ -27,7 +28,7 @@ Read AGENTS.md and CODEX.md for development rules and milestone scope.
 
 M1 merged. Predict on Earth, inspect synchronized drops and feature rows, practice Python, then answer both transfer questions to unlock the Moon. The journal stores free text and results locally when possible. Avoid personal information. Reset clears this lesson’s record. Playback uses larger jumps with reduced motion. Step always advances one saved sample up to the endpoint.
 
-M2 merged. M3 is ready for review and covers drag and solvers, M4 gradient training, M5 symbolic regression and M6 orbital generalisation. All remain future work.
+M2 merged. M3 merged and covers drag and solvers, M4 gradient training, M5 symbolic regression and M6 orbital generalisation. All remain future work.
 
 ## M1 verification
 
@@ -73,4 +74,22 @@ All 15 scientific tests passed. All three lessons passed offline Chromium checks
 
 [Phone replay](docs/flight-375.png) · [Solver comparison](docs/solver-390.png) · [Height errors](docs/model-820.png)
 
-Next after the M3 merge is M4, covering PyTorch gradient steps and controlled optimisation experiments.
+M4 is ready for review, covering PyTorch gradient steps and controlled optimisation experiments.
+
+## 04 / Gradient steps
+
+Open Newton-04.html directly or use the link from lesson 03. PyTorch is needed only for development. The CPU wheel command above was tested on Linux x86-64 with Python 3.12. On macOS use the standard PyPI torch package. Edit learning.py and learning.html, then rebuild. The browser replays saved traces offline and reset clears the session.
+
+### Three minutes with one neuron
+
+1. Predict the first weight change. Inspect A at update 1. For seed 7 the gradient is −0.388083, so 0.279380 − 0.3 × (−0.388083) gives about 0.395805.
+2. Select momentum for B. Compare updates 1 and 2, then inspect B. The first update matches A because there is no previous direction. Switch to MAE and observe the late oscillations.
+3. Select tanh and jump to update 30. Compare all three seeds. Even an arbitrarily large positive weight cannot make 20 × tanh(wx) exceed 20 m. Explain the resulting miss at 3 s and answer the transfer questions.
+
+Each variant trains a scalar CPU float64 parameter on the five M1 observations at 0–2 s. The scale factors are 2 s and 20 m. Each of three seeds starts four independent runs at the same weight. We compare one change at a time against full-batch SGD with MSE, identity activation and rate 0.3. The displayed holdout is for illustration and should not be used to select a production model. This small, idealised experiment cannot rank optimisers generally.
+
+19 tests passed, including independent NumPy verification of 360 updates. All four lessons passed offline Chromium checks at 375, 390 and 820 px. Safari, physical devices and screen readers remain unverified.
+
+[Error curves](docs/learn-375.png) · [One momentum update](docs/update-375.png)
+
+Next after M4 merges is M5, comparing supplied features with discovered expressions.

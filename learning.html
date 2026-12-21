@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newton 04 · Gradient steps</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:16px;max-width:780px;background:#101b28;color:#f5f6ef;font:16px/1.5 system-ui}
+a,small,summary{color:#96efd3}
+a,summary{display:block;padding:11px 0;cursor:pointer}
+small{font-weight:bold;letter-spacing:.08em}
+h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.04em}
+h1,h2{line-height:1.15;margin:12px 0}
+h2{font-size:22px}
+p,li{color:#cedbea}
+section{padding:16px;border:1px solid #435b72;border-radius:16px;margin:18px 0;background:#19293b}
+button,select,textarea{font:inherit;color:white;background:#253a50;max-width:100%;border:1px solid #7894af;border-radius:10px;padding:10px;min-height:46px;margin:6px 0}
+button{color:#102334;background:#96efd3;cursor:pointer;font-weight:bold}
+textarea,select{width:100%;display:block}
+label{display:block;margin:10px 0}
+:focus-visible{outline:3px solid #ffcb86;outline-offset:3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;background:#101b28;padding:10px}
+table{width:100%;font-size:14px;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 2px;border-bottom:1px solid #425970}
+th:first-child,td:first-child{text-align:left}
+caption{text-align:left;color:#96efd3;padding:8px 0}
+output{display:block;color:#ffcb86;overflow-wrap:anywhere}
+svg{display:block;width:100%;max-height:300px}
+@media(max-width:450px){body{padding:12px}section{padding:12px}}
+input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}svg{background:#101b28;border-radius:12px}#readout{font-variant-numeric:tabular-nums}button{margin-right:4px}
+</style>
+<a href="Newton-03.html">← 03 / Projectile motion</a>
+<main>
+<small>NEWTON &nbsp; / &nbsp; 04 &nbsp; • &nbsp; PYTORCH</small>
+<h1>How does a weight learn?</h1>
+<p>Drop a ball on Earth from rest in a vacuum. At 2 s it has fallen 19.62 m. A single neuron estimates distance using one adjustable weight w and no bias.</p>
+<section>
+<small>01 &nbsp; / &nbsp; PREDICT</small>
+<p>Start with distance = 20 × w × (t / 2)² metres. With w = 0.27938 the model predicts just 5.588 m at 2 s.</p>
+<form id="guess">
+<label>Which way should the first update move w?
+<select required id="pick"><option value="">Choose…</option><option>Increase</option><option>Decrease</option><option>Stay still</option></select></label>
+<label>Why? <textarea required id="why" maxlength="400"></textarea></label>
+<button>Inspect the first step</button>
+</form>
+<output id="feedback" tabindex="-1"></output>
+</section>
+<div id="lab" hidden>
+<section>
+<small>02 &nbsp; / &nbsp; EXPERIMENT</small>
+<h2>Change one training choice</h2>
+<p>A always uses mean squared error (MSE), identity activation and plain stochastic gradient descent (SGD). Both runs use all five observations per update, the same starting weight and learning rate 0.3.</p>
+<label>B changes only
+<select id="change"><option value="loss">Loss · absolute error</option><option value="activation">Activation · tanh</option><option value="optimiser">Optimiser · momentum</option></select></label>
+<label>Paired starting weights<select id="seed"></select></label>
+<p id="explain"></p>
+<svg id="plot" viewBox="0 0 345 195" role="img" aria-label="Absolute error at three seconds across 30 updates. Scrub for exact values."></svg>
+<p>— A · Baseline &nbsp; <span style="color:#96efd3">– – B · Changed</span></p>
+<label>Update <strong id="counter"></strong><input type="range" min="1" max="30" value="1" id="step"></label>
+<button id="prev">Previous</button><button id="next">Next</button><button id="last">Final step</button>
+<table><caption>3 s test after this update · metres</caption>
+<thead><tr><th>Run</th><th>Weight</th><th>Drop (m)</th><th>Error (m)</th></tr></thead><tbody id="results"></tbody></table>
+<output id="summary"></output>
+<p>At 3 s the clean reference is 44.145 m. This time never enters training. Compare absolute errors in metres because MSE and mean absolute error (MAE) have different scales.</p>
+<details><summary>Compare all three seeds</summary>
+<table><caption>Absolute test error at this step (m)</caption>
+<thead><tr><th>Seed</th><th>Start w</th><th>A</th><th>B</th></tr></thead><tbody id="seeds"></tbody></table>
+<p>Each seed generates one initial weight copied into every variant. Three starts illustrate sensitivity. They cannot establish a universal winner.</p></details>
+</section>
+<section>
+<small>03 &nbsp; / &nbsp; INSPECT</small>
+<h2>Inside one update</h2>
+<label>Trace this run<select id="side"><option>A · Baseline</option><option>B · Changed</option></select></label>
+<p id="context"></p>
+<p>SciPy supplies distances d = 9.81t²/2. Scale time and distance to keep the numbers small. The input x = (t / 2 s)² and target y = d / 20 m are dimensionless.</p>
+<p id="formula"></p>
+<table><caption>Before the update · residual r = prediction − y</caption>
+<thead><tr><th>t (s)</th><th>x</th><th>y</th><th>r</th><th>∂loss/∂w</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="math"></p>
+<p id="gradient"></p>
+<output id="update"></output>
+<p id="test"></p>
+<p>Values are rounded for display. PyTorch autograd differentiates the average loss. A negative gradient means that a small increase in w reduces the loss locally. Momentum also uses past gradients.</p>
+<div id="source"></div>
+</section>
+<section>
+<small>04 &nbsp; / &nbsp; EXPLAIN &amp; TRANSFER</small>
+<h2>Beyond the training window</h2>
+<form id="quiz">
+<label>A tanh output stays below 1. Can this model predict a 44.145 m drop with a 20 m output scale?
+<select id="bound" required><option value="">Choose…</option><option>Yes, with more updates</option><option>No, the scale limits it</option></select></label>
+<label>You want to isolate momentum. What should stay fixed?
+<select id="control" required><option value="">Choose…</option><option>Data, start, loss, activation and rate</option><option>Only the data</option></select></label>
+<button>Check reasoning</button>
+</form><output id="grade"></output>
+<details><summary>Python practice</summary>Implement plain SGD in your editor. Check the sign of the update.
+<pre>assert abs(step(0.5, -0.2, 0.3) - 0.56) &lt; 1e-10</pre>
+<details><summary>Worked solution</summary><pre>def step(weight, gradient, rate):
+    return weight - rate * gradient</pre>Receive the weight, slope and learning rate. Subtract the scaled slope.</details></details>
+<p>For this single linear fit, least squares can solve directly. PyTorch becomes useful when many differentiable operations must learn together.</p>
+</section></div>
+<button id="reset">Start over</button>
+</main>
+<footer id="info"></footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const fmt=(x,n=4)=>Number(x.toFixed(12)).toFixed(n);
+const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+const settings={
+ loss:'MAE averages |r|. It reduces the influence of large misses but its constant-sized gradient can make the weight oscillate near the answer.',
+ activation:'Identity passes wx through. Tanh compresses wx into (−1, 1). Try this for bounded signals and watch what happens outside the training window.',
+ optimiser:'Momentum keeps 80% of the previous update direction. It can accelerate consistent progress and carry the weight past the target.'
+};
+$('info').textContent='Offline replay · PyTorch '+data.version+' on CPU recorded weights, losses and gradients. JavaScript reconstructs row calculations and test distances. No training runs in the browser.';
+$('seed').innerHTML=data.runs.map(r=>`<option>Seed ${r.seed} · w = ${fmt(r.baseline[0].w)}</option>`).join('');
+const activate=(kind,z)=>kind==='activation'?Math.tanh(z):z;
+const drop=(kind,w)=>20*activate(kind,2.25*w);
+const error=(kind,w)=>Math.abs(drop(kind,w)-data.holdout);
+function chart(run,change,n){
+ const X=i=>32+i*10,Y=e=>162-3*e;
+ let svg='<g fill="#cedbea" font-size="12"><text x="10" y="15">3 s error (m)</text><text x="273" y="15">Update</text>';
+ for(let e=0;e<=40;e+=10)svg+=`<path stroke="#425970" d="M32 ${Y(e)}h300"/><text x="6" y="${Y(e)+4}">${e}</text>`;
+ for(let i=0;i<=30;i+=5)svg+=`<text x="${X(i)-6}" y="182">${i}</text>`;
+ svg+='</g>';
+ for(const kind of ['baseline',change]){
+  const steps=run[kind], values=[steps[0].w,...steps.map(s=>s.after)];
+  const points=values.map((w,i)=>X(i)+','+Y(error(kind,w))).join(' ');
+  const base=kind==='baseline';
+  svg+=`<polyline fill="none" stroke="${base?'white':'#96efd3'}" stroke-width="2.5" stroke-dasharray="${base?'none':'6 4'}" points="${points}"/>`;
+ }
+ $('plot').innerHTML=svg+`<path stroke="#ffcb86" d="M${X(n)} 22v140"/>`;
+}
+function inspect(run,kind,n){
+ const s=run[kind][n-1], abs=kind==='loss', tanh=kind==='activation';
+ $('context').textContent='Seed '+run.seed+' · update '+n+' · '+kind+' · starting w = '+fmt(s.w,6);
+ $('formula').textContent='Prediction = '+(tanh?'tanh(wx)':'wx')+'. Row gradient = '+(abs?'sign(r)':'2r')+' × x'+(tanh?' × (1 − prediction²)':'')+'. Average the five row gradients.';
+ const rows=data.times.map((t,i)=>{
+  const x=(t/2)**2,y=data.distances[i]/20,p=activate(kind,s.w*x),r=p-y;
+  const g=(abs?Math.sign(r):2*r)*x*(tanh?1-p*p:1);
+  return row([t,fmt(x),fmt(y),fmt(r,3),fmt(g,3)]);
+ });
+ $('rows').innerHTML=rows.join('');
+ $('math').textContent=(abs?'MAE = Σ|r| / 5':'MSE = Σr² / 5')+' = '+fmt(s.loss,6)+'.';
+ const prev=run[kind][n-2];
+ const old=prev?(prev.w-prev.after)/.3:0;
+ const momentum=kind==='optimiser';
+ const direction=s.grad+(momentum?.8*old:0);
+ $('gradient').textContent='Gradient = '+fmt(s.grad,6)+'. '+(momentum?'Direction = 0.8 × ('+fmt(old,6)+') + ('+fmt(s.grad,6)+') = '+fmt(direction,6)+'.':'Direction = gradient.');
+ $('update').textContent='New w = '+fmt(s.w,6)+' − 0.3 × ('+fmt(direction,6)+') ≈ '+fmt(s.after,6);
+ $('test').textContent='At 3 s, x = 2.25. Drop = 20 × '+(tanh?'tanh':'')+'('+fmt(s.after,6)+' × 2.25) ≈ '+fmt(drop(kind,s.after),3)+' m.';
+}
+function draw(){
+ const change=$('change').value, run=data.runs[$('seed').selectedIndex], n=+$('step').value;
+ $('counter').textContent=n+' / 30';
+ $('step').setAttribute('aria-valuetext','Update '+n+' of 30');
+ $('explain').textContent=settings[change];
+ chart(run,change,n);
+ $('results').innerHTML=['baseline',change].map((k,i)=>{
+  const w=run[k][n-1].after;
+  return row([i?'B':'A',fmt(w),fmt(drop(k,w),3),fmt(error(k,w),3)]);
+ }).join('');
+ const diff=error(change,run[change][n-1].after)-error('baseline',run.baseline[n-1].after);
+ $('summary').textContent=Math.abs(diff)<1e-10?'Equal error at this step.':'B has '+fmt(Math.abs(diff),3)+' m '+(diff>0?'more':'less')+' error than A.';
+ $('seeds').innerHTML=data.runs.map(r=>row([r.seed,fmt(r.baseline[0].w),...['baseline',change].map(k=>fmt(error(k,r[k][n-1].after),3))])).join('');
+ inspect(run,$('side').selectedIndex?change:'baseline',n);
+}
+$('step').oninput=$('change').onchange=$('seed').onchange=$('side').onchange=draw;
+$('prev').onclick=()=>{$('step').stepDown();draw()};
+$('next').onclick=()=>{$('step').stepUp();draw()};
+$('last').onclick=()=>{$('step').value=30;draw()};
+$('why').oninput=e=>e.target.setCustomValidity('');
+$('guess').onsubmit=e=>{
+ e.preventDefault();
+ if(!$('why').value.trim()){
+  $('why').setCustomValidity('Explain your prediction.');
+  return $('why').reportValidity();
+ }
+ $('guess').hidden=true;$('lab').hidden=false;
+ $('feedback').textContent='You chose '+$('pick').value+'. '+($('pick').selectedIndex===1?'Correct. ':'Check the sign. ')+'The first gradient is negative, so SGD increases w. Your explanation — '+$('why').value;
+ draw();$('feedback').focus();
+};
+$('quiz').onchange=()=>$('grade').textContent='';
+$('quiz').onsubmit=e=>{
+ e.preventDefault();
+ const mark=ok=>ok?'Correct. ':'Try again. ';
+ $('grade').textContent=mark($('bound').selectedIndex===2)+'20 × tanh(wx) cannot exceed 20 m. '+mark($('control').selectedIndex===1)+'Change only momentum to isolate its effect.';
+};
+$('reset').onclick=()=>{
+ document.querySelectorAll('form').forEach(f=>f.reset());
+ document.querySelectorAll('details').forEach(d=>d.open=false);
+ for(const id of ['seed','side','change'])$(id).selectedIndex=0;
+ $('step').value=1;$('why').setCustomValidity('');
+ $('grade').textContent=$('feedback').textContent='';
+ $('lab').hidden=true;$('guess').hidden=false;$('pick').focus();
+};
+const notes=[
+ ['PyTorch · one update','Receive the parameter, data and training choices.','Clear accumulated derivatives.','Compute scaled predictions.','Average the loss.','Differentiate through every operation.','Save the scalar derivative.','Apply SGD with the chosen momentum.','Return the pre-update loss and gradient.'],
+ ['PyTorch · paired training','Receive a shared initial value and data.','Clone the weight so runs stay independent.','Select the output activation.','Choose mean absolute or squared loss.','Set momentum for this variant.','Create an independent optimiser.','Prepare the trace.','Repeat 30 full-batch updates.','Record the weight before stepping.','Run one update.','Store its inputs and outputs.','Return the saved steps.']
+];
+notes.forEach(([name,...lines],i)=>{
+ const detail=document.createElement('details');
+ detail.innerHTML='<summary>'+name+' · Python by line</summary><pre></pre><ol>'+lines.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+ detail.querySelector('pre').textContent=data.code[i];
+ $('source').append(detail);
+});
+</script></html>
