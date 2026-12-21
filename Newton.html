@@ -79,7 +79,11 @@ let record={}, world=0, d, a, b, frame, last, position;
 function fallback(){
  el('storage').textContent='Storage unavailable. Changes last only in this tab.';
 }
-try{record=JSON.parse(localStorage.getItem(key)) || {}}catch{fallback()}
+try{
+ const saved=JSON.parse(localStorage.getItem(key));
+ if(saved && typeof saved.choice==='string' && typeof saved.reason==='string' &&
+    typeof saved.earth==='string')record=saved;
+}catch{fallback()}
 function save(){
  try{
   if(record.choice)localStorage.setItem(key,JSON.stringify(record));
@@ -95,9 +99,14 @@ function journal(){
 function errors(i){
  return data.worlds[i].runs.map(r=>fmt(r.error)+' m').join(' / ');
 }
+el('reason').oninput=e=>e.target.setCustomValidity('');
 el('predict').onsubmit=e=>{
  e.preventDefault();
- if(!el('reason').value.trim())return el('reason').focus();
+ if(!el('reason').value.trim()){
+  el('reason').setCustomValidity('Explain your prediction in words.');
+  el('reason').reportValidity();
+  return;
+ }
  record={choice:el('choice').value,reason:el('reason').value,earth:errors(0)};
  save();show(0);
 };
@@ -111,7 +120,7 @@ el('transfer').onsubmit=e=>{
 el('practice').onchange=e=>{record.practice=e.target.value;save()};
 el('switch').onclick=()=>show(1-world);
 el('clear').onclick=()=>{
- pause();record={};save();
+ pause();record={};save();el('reason').setCustomValidity('');
  document.querySelectorAll('form').forEach(f=>f.reset());
  document.querySelectorAll('details').forEach(f=>f.open=false);
  el('speed').value=1;el('practice').selectedIndex=0;
@@ -176,7 +185,8 @@ function draw(){
  }
  d.distances.forEach((v,i)=>s+='<circle fill="white" cx="'+x(i*10)+'" cy="'+y(v)+'" r="3"/>');
  el('plot').innerHTML=s+'<path stroke="white" d="M'+x(n)+' 20v178"/>';
- el('clock').textContent=(n/20).toFixed(2)+' s';
+ el('clock').textContent=t.toFixed(2)+' s';
+ el('tick').setAttribute('aria-valuetext',t.toFixed(2)+' seconds');
  el('numbers').textContent='Actual '+fmt(a.truth[n])+' m   ·   A '+fmt(a.pred[n])+' m   ·   B '+fmt(b.pred[n])+' m';
 }
 el('tick').oninput=()=>{pause();draw()};

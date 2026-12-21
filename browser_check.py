@@ -24,6 +24,11 @@ with sync_playwright() as pw:
         assert page.evaluate('document.activeElement.id') == 'choice'
         page.keyboard.press('End')
         page.keyboard.press('Tab')
+        page.keyboard.type('   ')
+        page.click('#predict button')
+        assert page.is_hidden('#results')
+        assert page.eval_on_selector('#reason', 'e => e.validity.customError')
+        page.focus('#reason')
         page.keyboard.type('I expect both lines to agree.')
         page.keyboard.press('Tab')
         page.keyboard.press('Enter')
@@ -36,6 +41,7 @@ with sync_playwright() as pw:
         assert page.inner_text('#clock') == '0.05 s'
         page.press('#step','Enter')
         assert page.inner_text('#clock') == '0.10 s'
+        assert page.get_attribute('#tick', 'aria-valuetext') == '0.10 seconds'
         page.select_option('#speed','2')
         page.click('#play')
         page.wait_for_function('document.querySelector("#tick").valueAsNumber > 2')
@@ -74,6 +80,15 @@ with sync_playwright() as pw:
         page.reload()
         assert page.is_visible('#guess')
         check()
+        if width == 820:
+            page.evaluate("localStorage.setItem('newton.freefall.m1', 'true')")
+            page.reload()
+            page.select_option('#choice', index=2)
+            page.fill('#reason', 'Distance grows quadratically.')
+            page.click('#predict button')
+            page.reload()
+            assert page.is_visible('#transfer')
+            assert 'quadratically' in page.inner_text('#journal')
         page.close()
         print(width, 'passed')
     browser.close()
