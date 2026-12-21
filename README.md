@@ -106,7 +106,7 @@ Open Newton-05.html alone or follow the lesson 04 link. Edit discovery.py and di
 
 The learner controls training coverage and the grammar independently. The exhaustive search generates products with repetition of t and g, fits one scalar by least squares through zero, and ranks by training RMSE. The supplied t² baseline uses the identical fit on the same rows. The simpler product wins ties within 1e-10 m. Multiplication and the input variables were supplied by the engineer. A successful match on ideal data is not evidence that the search discovered a unique physical law. The Moon and all times beyond 2 s are excluded from selection.
 
-23 tests passed, including independent least-squares checks of every candidate. Offline Chromium checks covered all five lessons at 375, 390 and 820 px, keyboard input, reset, minimum target sizes and overflow. Hardware iOS devices, Safari and screen readers remain unverified.
+24 tests passed, including independent least-squares checks of every candidate. Offline Chromium checks covered all five lessons at 375, 390 and 820 px, keyboard input, reset, minimum target sizes and overflow. Hardware iOS devices, Safari and screen readers remain unverified.
 
 [Search results](docs/search-375.png) · [Moon transfer](docs/moon-test-390.png)
 

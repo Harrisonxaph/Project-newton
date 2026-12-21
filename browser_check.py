@@ -226,6 +226,7 @@ with sync_playwright() as pw:
             page.select_option('#train', index=train)
             page.select_option('#limit', index=limit)
             assert page.is_hidden('#test')
+            assert page.inner_text('#winner') in page.inner_text('#frozen')
             assert page.locator('#scores tr').count() == (9 if limit else 5)
             page.select_option('#prediction', index=answer)
             page.press('#transfer button', 'Enter')

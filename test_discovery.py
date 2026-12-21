@@ -49,3 +49,11 @@ class Discovery(unittest.TestCase):
             self.assertAlmostEqual(moon['supplied'][-1], 44.145 if case['count']==1 else 30.42)
         for test in self.cases[-1]['tests']:
             np.testing.assert_allclose(test['found'], test['truth'], atol=1e-10)
+
+    def test_only_training_worlds_sampled(self):
+        from unittest.mock import Mock
+        sampler = Mock(wraps=sample)
+        lesson(simulate, sampler)
+        self.assertEqual(sampler.call_count, 2)
+        gravity = [2*call.args[0](1.)[0] for call in sampler.call_args_list]
+        np.testing.assert_allclose(gravity, [9.81, 3.71])

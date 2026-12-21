@@ -72,8 +72,9 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <section>
 <small>04 &nbsp; / &nbsp; TRANSFER</small>
 <h2>Try an unseen world</h2>
+<p id="frozen"></p>
 <form id="transfer">
-<label>Freeze the current fits. Which will be closer on the Moon at 3 s?
+<label>Keep the fitted coefficients fixed. Which will be closer on the Moon (g = 1.62 m/s²) at 3 s?
 <select required id="prediction"><option value="">Choose…</option><option>Supplied</option><option>Search</option><option>Equal errors</option></select></label>
 <button>Test on the Moon</button>
 </form>
@@ -86,7 +87,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <label>Time <strong id="clock"></strong><input type="range" min="0" max="60" value="60" id="tick"></label>
 <table><caption>Distance and absolute error</caption><thead><tr><th>Source</th><th>Drop (m)</th><th>Error (m)</th></tr></thead><tbody id="numbers"></tbody></table>
 <p id="calc"></p>
-<p>Overlapping curves mean equal predictions at this scale. The Moon never enters fitting or scoring. Once you explore its answers, use a fresh world for any further independent evaluation.</p>
+<p>Overlapping curves mean equal predictions at this scale. The Moon never enters fitting or model selection. Once you explore its answers, use a fresh world for any further independent evaluation.</p>
 </div>
 </section>
 <section>
@@ -119,6 +120,8 @@ function choose(){
  const {training,rows,index,supplied,count,limit}=current;
  const [expr,c]=rows[index];
  $('winner').textContent='Supplied: '+fmt(supplied[0])+' × t². Search: '+fmt(c)+' × '+label(expr)+'.';
+ const unit={'t**2':'m/s²','g*t':'s','g*t**2':'dimensionless'}[expr];
+ $('frozen').textContent=$('winner').textContent+' Supplied c is in m/s². Search coefficient unit: '+unit+'.';
  $('reason').textContent=count===1?
  'Earth gravity is fixed at 9.81 m/s². Multiplying by g can be absorbed into c. '+(limit===3?'Both t² and g × t² fit, so the shorter expression wins.':'The limit excludes g × t².'):
  limit===2?'The best available product misses the curvature because g × t² needs three factors.':'Gravity now varies across rows. The search selects a shared dimensionless coefficient of 0.5.';

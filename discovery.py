@@ -36,8 +36,8 @@ def search(training, limit):
 def lesson(simulate, sample):
     worlds = [('Earth', 9.81), ('Mars', 3.71), ('Moon', 1.62)]
     observations = []
-    for name, gravity in worlds:
-        solution = simulate(gravity)
+    solutions = [simulate(gravity) for _, gravity in worlds]
+    for (_, gravity), solution in zip(worlds[:2], solutions[:2]):
         times, distances = sample(solution)
         observations.append((times, np.full_like(times, gravity), distances))
     seconds = np.linspace(0, 3, 61)
@@ -51,9 +51,9 @@ def lesson(simulate, sample):
             model = sp.lambdify((t, g), coefficient * expr, 'numpy')
             feature = sp.lambdify((t, g), expr, 'numpy')(*training[:2])
             tests = []
-            for name, gravity in worlds:
+            for (name, gravity), solution in zip(worlds, solutions):
                 tests.append(dict(name=name, gravity=gravity,
-                                  truth=simulate(gravity)(seconds)[0].tolist(),
+                                  truth=solution(seconds)[0].tolist(),
                                   supplied=(supplied[0]*seconds**2).tolist(),
                                   found=model(seconds, gravity).tolist()))
             cases.append(dict(count=count, limit=limit, tests=tests,
