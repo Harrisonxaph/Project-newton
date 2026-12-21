@@ -2,45 +2,180 @@
 <title>Newton • Free fall</title>
 <style>
 *{box-sizing:border-box}body{background:#101b28;color:#f5f6ef;font:16px/1.5 system-ui;margin:auto;max-width:780px;padding:22px}header,small{color:#8ce5ce;font-weight:650;letter-spacing:.07em}h1{font-size:clamp(30px,6vw,48px);line-height:1.08;letter-spacing:-.04em;margin:24px 0 10px}p{color:#c6d3e2}section{background:#19293b;border:1px solid #35495e;padding:16px;border-radius:16px;margin:16px 0}button,select{background:#253a50;color:white;font:inherit;border:1px solid #597087;border-radius:10px;padding:10px;margin:3px 1px;min-height:44px}button[aria-pressed=true],button:hover{background:#96efd3;color:#0b2530}button{cursor:pointer}svg,input{width:100%;accent-color:#96efd3}input{height:32px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101b28;padding:14px;border-radius:10px;font-size:14px}b{color:#ffcb86}h2{font-size:20px;margin:8px 0} [hidden]{display:none}table{width:100%;text-align:right;font-size:14px}td{border-top:1px solid #35495e}summary{cursor:pointer;padding:10px 0}output{display:block}footer{color:#aac0d7;font-size:14px}
+body{padding:14px}section{padding:14px}input,textarea,summary{min-height:44px}
+textarea{display:block;width:100%;background:#101b28;color:white;border:1px solid #7990a7;border-radius:8px;font:inherit;padding:8px}
+:focus-visible{outline:3px solid #ffcb86;outline-offset:2px}
+select{max-width:100%}label{display:block;margin-top:8px}
+button:first-of-type:not([aria-pressed]){background:#96efd3;color:#102334}
+.stage{display:grid;grid-template-columns:1fr 1.65fr;gap:12px;align-items:center}
+svg{display:block;max-height:300px}th,td{padding:6px 2px}
+tr>*:nth-child(2){background:#204a49;color:#acfbe4}
+#journal{white-space:pre-wrap;overflow-wrap:anywhere}
+#numbers{font-variant-numeric:tabular-nums}
+@media(max-width:650px){.stage{display:block}#drop{height:200px}section{padding:12px}body{padding:10px}h1{margin-top:12px}}
 </style>
 <header>NEWTON &nbsp; / &nbsp; 01 &nbsp; • &nbsp; FREE FALL</header>
 <h1>Can you predict the last second?</h1>
 <p>Drop a ball from rest in a vacuum. The model sees five distances during the first two seconds. At three seconds, which input will give a closer prediction?</p>
-<label>Gravity <select id="world"><option>Earth · 9.81 m/s²</option><option>Moon · 1.62 m/s²</option></select></label>
 <section id="guess"><small>MAKE A PREDICTION</small><p>Both models use the same observations and straight-line fitting method. Only the input column changes.</p>
-<button onclick="choose(0)">A · Time</button> <button onclick="choose(1)">B · Time squared</button> <button onclick="choose(2)">Equal error</button></section>
+<form id="predict">
+<label>Earth · 9.81 m/s² — smaller error at 3 s?
+<select required id="choice"><option value="">Choose…</option><option>A · Time</option><option>B · Time squared</option><option>Equal error</option></select></label>
+<label>Why? <textarea required id="reason" maxlength="800"></textarea></label>
+<button>Test on Earth</button></form></section>
 <main hidden id="results">
-<section><output id="feedback"></output><h2>Distance fallen · metres</h2>
-<svg id="plot" viewBox="0 0 340 226" role="img" aria-label="Actual distance and model predictions over three seconds"></svg>
+<section><h2 tabindex="-1" id="heading"></h2>
+<output id="feedback"></output>
+<p>Distance ↓ (m) &nbsp; · &nbsp; Time → (s)</p>
+<div class="stage">
+<svg id="drop" role="img" aria-label="Three drops on a shared metre ruler" viewBox="0 0 260 226"></svg>
+<svg id="plot" viewBox="0 0 340 226" role="img" aria-label="Actual distance and model predictions over three seconds"></svg></div>
 <div>● Actual &nbsp; <b>– – A · Time</b> &nbsp; <span style="color:#96efd3">··· B · Time²</span></div>
 <label>Inspect time <strong id="clock"></strong><input type="range" min="0" max="60" value="60" id="tick"></label>
-<output id="numbers"></output><p id="errors"></p>
+<div id="numbers"></div>
+<button id="play">Play</button><button id="pause">Pause</button><button id="step">Step +0.05 s</button><button id="replay">Replay</button>
+<label>Speed <select id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+<p>A ball above the zero mark indicates a negative estimate. White dots on the chart mark five simulated training observations. B overlaps the actual curve.</p>
+<div id="math"></div><p id="errors"></p>
 <details><summary>Why does the input matter?</summary>Each second the ball speeds up. Distance grows with time squared. A straight line against time misses that curve. A straight line against time² fits it. We supplied the square ourselves. The model learned its multiplier. The perfect fit here depends on ideal motion and noiseless measurements. A negative prediction near zero is an unconstrained fit, not a physical distance.</details></section>
+<section><small>CONTROLLED COMPARISON</small><h2>One input changes</h2>
+<p>Replace A with B (highlighted). Keep gravity, times, targets and linear regression with fitted intercept fixed. Start at rest at 0 m in a vacuum with constant gravity and no ground.</p>
+<table><caption>Five training rows</caption><thead><tr><th>A · t (s)</th><th>B · t² (s²)</th><th>Target (m)</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="hold"></p>
+</section>
 <section><small>TRACE THE RESULT</small><h2>Which tool did what?</h2>
 <div id="tabs"></div><p id="explain"></p><output id="values"></output>
-<details><summary>Inspect the Python used</summary><pre id="source"></pre></details>
-</section>
-<section><h2>Try it on the other world</h2><p>Which changes when gravity drops — the best input, its learned multiplier, or both? Explain your prediction before switching worlds. Each world trains fresh models.</p>
-<button onclick="reset()">Repeat this experiment</button></section></main>
+<details><summary>Inspect the Python used</summary><pre id="source"></pre><ol id="lines"></ol></details>
+<p>Use the physics equation directly when gravity and starting conditions are known. With unknown gravity, fitting t² estimates half of g. For constant speed, raw time is appropriate.</p></section>
+<section><h2>Python practice</h2>
+<p>In your own Python editor, import NumPy as np. Write squared(times) for a 1D NumPy array of seconds. Return a column of squared times. Try without looking back.</p>
+<details><summary>Hint</summary>Square element by element, then reshape with one column and an inferred row count.</details>
+<details><summary>Run these checks locally</summary><pre>x = np.array([0., .5, 1., 1.5, 2.])
+y = squared(x)
+assert y.shape == (5, 1)
+np.testing.assert_allclose(
+    y[:, 0], [0, .25, 1, 2.25, 4])
+assert squared(x[:2]).shape == (2, 1)</pre>Check dimensions first, then compare column zero with the expected values. The last check catches fixed row counts.</details>
+<details><summary>Show worked solution</summary><pre>def squared(times):
+    values = np.square(times)
+    return values.reshape(-1, 1)</pre>Accept the time vector. Square each entry. Return one column with as many rows as needed.</details>
+<label>Practice self-report · ungraded <select id="practice"><option>Untried</option><option>Used help</option><option>Passed independently</option></select></label></section>
+<section><h2>Transfer to the Moon</h2>
+<form id="transfer"><p>Gravity falls to 1.62 m/s². We refit both models. Predict before revealing the trace.</p>
+<label>Which slopes change? <select required id="slopes"><option value="">Choose…</option><option>Only A</option><option>Only B</option><option>Both decrease</option><option>Neither</option></select></label>
+<label>Which library squared time? <select required id="tool"><option value="">Choose…</option><option>SciPy</option><option>NumPy</option><option>scikit-learn</option></select></label>
+<button>Check and reveal Moon</button></form>
+<div id="review" hidden><p id="score"></p><button id="switch">Switch world</button></div>
+</section></main>
+<section><h2>Experiment journal</h2><p id="journal"></p><div id="storage" role="status"></div><button id="clear">Reset all progress</button></section>
 <footer>Offline replay of Python calculations. Changing the slider inspects saved samples. The browser draws the chart. No live Python or remote service runs here.</footer>
 <script>
 const data=/*DATA*/;
-const el=id=>document.getElementById(id), fmt=n=>(Math.abs(n)<1e-8?0:n).toFixed(3);
-let d, a, b;
-function reset(){
- d=data.worlds[el('world').selectedIndex];[a,b]=d.runs;
- el('results').hidden=true;el('guess').hidden=false;el('tick').value=60;
+const el=id=>document.getElementById(id), fmt=n=>new Intl.NumberFormat('en-US',{
+ minimumFractionDigits:3, maximumFractionDigits:3
+}).format(Math.abs(n)<1e-8?0:+n.toFixed(10));
+const key='newton.freefall.m1';
+let record={}, world=0, d, a, b, frame, last, position;
+function fallback(){
+ el('storage').textContent='Storage unavailable. Changes last only in this tab.';
 }
-el('world').onchange=reset;reset();
-function choose(i){
+try{
+ const saved=JSON.parse(localStorage.getItem(key));
+ if(saved && typeof saved.choice==='string' && typeof saved.reason==='string' &&
+    typeof saved.earth==='string')record=saved;
+}catch{fallback()}
+function save(){
+ try{
+  if(record.choice)localStorage.setItem(key,JSON.stringify(record));
+  else localStorage.removeItem(key);
+ }catch{fallback()}
+ journal();
+}
+function journal(){
+ el('journal').textContent=record.choice ?
+  'Earth prediction — '+record.choice+' · '+record.reason+'\nEarth errors (A / B) — '+record.earth+
+  (record.moon?'\nMoon errors (A / B) — '+record.moon:''):'No predictions yet. Saved on this device when available.';
+}
+function errors(i){
+ return data.worlds[i].runs.map(r=>fmt(r.error)+' m').join(' / ');
+}
+el('reason').oninput=e=>e.target.setCustomValidity('');
+el('predict').onsubmit=e=>{
+ e.preventDefault();
+ if(!el('reason').value.trim()){
+  el('reason').setCustomValidity('Explain your prediction in words.');
+  el('reason').reportValidity();
+  return;
+ }
+ record={choice:el('choice').value,reason:el('reason').value,earth:errors(0)};
+ save();show(0);
+};
+el('transfer').onsubmit=e=>{
+ e.preventDefault();
+ record.slopes=el('slopes').value;
+ record.tool=el('tool').value;
+ record.moon=errors(1);
+ save();show(1);
+};
+el('practice').onchange=e=>{record.practice=e.target.value;save()};
+el('switch').onclick=()=>show(1-world);
+el('clear').onclick=()=>{
+ pause();record={};save();el('reason').setCustomValidity('');
+ document.querySelectorAll('form').forEach(f=>f.reset());
+ document.querySelectorAll('details').forEach(f=>f.open=false);
+ el('speed').value=1;el('practice').selectedIndex=0;
+ el('results').hidden=true;el('guess').hidden=false;el('choice').focus();
+};
+function show(i){
+ pause();world=i;d=data.worlds[i];[a,b]=d.runs;
  el('guess').hidden=true;el('results').hidden=false;
- el('feedback').textContent=(i===1?'Correct. ':'You chose '+(i===0?'time':'equal error')+'. ')+'B is closer at 3 s. Same five rows, same algorithm, different input.';
- el('errors').textContent='Absolute error at 3 s   •   A '+fmt(a.error)+' m   /   B '+fmt(b.error)+' m';
- draw();inspect(2);
+ el('heading').textContent=i?'Moon · 1.62 m/s²':'Earth · 9.81 m/s²';
+ el('transfer').hidden=!!record.moon;el('review').hidden=!record.moon;
+ el('switch').textContent=i?'Return to Earth':'View Moon';
+ const grade=(answer,right)=>answer+(answer===right?' ✓ Correct. ':' ✗ Incorrect. ');
+ const review=record.moon?grade(record.slopes,'Both decrease')+grade(record.tool,'NumPy')+
+ 'Both slopes scale with gravity. B falls from 4.905 to 0.810 m/s². We chose the power and NumPy applied it.':'';
+ el('score').textContent=review;
+ el('feedback').textContent=i?review:grade(record.choice,'B · Time squared')+'B is closer at 3 s.';
+ el('practice').value=record.practice||'Untried';
+ el('errors').textContent='Absolute error at 3 s · A / B — '+errors(i)+' (rounded)';
+ el('rows').innerHTML=d.times.map((t,j)=>`<tr><td>${a.x[j]}</td><td>${b.x[j]}</td><td>${fmt(d.distances[j])}</td></tr>`).join('');
+ el('hold').textContent='Held out · A = 3 s, B = 9 s², target = '+fmt(a.truth[60])+' m';
+ el('tick').value=0;draw();inspect(2);el('heading').focus();el('heading').scrollIntoView();
 }
+function pause(){cancelAnimationFrame(frame);frame=null}
+function play(){
+ pause();
+ if(+el('tick').value===60)el('tick').value=0;
+ const startSample=+el('tick').value;
+ position=startSample;last=performance.now();
+ function advance(now){
+  position+=Math.max(0,now-last)*el('speed').value/50;
+  last=now;
+  const stride=matchMedia('(prefers-reduced-motion: reduce)').matches?5:1;
+  const n=Math.min(60,startSample+Math.floor((position-startSample)/stride)*stride);
+  if(n!==+el('tick').value){el('tick').value=n;draw()}
+  if(n<60)frame=requestAnimationFrame(advance);
+ }
+ draw();frame=requestAnimationFrame(advance);
+}
+el('play').onclick=play;el('pause').onclick=pause;
+el('step').onclick=()=>{pause();el('tick').stepUp();draw()};
+el('replay').onclick=()=>{el('tick').value=0;play()};
 function draw(){
- const n=+el('tick').value, top=el('world').selectedIndex?8:45;
- const x=i=>36+i*4.8,y=v=>174-v*147/top;
+ const n=+el('tick').value, top=world?8:45;
+ const x=i=>36+i*4.8,y=v=>54+v*137/top;
+ const t=n/20;
+ el('math').textContent=`At ${t} s (rounded) · Actual d = gt²/2 = ${world?1.62:9.81} × ${t}² / 2 m. A = ${fmt(a.slope)} × ${t} + (${fmt(a.bias)}) m. B = ${fmt(b.slope)} × ${fmt(t*t)} + (${fmt(b.bias)}) m.`;
+ let ruler='<g font-size="16" fill="white" text-anchor="middle">';
+ for(const v of [-top/6,0,top/3,2*top/3,top]){
+  ruler+=`<path stroke="#597087" d="M45 ${y(v)}h210"/><text x="21" y="${y(v)+5}">${+v.toFixed(1)}</text>`;
+ }
+ ;[a.truth,a.pred,b.pred].forEach((arr,j)=>{
+  const cx=78+j*71;
+  ruler+=`<text x="${cx}" y="16">${['Actual','A','B'][j]}</text><circle cx="${cx}" cy="${y(arr[n])}" r="8" fill="${['white','#ffcb86','#96efd3'][j]}"/>`;
+ });
+ el('drop').innerHTML=ruler+'</g>';
  let s='<rect x="228" y="20" width="96" height="178" fill="#30465b"/><g fill="#cad9e7" font-size="11"><text x="40" y="14">Training</text><text x="231" y="14">Unseen times</text>';
  for(let v of [0,top/3,2*top/3,top])s+='<path stroke="#496179" d="M36 '+y(v)+'h288"/><text x="2" y="'+(y(v)+4)+'">'+(+v.toFixed(1))+'</text>';
  for(let i=0;i<=3;i++)s+='<text x="'+(x(i*20)-6)+'" y="218">'+i+'s</text>';
@@ -50,16 +185,27 @@ function draw(){
  }
  d.distances.forEach((v,i)=>s+='<circle fill="white" cx="'+x(i*10)+'" cy="'+y(v)+'" r="3"/>');
  el('plot').innerHTML=s+'<path stroke="white" d="M'+x(n)+' 20v178"/>';
- el('clock').textContent=(n/20).toFixed(2)+' s';
+ el('clock').textContent=t.toFixed(2)+' s';
+ el('tick').setAttribute('aria-valuetext',t.toFixed(2)+' seconds');
  el('numbers').textContent='Actual '+fmt(a.truth[n])+' m   ·   A '+fmt(a.pred[n])+' m   ·   B '+fmt(b.pred[n])+' m';
 }
-el('tick').oninput=draw;
+el('tick').oninput=()=>{pause();draw()};
 const names=['SciPy · Motion','NumPy · Sample','NumPy · Transform','Scikit-learn · Fit','Python · Compare'];
 el('tabs').innerHTML=names.map((name,i)=>'<button onclick="inspect('+i+')">'+name+'</button>').join('');
 function inspect(i){
  [...el('tabs').children].forEach((btn,j)=>btn.setAttribute('aria-pressed',j===i));
  el('explain').textContent=['SciPy solves the motion equations. It gets gravity and initial conditions. The model never receives gravity directly.','NumPy creates five evenly spaced times. The SciPy solution returns the corresponding distances.','NumPy raises each time to power 1 or 2 and arranges the result as five rows and one column. This is the only intervention.','Scikit-learn fits distance = slope × input + intercept by minimising squared errors. Each fit gets the same distances.','Python takes the absolute difference at 3 seconds. Neither model trained on that time.'][i];
- el('values').textContent=['Start at rest → '+fmt(a.truth[60])+' m after 3 s','Distances (m) → '+d.distances.map(fmt).join(', '),'A → '+a.x.join(', ')+'   /   B → '+b.x.join(', '),'A → '+fmt(a.slope)+' × t + ('+fmt(a.bias)+')   /   B → '+fmt(b.slope)+' × t² + ('+fmt(b.bias)+')',el('errors').textContent][i];
+ el('values').textContent=['Start at rest → '+fmt(a.truth[60])+' m after 3 s','Distances (m) → '+d.distances.map(fmt).join(', '),'A → '+a.x.join(', ')+'   /   B → '+b.x.join(', '),'A → '+fmt(a.slope)+' × t + ('+fmt(a.bias)+')   /   B → '+fmt(b.slope)+' × t² + ('+fmt(b.bias)+')',[a,b].map((r,j)=>'AB'[j]+' = |'+fmt(r.pred[60])+' − '+fmt(r.truth[60])+'| ≈ '+fmt(r.error)+' m').join(' · ')][i];
  el('source').textContent=data.code[i];
+ el('lines').innerHTML=notes[i].map(note=>'<li>'+note+'</li>').join('');
 }
+const notes=[
+ ['Accept gravity in m/s².','Store distance and speed in that order.','Define the derivative for the solver.','Position changes at speed and speed changes at g.','Integrate from zero distance and speed over 0–3 s. Return an interpolator.'],
+ ['Receive the simulated trajectory.','Include both endpoints in five times.','Take state row zero for distance.','Pair times with targets.'],
+ ['Receive times and the chosen exponent.','Raise each value to that power and make one feature column.'],
+ ['Receive the input column and targets.','Fit slope and intercept by least squares and return the estimator.'],
+ ['Receive the fit, exponent and trajectory.','Make 61 replay times spaced by 0.05 s.','Transform the times and predict distances.','Sample simulated distances.','Subtract the final values and discard the sign.','Convert arrays and error to portable Python values.']
+];
+journal();
+if(record.choice)show(record.moon?1:0);
 </script></html>
