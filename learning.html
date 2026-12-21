@@ -174,8 +174,8 @@ function inspect(run,kind,n){
  $('test').textContent='At 3 s, x = 2.25. Drop = 20 × '+(tanh?'tanh':'')+'('+fmt(s.after,6)+' × 2.25) ≈ '+fmt(drop(kind,s.after),3)+' m.';
 }
 const training=timeline($('plot'),30,6,n=>{
- $('step').value=Math.max(1,n);draw(true);
-});
+ $('step').value=n;draw(true);
+},1);
 function draw(playing=false){
  const change=$('change').value, run=data.runs[$('seed').selectedIndex], n=+$('step').value;
  if(playing!==true)training.sync(n);

@@ -30,6 +30,16 @@ with sync_playwright() as pw:
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             assert page.evaluate("""[...document.querySelectorAll('input,textarea,button,select,summary')]
                 .every(e=>!e.offsetWidth || (e.offsetWidth>=44 && e.offsetHeight>=44))""")
+        def playback(first):
+            buttons = page.locator('.timeline button')
+            buttons.nth(2).click()
+            assert page.inner_text('.timeline span').startswith(str(first)+' /')
+            buttons.first.click()
+            page.wait_for_function('''n => parseInt(document.querySelector(
+                '.timeline span').textContent) > n''', arg=first, timeout=3000)
+            buttons.nth(1).click()
+            check()
+
         def practice(answer, option):
             page.locator('#guide .pager button').last.click()
             assert '2 / 3' in page.inner_text('.walk')
@@ -163,6 +173,8 @@ with sync_playwright() as pw:
             assert page.inner_text('#grade').count(expected) == 2
             if width != 375:
                 assert ('Complete' in page.inner_text('#academyStatus')) == (expected == 'Correct.')
+        playback(1)
+        assert 'sensor' in page.inner_text('#sampleInfo')
         practice('2', 0)
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
@@ -258,6 +270,8 @@ with sync_playwright() as pw:
         assert page.inner_text('#grade').count('Correct.') == 2
         if width != 375:
             assert ('Complete' in page.inner_text('#academyStatus')) == (True)
+        playback(1)
+        assert page.inner_text('.timeline span') == page.inner_text('#counter')
         practice('0,7', 1)
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
@@ -295,6 +309,8 @@ with sync_playwright() as pw:
         assert page.inner_text('#grade').count('Correct.') == 2
         if width != 375:
             assert ('Complete' in page.inner_text('#academyStatus')) == (True)
+        playback(1)
+        assert int(page.input_value('#tick')) > 1
         practice('1.5', 2)
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')

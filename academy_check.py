@@ -94,6 +94,11 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
     page.click('#reset')
     page.locator('nav a').click()
     assert '0 of 6' in page.inner_text('#count')
+    # Existing M7 completion records remain complete but do not grant practice.
+    page.evaluate("localStorage.setItem('newton.academy.1.done','1')")
+    page.reload()
+    assert page.inner_text('#count') == '1 of 6 complete · 0 mastered'
+    assert page.locator('li em').first.inner_text() == '✓ Complete'
     assert not errors, errors
     browser.close()
     print('Offline navigation, dashboard, resume, grading and reset passed')

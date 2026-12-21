@@ -288,13 +288,13 @@ function installGuide(exercise, onPass) {
 }
 
 // Advance existing discrete states only on request, preserving manual inspection.
-function timeline(host, max, seconds, render){
+function timeline(host, max, seconds, render, first=0){
  const controls=document.createElement('div');
  controls.className='timeline';
  controls.innerHTML='<button type="button">Play</button><button type="button">Pause</button><button type="button">Step</button><span></span>';
  host.after(controls);
  const [play,pause,step]=controls.querySelectorAll('button');
- let frame,index=0;
+ let frame,index=first;
  function stop(){cancelAnimationFrame(frame)}
  function show(n){
   index=n;render(n);
@@ -302,7 +302,7 @@ function timeline(host, max, seconds, render){
  }
  play.onclick=()=>{
   stop();
-  if(index===max)show(0);
+  if(index===max)show(first);
   const start=index, time=performance.now();
   const stride=matchMedia('(prefers-reduced-motion: reduce)').matches?Math.ceil(max/10):1;
   function advance(now){
@@ -315,9 +315,10 @@ function timeline(host, max, seconds, render){
   frame=requestAnimationFrame(advance);
  };
  pause.onclick=stop;
- step.onclick=()=>{stop();show(index===max?0:index+1)};
+ step.onclick=()=>{stop();show(index===max?first:index+1)};
  document.addEventListener('change',stop);
- document.getElementById('reset').addEventListener('click',()=>{stop();index=0;controls.querySelector('span').textContent=''});
+ document.getElementById('reset').addEventListener('click',()=>{stop();index=first;controls.querySelector('span').textContent=first+' / '+max});
+ controls.querySelector('span').textContent=first+' / '+max;
  return {sync(n){stop();index=n;controls.querySelector('span').textContent=' '+n+' / '+max}};
 }
 
