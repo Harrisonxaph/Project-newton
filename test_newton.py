@@ -23,3 +23,16 @@ class Lesson(unittest.TestCase):
             self.assertAlmostEqual(b['error'], 0)
             self.assertAlmostEqual(a['error'], 1.75*g)
             self.assertAlmostEqual(b['pred'][-1], 4.5*g)
+
+    def test_replay_and_negative_intercept(self):
+        for g in (9.81, 1.62):
+            a, b = run(g)['runs']
+            times = np.linspace(0, 3, 61)
+            np.testing.assert_allclose(a['pred'], g * (times - .25), atol=1e-10)
+            np.testing.assert_allclose(b['pred'], g * times**2 / 2, atol=1e-10)
+            self.assertLess(a['pred'][0], 0)
+
+    def test_feature_shape(self):
+        from build import feature
+        for size in (2, 5, 61):
+            self.assertEqual(feature(np.arange(size), 2).shape, (size, 1))
