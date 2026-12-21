@@ -52,35 +52,47 @@ def run(g):
     return dict(times=times.tolist(), distances=distances.tolist(), runs=runs)
 
 
+def render(source, number, data):
+    template = (ROOT / source).read_text(encoding='utf8')
+    payload = json.dumps(data, allow_nan=False).replace('<', r'\u003c')
+    script = (ROOT / 'academy.js').read_text().replace('/*LESSON*/', str(number))
+    nav = """<nav aria-label="Academy" style="display:flex;align-items:center;justify-content:space-between">
+<a style="display:block;padding:11px 0;color:#96efd3" href="index.html">← Academy</a>
+<span id="academyStatus" role="status"></span></nav>"""
+    html = template.replace('</style>', '</style>\n'+nav, 1)
+    html = html.replace('const data=/*DATA*/;', script+'\nconst data='+payload+';')
+    html = html.replace('</script>', 'academy.start();\n</script>')
+    name = 'Newton.html' if number == 1 else f'Newton-{number:02}.html'
+    (ROOT / name).write_text(html, encoding='utf8')
+    return name
+
+
+def worker(lessons):
+    import hashlib
+    files = ['index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png',
+             'icon-512.png', *lessons]
+    template = (ROOT / 'worker.js').read_text()
+    digest = hashlib.sha256(template.encode())
+    for name in files:
+        digest.update((ROOT / name).read_bytes())
+    script = template.replace('/*VERSION*/', digest.hexdigest()[:20])
+    (ROOT / 'sw.js').write_text(script.replace('/*FILES*/', json.dumps(files)))
+
+
 if __name__ == '__main__':
+    import discovery
+    import flight
+    import learning
+    import orbit
+    import vector_lab
+
     data = dict(worlds=[run(9.81), run(1.62)],
                 code=[inspect.getsource(f) for f in (simulate, sample, feature, fit, evaluate)])
-    page = (ROOT / 'lesson.html').read_text(encoding='utf8')
-    (ROOT / 'Newton.html').write_text(page.replace('/*DATA*/', json.dumps(data, allow_nan=False)), encoding='utf8')
-
-    from vector_lab import lesson
-    lab = lesson(simulate(9.81), sample)
-    template = (ROOT / 'vector.html').read_text(encoding='utf8')
-    payload = json.dumps(lab, allow_nan=False).replace('<', r'\u003c')
-    (ROOT / 'Newton-02.html').write_text(template.replace('/*DATA*/', payload), encoding='utf8')
-
-    import flight
-    template = (ROOT / 'flight.html').read_text(encoding='utf8')
-    payload = json.dumps(flight.lesson(), allow_nan=False).replace('<', r'\u003c')
-    (ROOT / 'Newton-03.html').write_text(template.replace('/*DATA*/', payload), encoding='utf8')
-
-    import learning
-    template = (ROOT / 'learning.html').read_text(encoding='utf8')
-    lab = learning.lesson(simulate(9.81), sample)
-    payload = json.dumps(lab, allow_nan=False).replace('<', r'\u003c')
-    (ROOT / 'Newton-04.html').write_text(template.replace('/*DATA*/', payload), encoding='utf8')
-
-    import discovery
-    template = (ROOT / 'discovery.html').read_text(encoding='utf8')
-    payload = json.dumps(discovery.lesson(simulate, sample), allow_nan=False)
-    (ROOT / 'Newton-05.html').write_text(template.replace('/*DATA*/', payload.replace('<', r'\u003c')), encoding='utf8')
-
-    import orbit
-    template = (ROOT / 'orbit.html').read_text(encoding='utf8')
-    payload = json.dumps(orbit.lesson(), allow_nan=False)
-    (ROOT / 'Newton-06.html').write_text(template.replace('/*DATA*/', payload.replace('<', r'\u003c')), encoding='utf8')
+    worker([
+        render('lesson.html', 1, data),
+        render('vector.html', 2, vector_lab.lesson(simulate(9.81), sample)),
+        render('flight.html', 3, flight.lesson()),
+        render('learning.html', 4, learning.lesson(simulate(9.81), sample)),
+        render('discovery.html', 5, discovery.lesson(simulate, sample)),
+        render('orbit.html', 6, orbit.lesson()),
+    ])

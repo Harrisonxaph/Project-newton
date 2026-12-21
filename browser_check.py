@@ -32,6 +32,8 @@ with sync_playwright() as pw:
                 .every(e=>!e.offsetWidth || (e.offsetWidth>=44 && e.offsetHeight>=44))""")
         check()
         page.keyboard.press('Tab')
+        assert page.evaluate('document.activeElement.textContent') == '← Academy'
+        page.keyboard.press('Tab')
         assert page.evaluate('document.activeElement.id') == 'choice'
         page.keyboard.press('End')
         page.keyboard.press('Tab')
@@ -77,6 +79,8 @@ with sync_playwright() as pw:
         assert '7.290' in page.inner_text('#numbers')
         assert '2.835' in page.inner_text('#errors')
         assert page.inner_text('#feedback').count('Correct') == 2
+        if width != 375:
+            assert ('Complete' in page.inner_text('#academyStatus')) == (True)
         check()
         page.locator('#results section').first.screenshot(path=f'/tmp/moon-{width}.png')
         if width != 375:
@@ -132,6 +136,8 @@ with sync_playwright() as pw:
             page.select_option('#fix', index=fix)
             page.click('#quiz button')
             assert page.inner_text('#grade').count(expected) == 2
+            if width != 375:
+                assert ('Complete' in page.inner_text('#academyStatus')) == (expected == 'Correct.')
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
         page.click('a[href="Newton-03.html"]')
@@ -180,6 +186,8 @@ with sync_playwright() as pw:
         page.select_option('#apex', index=1)
         page.click('#quiz button')
         assert page.inner_text('#grade').count('Correct.') == 2
+        if width != 375:
+            assert ('Complete' in page.inner_text('#academyStatus')) == (True)
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
         page.click('a[href="Newton-04.html"]')
@@ -216,6 +224,8 @@ with sync_playwright() as pw:
         page.select_option('#control', index=1)
         page.click('#quiz button')
         assert page.inner_text('#grade').count('Correct.') == 2
+        if width != 375:
+            assert ('Complete' in page.inner_text('#academyStatus')) == (True)
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
         page.click('a[href="Newton-05.html"]')
@@ -250,6 +260,8 @@ with sync_playwright() as pw:
         page.select_option('#operator', index=1)
         page.click('#quiz button')
         assert page.inner_text('#grade').count('Correct.') == 2
+        if width != 375:
+            assert ('Complete' in page.inner_text('#academyStatus')) == (True)
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
         page.click('a[href="Newton-06.html"]')
@@ -291,6 +303,8 @@ with sync_playwright() as pw:
         page.fill('#reason', 'The known parameters give an exact result.')
         page.click('#transfer button')
         assert page.inner_text('#grade').count('Correct.') == 2
+        if width != 375:
+            assert ('Complete' in page.inner_text('#academyStatus')) == (True)
         assert '30360.860' in page.inner_text('#comparison')
         page.locator('#lab section').nth(3).screenshot(path=f'/tmp/transfer-{width}.png')
         page.click('#mars')

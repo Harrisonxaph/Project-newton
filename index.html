@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b28">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Project Newton · AI Engineering Academy</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:970px;margin:auto;padding:18px;background:#101b28;color:#f5f6ef;font:16px/1.5 system-ui}
+header,article,li a{display:flex;align-items:center;gap:12px}
+header{font-weight:bold;letter-spacing:.14em;font-size:14px}
+header span{margin-left:auto;color:#96efd3;font-size:12px;letter-spacing:0;text-align:right}
+section{margin:26px 0}
+h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.045em;line-height:1.04;margin:16px 0}
+h2{font-size:22px;margin:0}
+p,small{color:#c6d3e2}
+p{max-width:56ch}
+article{padding:18px;flex-wrap:wrap;background:#19293b;border:1px solid #425970;border-radius:18px}
+article div{flex:1;min-width:190px}
+progress{display:block;width:100%;height:13px;accent-color:#96efd3;margin-top:8px}
+a{color:inherit;text-decoration:none}
+#resume{background:#96efd3;color:#102334;padding:12px 16px;border-radius:10px;font-weight:700}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+li a{background:#19293b;height:100%;border:1px solid #35495e;border-radius:16px;padding:17px}
+li a:hover{border-color:#96efd3}
+li span{flex:1}
+small,b,em{display:block}
+small{font-size:14px}
+em{font:600 13px system-ui;color:#96efd3;margin-top:8px}
+strong{font:600 16px monospace;color:#ffcb86;align-self:flex-start}
+summary{cursor:pointer;min-height:44px;padding:10px 0;color:#96efd3}
+:focus-visible{outline:3px solid #ffcb86;outline-offset:3px}
+@media(min-width:700px){body{padding:32px}section{background:url(icon-512.png) right center/190px no-repeat;padding-right:200px}}
+</style>
+<header><img src="icon-192.png" width="42" height="42" alt="">NEWTON <span id="offline" role="status">AI Academy</span></header>
+<main>
+<section>
+<h1>AI engineering<br>through physics</h1>
+<p>Predict a result, run an experiment and trace the maths back to Python. Start with a falling ball and finish in orbit.</p>
+</section>
+<article>
+<div><label for="progress" id="count">Your progress</label><progress id="progress" value="0" max="6"></progress></div>
+<a id="resume" href="Newton.html">Start lesson 01 →</a>
+</article>
+<p id="storage">Progress stays in this browser. Answer both final questions correctly to complete a lesson. Written reflections are ungraded.</p>
+<h2>Experiments</h2>
+<ol>
+<li><a href="Newton.html"><strong>01</strong><span><b>Free fall</b><small>Engineer a feature with NumPy</small><em></em></span>→</a></li>
+<li><a href="Newton-02.html"><strong>02</strong><span><b>Loops and sensors</b><small>Test speed and measurement error</small><em></em></span>→</a></li>
+<li><a href="Newton-03.html"><strong>03</strong><span><b>Projectile motion</b><small>Compare SciPy solvers under drag</small><em></em></span>→</a></li>
+<li><a href="Newton-04.html"><strong>04</strong><span><b>Gradient steps</b><small>Inspect a PyTorch weight update</small><em></em></span>→</a></li>
+<li><a href="Newton-05.html"><strong>05</strong><span><b>Symbolic regression</b><small>Find a rule with SymPy</small><em></em></span>→</a></li>
+<li><a href="Newton-06.html"><strong>06</strong><span><b>Orbital motion</b><small>Check an orbit against physics</small><em></em></span>→</a></li>
+</ol>
+<details><summary>Install on iPhone or iPad</summary>
+<p>Open this homepage over HTTPS in Safari. Tap Share, Add to Home Screen, then Add. If prompted, enable Open as Web App. Launch the icon online once and wait for “Offline ready” before disconnecting.</p>
+<p>Home Screen apps may have separate storage from Safari. Use the same app to keep your progress. Clearing site data removes offline files and progress.</p></details>
+<details><summary>What is saved?</summary><p>Newton keeps your last lesson, submitted prediction and experiment settings locally. Resume restores supported controls. Select any in-progress lesson to continue it. Its reset button clears its checkpoint and completion. No accounts or analytics.</p></details>
+</main>
+<script>
+const links=[...document.querySelectorAll('li a')];
+function refresh(){
+ let count=0,last=0;
+ try{
+  links.forEach((link,i)=>{
+   const key='newton.academy.'+(i+1);
+   const done=localStorage.getItem(key+'.done')==='1';
+   const started=localStorage.getItem(key)!==null;
+   link.querySelector('em').textContent=done?'✓ Complete':started?'In progress':'Not started';
+   link.hash=started&&!done?'resume':'';
+   if(done)count++;
+  });
+  last=Number(localStorage.getItem('newton.academy.last'));
+ }catch{
+  document.getElementById('storage').textContent='Browser storage unavailable. Lessons still work without saved progress.';
+ }
+ document.getElementById('count').textContent=count+' of 6 complete';
+ document.getElementById('progress').value=count;
+ const link=document.getElementById('resume');
+ const pending=links.findIndex(a=>a.querySelector('em').textContent!=='✓ Complete');
+ const active=links[last-1]?.hash==='#resume'?last-1:links.findIndex(a=>a.hash==='#resume');
+ const resume=active>=0;
+ const index=resume?active:Math.max(0,pending);
+ link.href=links[index].href;
+ link.textContent=(pending<0?'Review':resume?'Resume':'Start')+' lesson 0'+(index+1)+' →';
+}
+window.addEventListener('pageshow',refresh);
+window.addEventListener('storage',refresh);
+const offline=document.getElementById('offline');
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+ offline.textContent='Saving lessons…';
+ navigator.serviceWorker.register('./sw.js').then(reg=>{
+  navigator.serviceWorker.ready.then(()=>{offline.textContent='Offline ready'});
+  reg.installing?.addEventListener('statechange',e=>{
+   if(e.target.state==='redundant' && !reg.active)offline.textContent='Offline setup failed';
+  });
+ }).catch(()=>{offline.textContent='Offline setup unavailable'});
+}else offline.textContent='Offline install needs HTTPS';
+</script></html>
