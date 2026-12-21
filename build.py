@@ -79,3 +79,8 @@ if __name__ == '__main__':
     template = (ROOT / 'discovery.html').read_text(encoding='utf8')
     payload = json.dumps(discovery.lesson(simulate, sample), allow_nan=False)
     (ROOT / 'Newton-05.html').write_text(template.replace('/*DATA*/', payload.replace('<', r'\u003c')), encoding='utf8')
+
+    import orbit
+    template = (ROOT / 'orbit.html').read_text(encoding='utf8')
+    payload = json.dumps(orbit.lesson(), allow_nan=False)
+    (ROOT / 'Newton-06.html').write_text(template.replace('/*DATA*/', payload.replace('<', r'\u003c')), encoding='utf8')

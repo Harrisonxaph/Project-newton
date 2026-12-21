@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newton 06 · Orbital motion</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:16px;max-width:780px;background:#101b28;color:#f5f6ef;font:16px/1.5 system-ui}
+a,small,summary{color:#96efd3}
+a,summary{display:block;padding:11px 0;cursor:pointer}
+small{font-weight:bold;letter-spacing:.08em}
+h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.04em}
+h1,h2{line-height:1.15;margin:12px 0}
+h2{font-size:22px}
+p,li{color:#cedbea}
+section{padding:16px;border:1px solid #435b72;border-radius:16px;margin:18px 0;background:#19293b}
+button,select,textarea{font:inherit;color:white;background:#253a50;max-width:100%;border:1px solid #7894af;border-radius:10px;padding:10px;min-height:46px;margin:6px 0}
+button{color:#102334;background:#96efd3;cursor:pointer;font-weight:bold}
+textarea,select{width:100%;display:block}
+label{display:block;margin:10px 0}
+:focus-visible{outline:3px solid #ffcb86;outline-offset:3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;background:#101b28;padding:10px}
+table{width:100%;font-size:14px;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 2px;border-bottom:1px solid #425970}
+th:first-child,td:first-child{text-align:left}
+caption{text-align:left;color:#96efd3;padding:8px 0}
+output{display:block;color:#ffcb86;overflow-wrap:anywhere}
+svg{display:block;width:100%;max-height:300px}
+@media(max-width:450px){body{padding:12px}section{padding:12px}}
+input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}svg{background:#101b28;border-radius:12px}#readout{font-variant-numeric:tabular-nums}button{margin-right:4px}
+[hidden]{display:none}
+</style>
+<a href="Newton-05.html">← 05 / Symbolic regression</a>
+<main>
+<small>NEWTON &nbsp; / &nbsp; 06 &nbsp; • &nbsp; ORBITAL MOTION</small>
+<h1>Will the satellite come back?</h1>
+<p>Launch sideways from 10,000 km from Earth's centre. Assume a spherical planet, a negligible satellite mass and gravity alone. The exact circular orbit returns to its start after one period T.</p>
+<section><small>01 &nbsp; / &nbsp; PREDICT</small>
+<form id="guess">
+<label>Euler takes a straight step along the current velocity before using the new velocity. Where does its first step end?
+<select id="pick" required><option value="">Choose…</option><option>Inside the circle</option><option>On the circle</option><option>Outside the circle</option></select></label>
+<label>Why? <textarea required id="why" maxlength="400"></textarea></label>
+<button>Launch on Earth</button></form>
+<output id="feedback" tabindex="-1"></output></section>
+<div id="lab" hidden>
+<section>
+<small>02 &nbsp; / &nbsp; EXPERIMENT</small>
+<h2 id="heading" tabindex="-1"></h2>
+<label id="worldLabel" hidden>Planet<select id="world"><option>Earth</option><option>Mars</option></select></label>
+<label>Steps per exact orbit<select id="steps"><option>32</option><option selected>128</option><option>512</option></select></label>
+<label>Inspect a method<select id="method"><option>Euler</option><option>Verlet</option></select></label>
+<svg id="plot" viewBox="0 0 340 300" role="img" aria-label="Orbital paths on equal x and y scales. Selected coordinates and both position errors follow."></svg>
+<p>○ Exact &nbsp; <span style="color:#ffcb86">– – Euler □</span> &nbsp; <span style="color:#96efd3">━ Verlet ●</span></p>
+<p>Centre marker is illustrative. Both traces use the same start, velocity and step size. The paths can overlap.</p>
+<label>Step <strong id="clock"></strong><input id="tick" type="range" min="0" max="128" value="0"></label>
+<button id="play">Replay</button><button id="pause">Pause</button><button id="next">Step</button><button id="end">Finish</button>
+<p id="position"></p>
+<table><caption>At the selected instant</caption><thead><tr><th>Method</th><th>Miss (km)</th><th>ΔE (%)</th><th>Δh (%)</th></tr></thead><tbody id="metrics"></tbody></table>
+<p>Miss is the distance from the exact position at the same time. Δ shows signed change divided by the magnitude of the starting value. Values are rounded. For example, 2e−8 means 0.00000002. Tiny changes can arise from floating-point arithmetic.</p>
+<button id="save">Record full orbit</button>
+</section>
+<section>
+<small>03 &nbsp; / &nbsp; INSPECT</small>
+<h2>Check the physics</h2>
+<p id="initial"></p>
+<p>μ = GM is the planet’s gravitational parameter. The circular speed sets the initial velocity straight up the chart. The exact reference is r(cos θ, sin θ), where θ = 2πt/T.</p>
+<p id="math"></p>
+<p>Specific energy E and specific angular momentum h should stay constant. A drifting path here indicates numerical error. Even a near-perfect energy check can hide a timing error along the orbit.</p>
+<details><summary>Inspect the first numerical step</summary>
+<p>NumPy represents position p and velocity v as two-component arrays. Gravity gives a = −μp / |p|³. Euler uses p′ = p + vΔt. Velocity Verlet adds ½aΔt² and averages the old and new accelerations for velocity.</p>
+<p id="first"></p></details>
+<p>Try Euler for a simple demonstration. Use Verlet to limit drift in conservative motion. For a changing force with an accuracy target, consider SciPy solve_ivp with adaptive steps.</p>
+<div id="source"></div>
+</section>
+<section>
+<small>04 &nbsp; / &nbsp; EXPLAIN</small>
+<h2>Experiment journal</h2>
+<p>Record both methods at 32 and 512 steps. Compare the final misses before explaining what changed. Records store the full-period endpoint even when paused earlier.</p>
+<div id="journal"></div><output id="notice"></output>
+</section>
+<section>
+<small>05 &nbsp; / &nbsp; TRANSFER</small>
+<h2>Can an Earth model predict Mars?</h2>
+<p>scikit-learn fits T = c × r¹·⁵ through zero on exact Earth periods at 7,000, 8,000 and 9,000 km. The exponent is supplied. Freeze c and test at 10,000 km on both worlds.</p>
+<p id="fit"></p>
+<div id="model"></div>
+<form id="transfer">
+<label>Mars has lower μ. At the same radius, what happens to the period?
+<select required id="period"><option value="">Choose…</option><option>Longer</option><option>Shorter</option><option>Unchanged</option></select></label>
+<label>You know μ and the orbit is circular. Choose the simplest reliable tool for a new planet.
+<select required id="tool"><option value="">Choose…</option><option>Earth regression</option><option>Exact period formula</option><option>Euler at 32 steps</option></select></label>
+<label>Explain your tool choice<textarea required id="reason" maxlength="400"></textarea></label>
+<button>Test on Mars</button>
+</form>
+<div id="review" hidden>
+<output id="grade" tabindex="-1"></output>
+<p id="comparison"></p>
+<p>The model absorbed Earth's μ into its coefficient. Use μ explicitly for a new planet. The initial circular speed and period both change. With equal steps per period the scaled paths match, even though seconds per step differ.</p>
+<button id="mars">Explore Mars orbit</button>
+</div>
+<details><summary>Python practice</summary>Implement circular speed in km/s. Check that quadrupling μ doubles speed at fixed radius.
+<pre>assert speed(400, 100) == 2
+assert speed(1600, 100) == 4</pre>
+<details><summary>Worked solution</summary><pre>def speed(mu, radius):
+    return (mu / radius)**0.5</pre>Receive μ and radius. Divide to get squared speed and take its square root.</details></details>
+</section></div>
+<button id="reset">Reset lesson and journal</button>
+</main>
+<footer>Offline Python simulation and regression. JavaScript renders the recorded states and calculates displayed differences. No live tracking. Keep personal information out of your answers.</footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const fmt=(x,n=3)=>Number(x.toFixed(10)).toFixed(n);
+const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+// Keep old summaries readable. Independent keys prevent competing tab writes.
+const legacy='newton.orbits.v1';
+const prefix='newton.orbits.v2.';
+const recordKey=(world,n)=>prefix+world.name+'.'+n;
+const keys=data.worlds.flatMap(world=>world.runs
+ .filter(run=>run.method==='Euler').map(run=>recordKey(world,run.steps)));
+let records=[],frame;
+function journal(){
+ const visible=records.filter(text=>!$('worldLabel').hidden || text.startsWith('Earth '));
+ $('journal').replaceChildren(...visible.map(text=>{
+  const p=document.createElement('p');p.textContent=text;return p;
+ }));
+}
+function refresh(){
+ try{
+  const raw=localStorage.getItem(legacy);
+  let saved;
+  try{saved=JSON.parse(raw)}catch{saved=[]}
+  const old=Array.isArray(saved)?saved.filter(x=>typeof x==='string'):[];
+  const current=keys.map(key=>localStorage.getItem(key)).filter(Boolean);
+  records=[...new Set([...old,...current])];
+  $('notice').textContent=records.length+' records on this device.';
+ }catch{
+  $('notice').textContent='Storage unavailable. Changes last only in this tab.';
+ }
+ journal();
+}
+window.addEventListener('storage',event=>{
+ if(event.key===null || event.key===legacy || keys.includes(event.key))refresh();
+});
+window.addEventListener('pageshow',refresh);
+function store(key,text){
+ try{
+  if(key)localStorage.setItem(key,text);
+  else for(const item of [legacy,...keys])localStorage.removeItem(item);
+  refresh();
+ }catch{
+  if(!key)records=[];
+  else if(!records.includes(text))records.push(text);
+  $('notice').textContent='Storage unavailable. Changes last only in this tab.';
+  journal();
+ }
+}
+function selection(){
+ const world=data.worlds[$('worldLabel').hidden?0:$('world').selectedIndex];
+ const n=+$('steps').value;
+ const runs=world.runs.filter(r=>r.steps===n);
+ return {world,n,runs,run:runs[$('method').selectedIndex]};
+}
+function draw(){
+ const {world,n,runs,run}=selection(),i=+$('tick').value;
+ const dt=world.period/n,angle=2*Math.PI*i/n;
+ const [x,y,vx,vy,E,h]=run.path[i];
+ $('heading').textContent=world.name+' · one circular orbit';
+ $('clock').textContent=i+' / '+n+' · '+fmt(i*dt,1)+' s';
+ $('tick').setAttribute('aria-valuetext',$('clock').textContent);
+ const X=x=>213+x*.006,Y=y=>127-y*.006;
+ let svg='<path stroke="#425970" d="M5 127H335M213 8V290"/><circle cx="213" cy="127" r="60" stroke="white" fill="none"/><circle cx="213" cy="127" r="6" fill="#8099bc"/>';
+ for(const r of runs){
+  const a=r.method==='Euler',color=a?'#ffcb86':'#96efd3';
+  const points=r.path.slice(0,i+1).map(([u,v])=>X(u)+','+Y(v)).join(' ');
+  svg+=`<polyline points="${points}" stroke="${color}" stroke-width="2" fill="none" stroke-dasharray="${a?'6 4':'none'}"/>`;
+  const [u,v]=r.path[i];
+  svg+=a?`<rect x="${X(u)-5}" y="${Y(v)-5}" width="10" height="10" stroke="${color}" fill="none"/>`:`<circle cx="${X(u)}" cy="${Y(v)}" r="4" fill="${color}"/>`;
+ }
+ $('plot').innerHTML=svg+`<circle cx="${X(10000*Math.cos(angle))}" cy="${Y(10000*Math.sin(angle))}" r="8" stroke="white" fill="none"/><path d="M14 20h60" stroke="white"/><text x="14" y="39" fill="white" font-size="13">10,000 km</text>`;
+ $('position').textContent=run.method+' · (x, y) = ('+fmt(x)+', '+fmt(y)+') km. Velocity = ('+fmt(vx)+', '+fmt(vy)+') km/s.';
+ $('metrics').innerHTML=runs.map(r=>{
+  const a=r.path[0],b=r.path[i];
+  const change=j=>{
+   const value=100*(b[j]-a[j])/Math.abs(a[j]);
+   return value!==0 && Math.abs(value)<1e-4 ? value.toExponential(1) : fmt(value,5);
+  };
+  return row([r.method,fmt(b[6]),change(4),change(5)]);
+ }).join('');
+ $('initial').textContent='μ = '+world.mu+' km³/s². r = 10,000 km. v₀ = √(μ/r) = '+fmt(run.path[0][3])+' km/s. T = 2π√(r³/μ) = '+fmt(world.period)+' s. Δt = T / '+n+' = '+fmt(dt)+' s.';
+ $('math').textContent=run.method+' · step '+i+'. E = |v|²/2 − μ/|p| = '+fmt(E,6)+' km²/s². h = x vᵧ − y vₓ = '+fmt(h,4)+' km²/s.';
+ $('first').textContent='At launch aₓ = −'+fmt(world.mu/1e8,8)+' km/s². '+run.method+' gives x′ = '+fmt(run.path[1][0])+' km and y′ = '+fmt(run.path[1][1])+' km.';
+}
+function pause(){cancelAnimationFrame(frame);frame=null}
+function configure(){
+ pause();
+ const fraction=$('tick').value/$('tick').max;
+ $('tick').max=$('steps').value;
+ $('tick').value=Math.round(fraction*$('tick').max);
+ draw();
+}
+$('world').onchange=$('steps').onchange=$('method').onchange=configure;
+$('tick').oninput=()=>{pause();draw()};
+$('pause').onclick=pause;
+$('next').onclick=()=>{pause();$('tick').stepUp();draw()};
+$('end').onclick=()=>{pause();$('tick').value=$('tick').max;draw()};
+$('play').onclick=()=>{
+ pause();
+ const start=performance.now(),n=+$('tick').max;
+ const frames=matchMedia('(prefers-reduced-motion: reduce)').matches?12:n;
+ function replay(now){
+  const f=Math.min(1,Math.max(0,now-start)/6000);
+  $('tick').value=Math.round(n*Math.floor(f*frames)/frames);
+  draw();
+  if(f<1)frame=requestAnimationFrame(replay);
+ }
+ replay(start);
+};
+$('save').onclick=()=>{
+ const {world,n,runs}=selection();
+ const text=world.name+' · '+n+' steps · '+runs.map(r=>r.method+' '+fmt(r.path[n][6])+' km').join(' / ');
+ store(recordKey(world,n),text);
+};
+$('fit').textContent='Fitted c = '+fmt(data.coef,7)+' s/km¹·⁵. Predicted T = '+fmt(data.prediction)+' s. Exact Earth T = '+fmt(data.worlds[0].period)+' s.';
+for(const id of ['why','reason'])$(id).oninput=e=>e.target.setCustomValidity('');
+function valid(id){
+ if($(id).value.trim())return true;
+ $(id).setCustomValidity('Explain your choice.');$(id).reportValidity();return false;
+}
+$('guess').onsubmit=e=>{
+ e.preventDefault();if(!valid('why'))return;
+ $('guess').hidden=true;$('lab').hidden=false;
+ $('feedback').textContent=($('pick').selectedIndex===3?'Correct. ':'Check the tangent. ')+'The radius grows to √(r² + (v₀Δt)²). Your explanation — '+$('why').value;
+ journal();configure();$('feedback').focus();
+};
+$('transfer').onsubmit=e=>{
+ e.preventDefault();if(!valid('reason'))return;
+ const mark=ok=>ok?'Correct. ':'Try again. ';
+ $('grade').textContent=mark($('period').selectedIndex===1)+'Lower μ gives a longer period. '+mark($('tool').selectedIndex===2)+'The exact formula uses the new μ directly. Your explanation — '+$('reason').value;
+ const mars=data.worlds[1];
+ $('comparison').textContent='Mars μ = '+mars.mu+' km³/s². Exact T = '+fmt(mars.period)+' s. Frozen prediction = '+fmt(data.prediction)+' s. Absolute error = '+fmt(Math.abs(mars.period-data.prediction))+' s.';
+ if($('worldLabel').hidden)$('world').selectedIndex=0;
+ $('worldLabel').hidden=false;journal();$('review').hidden=false;$('grade').focus();
+};
+$('transfer').oninput=()=>$('review').hidden=true;
+$('mars').onclick=()=>{$('world').selectedIndex=1;configure();$('heading').focus()};
+$('reset').onclick=()=>{
+ pause();store();
+ document.querySelectorAll('form').forEach(f=>f.reset());
+ document.querySelectorAll('details').forEach(d=>d.open=false);
+ $('world').selectedIndex=0;$('steps').selectedIndex=1;$('method').selectedIndex=0;
+ $('tick').max=128;$('tick').value=0;
+ $('reason').setCustomValidity('');$('why').setCustomValidity('');
+ $('grade').textContent=$('feedback').textContent='';
+ $('worldLabel').hidden=$('review').hidden=$('lab').hidden=true;
+ $('guess').hidden=false;$('pick').focus();
+};
+const notes=[
+ ['NumPy · period','Receive radius and μ.','Compute the exact circular period in seconds.'],
+ ['NumPy · gravity','Receive position and μ.','Scale the inward vector by μ divided by distance cubed.'],
+ ['Python · advance','Receive state, gravity parameter, step and method.','Evaluate gravity here.','Check for Euler.','Advance using the old velocity and acceleration.','Check the remaining method.','Reject unknown choices.','Include acceleration in the position update.','Average accelerations at both positions.'],
+ ['NumPy · constraints','Receive position, velocity and μ.','Combine kinetic and potential energy per unit mass.','Compute the planar cross product per unit mass.','Return both diagnostics.'],
+ ['scikit-learn · fit','Define the training procedure.','Select three Earth radii.','Supply one column of powered radii.','Calculate ideal Earth periods.','Fit one multiplier by least squares with no intercept.']
+];
+notes.forEach(([name,...lines],i)=>{
+ const detail=document.createElement('details');
+ detail.innerHTML='<summary>'+name+' · Python by line</summary><pre></pre><ol>'+lines.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+ detail.querySelector('pre').textContent=data.code[i];
+ $(i===4?'model':'source').append(detail);
+});
+</script></html>

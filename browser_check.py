@@ -6,8 +6,9 @@ url = 'https://newton.test/'
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
     for width in (375, 390, 820):
-        page = browser.new_page(viewport=dict(width=width, height=1000),
+        context = browser.new_context(viewport=dict(width=width, height=1000),
                                 offline=True, reduced_motion='reduce' if width == 375 else 'no-preference', has_touch=True)
+        page = context.new_page()
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         if width == 375:
@@ -21,6 +22,8 @@ with sync_playwright() as pw:
             path='Newton-04.html', content_type='text/html'))
         page.route(url+'Newton-05.html', lambda route: route.fulfill(
             path='Newton-05.html', content_type='text/html'))
+        page.route(url+'Newton-06.html', lambda route: route.fulfill(
+            path='Newton-06.html', content_type='text/html'))
         page.goto(url)
         def check():
             assert not errors, errors
@@ -249,6 +252,108 @@ with sync_playwright() as pw:
         assert page.inner_text('#grade').count('Correct.') == 2
         page.click('#reset')
         assert page.is_hidden('#lab') and not page.input_value('#why')
-        page.close()
+        page.click('a[href="Newton-06.html"]')
+        check()
+
+        def launch(page=page):
+            page.select_option('#pick', index=3)
+            page.fill('#why', 'A tangent leaves the circle.')
+            page.press('#guess button', 'Enter')
+            assert page.is_hidden('#world')
+            assert 'Correct' in page.inner_text('#feedback')
+
+        launch()
+        assert page.input_value('#tick') == '0'
+        page.press('#next', 'Enter')
+        assert page.inner_text('#clock').startswith('1 /')
+        page.click('#play')
+        page.click('#pause')
+        page.click('#end')
+        for n in ('32', '512', '128'):
+            page.select_option('#steps', label=n)
+            for method in ('Euler', 'Verlet'):
+                page.select_option('#method', label=method)
+                assert method in page.inner_text('#position')
+                check()
+            page.click('#save')
+        assert '50.420' in page.inner_text('#metrics')
+        assert 'e-' in page.inner_text('#metrics')
+        assert page.locator('#journal p').count() == 3
+        page.locator('#lab section').first.screenshot(path=f'/tmp/orbit-{width}.png')
+        if width != 375:
+            page.reload()
+            launch()
+            assert page.locator('#journal p').count() == 3
+        else:
+            assert 'unavailable' in page.inner_text('#notice')
+        page.select_option('#period', index=1)
+        page.select_option('#tool', index=2)
+        page.fill('#reason', 'The known parameters give an exact result.')
+        page.click('#transfer button')
+        assert page.inner_text('#grade').count('Correct.') == 2
+        assert '30360.860' in page.inner_text('#comparison')
+        page.locator('#lab section').nth(3).screenshot(path=f'/tmp/transfer-{width}.png')
+        page.click('#mars')
+        assert 'Mars' in page.inner_text('#heading')
+        page.click('#save')
+        assert page.locator('#journal p').count() == 4
+        if width != 375:
+            page.reload()
+            launch()
+            assert 'Mars' not in page.inner_text('#journal')
+            page.select_option('#period', index=2)
+            page.select_option('#tool', index=1)
+            page.fill('#reason', 'Check the unfamiliar planet.')
+            page.click('#transfer button')
+            assert page.inner_text('#grade').count('Try again') == 2
+            assert 'Mars' in page.inner_text('#journal')
+            page.fill('#reason', 'Revised explanation')
+            assert page.is_hidden('#review')
+        for summary in page.locator('summary').all():
+            summary.click()
+            check()
+        page.click('#reset')
+        assert page.is_hidden('#lab') and not page.input_value('#why')
+        launch()
+        page.click('#next')
+        assert page.input_value('#tick') == '1'
+        page.reload()
+        launch()
+        assert not page.locator('#journal p').count()
+        if width != 375:
+            other = page.context.new_page()
+            other.route(url+'Newton-06.html', lambda route: route.fulfill(
+                path='Newton-06.html', content_type='text/html'))
+            other.goto(url+'Newton-06.html')
+            launch(other)
+            for tab, size in [(page, '32'), (other, '512')]:
+                tab.select_option('#steps', label=size)
+                tab.click('#save')
+            for tab in (page, other):
+                tab.locator('#journal p').nth(1).wait_for(timeout=3000)
+                assert '32 steps' in tab.inner_text('#journal')
+                assert '512 steps' in tab.inner_text('#journal')
+            page.reload()
+            launch()
+            assert page.locator('#journal p').count() == 2
+            page.click('#reset')
+            other.locator('#journal p').first.wait_for(state='detached', timeout=3000)
+            other.select_option('#steps', label='128')
+            other.click('#save')
+            page.reload()
+            launch()
+            assert page.locator('#journal p').count() == 1
+            assert '128 steps' in page.inner_text('#journal')
+            other.close()
+            page.evaluate('''localStorage.setItem("newton.orbits.v1",
+                JSON.stringify(["Earth · old run", "Mars · old run"]))''')
+            page.reload()
+            launch()
+            assert 'Earth · old run' in page.inner_text('#journal')
+            assert 'Mars · old run' not in page.inner_text('#journal')
+            page.click('#reset')
+            assert page.evaluate("localStorage.getItem('newton.orbits.v1')") is None
+        check()
+        context.close()
         print(width, 'passed')
     browser.close()
