@@ -119,6 +119,7 @@ with sync_playwright() as pw:
             check()
         for effect, fix, expected in [(2, 1, 'Try again.'), (1, 2, 'Correct.')]:
             page.select_option('#effect', index=effect)
+            assert not page.inner_text('#grade')
             page.select_option('#fix', index=fix)
             page.click('#quiz button')
             assert page.inner_text('#grade').count(expected) == 2

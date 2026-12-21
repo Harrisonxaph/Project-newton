@@ -49,10 +49,10 @@ Open Newton-02.html directly or keep both generated pages together for navigatio
 
 ### Reproduce M2
 
-Edit vector.html and vector_lab.py. The regular build reads timings.json and regenerates both pages. To deliberately replace the machine-specific trace, run `python vector_lab.py` before the normal tests and build. Review the changed machine label and samples before committing. The benchmark uses a Python loop over a NumPy float64 array versus np.square on the same input. It measures allocation and execution, excluding input creation. Six alternating batches per method yield a median per call. Array equality is checked before timing and again at build time. Other workloads, hardware and system load can change these ratios.
+Edit vector.html and vector_lab.py. The regular build reads timings.json and regenerates both pages. To deliberately replace the machine-specific trace, run `python vector_lab.py` before the normal tests and build. The build rejects recordings from different benchmark source code. Review the changed machine label and samples before committing. The benchmark uses a Python loop over a NumPy float64 array versus np.square on the same input. It measures allocation and execution, excluding input creation. Six alternating batches per method yield a median per call. Array equality is checked before timing and again at build time. Other workloads, hardware and system load can change these ratios.
 
 Pandas constructs simulated readings from the original SciPy solution. Only training times and readings enter the scikit-learn fit. The clean 3 s reference never trains the model. The faults are controlled illustrations, with no claim about real instrument accuracy.
 
-Nine unit tests passed, including analytical regression, holdout isolation, array equality and timing checks. Both lessons passed offline Chromium checks at 375, 390 and 820 px. These checks cover keyboard input, 44 px controls, expanded details, overflow and reset. The same browser limitations as M1 apply.
+Ten unit tests passed, including analytical regression, holdout isolation, array equality and timing checks. Both lessons passed offline Chromium checks at 375, 390 and 820 px. These checks cover keyboard input, 44 px controls, expanded details, overflow and reset. The same browser limitations as M1 apply.
 
 [Timing comparison at 375 px](docs/timing-375.png) · [Sensor experiment at 390 px](docs/sensor-390.png)

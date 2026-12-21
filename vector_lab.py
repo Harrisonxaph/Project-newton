@@ -38,12 +38,16 @@ def benchmark(size, calls):
     return dict(size=size, calls=calls, samples=samples)
 
 
+def timed_source():
+    return [inspect.getsource(f) for f in (loop, vector, benchmark)]
+
+
 def collect():
     cpu = Path('/proc/cpuinfo')
     lines = cpu.read_text().splitlines() if cpu.exists() else []
     model = next((line.split(':', 1)[1].strip() for line in lines
                   if line.startswith('model name') and ':' in line), platform.processor())
-    return dict(cpu=model or 'CPU model unavailable', arch=platform.machine(),
+    return dict(source=timed_source(), cpu=model or 'CPU model unavailable', arch=platform.machine(),
                 system=platform.system(), python=platform.python_version(), numpy=np.__version__,
                 batches=[benchmark(n, count) for n, count in BATCHES.items()])
 
@@ -65,8 +69,10 @@ def estimate(frame, target):
                 prediction=float(prediction), error=float(abs(prediction - target)))
 
 
-def lesson(solution, sample):
-    trace = json.loads(TRACE.read_text())
+def lesson(solution, sample, trace_path=TRACE):
+    trace = json.loads(trace_path.read_text())
+    if trace.pop('source', None) != timed_source():
+        raise ValueError('Benchmark code changed. Run python vector_lab.py to remeasure.')
     for batch in trace['batches']:
         times = np.linspace(0, 2, batch['size'])
         slow, fast = loop(times), vector(times)

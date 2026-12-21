@@ -38,7 +38,7 @@ svg{display:block;width:100%;max-height:300px}
 <p>Offline replay · Python ran on the benchmark machine. JavaScript displays saved values and draws the chart. No timing runs on this device.</p>
 <section>
 <small>01 &nbsp; / &nbsp; PREDICT</small>
-<h2>Square 1,000 times</h2>
+<h2>Square 1,000 time values</h2>
 <form id="guess">
 <label>Which method will take less time?
 <select id="pick" required><option value="">Choose…</option><option>Python loop</option><option>NumPy</option><option>Equal medians</option></select></label>
@@ -53,7 +53,7 @@ svg{display:block;width:100%;max-height:300px}
 <small>02 &nbsp; / &nbsp; OBSERVE</small>
 <h2 tabindex="-1" id="timing">Same work, different code</h2>
 <p id="hardware"></p>
-<label>Number of times, evenly spaced from 0 to 2 s
+<label>Sample count, evenly spaced from 0 to 2 s
 <select id="size"><option>5</option><option selected>1,000</option><option>100,000</option></select></label>
 <p>Median time per call · shorter is faster. Both methods allocate a new float64 array. Input creation is excluded.</p>
 <div id="bars"></div>
@@ -120,8 +120,8 @@ function display(){
  const {loop,vector}=median;
  const bar=(name,v)=>name+' · '+fmt(v)+' µs<div class="track"><div style="width:'+100*v/Math.max(loop,vector)+'%"></div></div>';
  $('bars').innerHTML=bar('Python loop',loop)+bar('NumPy',vector);
- $('ratio').textContent='Loop ÷ NumPy = '+fmt(loop)+' / '+fmt(vector)+' ≈ '+(loop/vector).toFixed(2)+'×. All '+size+' squared values matched exactly.';
- $('method').textContent='Six trials per method, alternating order. Each trial averages '+calls+' call(s). Median = average of the middle two sorted trial times.';
+ $('ratio').textContent='Loop ÷ NumPy (rounded) ≈ '+fmt(loop)+' / '+fmt(vector)+' ≈ '+(loop/vector).toFixed(2)+'×. All '+size+' squared values matched exactly.';
+ $('method').textContent='Six trials per method, alternating order. Each trial averages '+calls+(calls===1?' call.':' calls.')+' Median = average of the middle two sorted trial times.';
  $('trials').innerHTML=samples.loop.map((v,i)=>row([i+1,fmt(v),fmt(samples.vector[i])])).join('');
  $('examples').innerHTML=examples.map(values=>row(values.map(x=>+x.toPrecision(5)))).join('');
  $('tiny').textContent='Second input: '+examples[1][0].toPrecision(5)+' s squared ≈ '+examples[1][1].toPrecision(5)+' s².';
@@ -140,7 +140,7 @@ function observe(){
  <g fill="#cedbea" font-size="14" text-anchor="middle"><text x="20" y="51">−1</text>
  <text x="160" y="51">0</text><text x="300" y="51">+1</text></g>`;
  const x=t=>32+90*t, y=d=>178-3.2*d;
- let svg='<g fill="#cedbea" font-size="12"><text x="4" y="12">m</text><text x="220" y="12">Holdout ↓</text>';
+ let svg='<g fill="#cedbea" font-size="12"><text x="30" y="12">Distance (m)</text><text x="220" y="12">Holdout ↓</text>';
  for(const m of [0,10,20,30,40,50])svg+=`<text x="4" y="${y(m)+4}">${m}</text><path stroke="#425970" d="M32 ${y(m)}h270"/>`;
  for(const t of [0,1,2,3])svg+=`<text x="${x(t)-6}" y="204">${t}s</text>`;
  // A quadratic Bézier with a horizontal starting tangent draws b + a*t² exactly.
@@ -166,6 +166,7 @@ $('guess').onsubmit=e=>{
 };
 $('size').onchange=display;
 $('condition').onchange=observe;
+$('quiz').onchange=()=>{$('grade').textContent=''};
 $('quiz').onsubmit=e=>{
  e.preventDefault();
  const mark=ok=>ok?'Correct. ':'Try again. ';

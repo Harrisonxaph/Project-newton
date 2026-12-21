@@ -59,3 +59,9 @@ class VectorLesson(unittest.TestCase):
         for key in ('slope', 'bias', 'prediction'):
             self.assertEqual(a[key], b[key])
         self.assertNotEqual(a['error'], b['error'])
+
+    def test_stale_benchmark_rejected(self):
+        from unittest.mock import patch
+        with patch('vector_lab.timed_source', return_value=['different code']):
+            with self.assertRaisesRegex(ValueError, 'remeasure'):
+                lesson(simulate(9.81), sample)
