@@ -55,7 +55,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <button id="play">Replay</button><button id="pause">Pause</button><button id="next">Step</button><button id="end">Finish</button>
 <p id="position"></p>
 <table><caption>At the selected instant</caption><thead><tr><th>Method</th><th>Miss (km)</th><th>ΔE (%)</th><th>Δh (%)</th></tr></thead><tbody id="metrics"></tbody></table>
-<p>Miss is the distance from the exact position at the same time. Δ shows signed change divided by the magnitude of the starting value. Values are rounded.</p>
+<p>Miss is the distance from the exact position at the same time. Δ shows signed change divided by the magnitude of the starting value. Values are rounded. For example, 2e−8 means 0.00000002. Tiny changes can arise from floating-point arithmetic.</p>
 <button id="save">Record full orbit</button>
 </section>
 <section>
@@ -118,7 +118,8 @@ try{
  if(Array.isArray(saved))records=saved.filter(x=>typeof x==='string');
 }catch{$('notice').textContent='Storage unavailable. Journal lasts only in this tab.'}
 function journal(){
- $('journal').replaceChildren(...records.map(text=>{
+ const visible=records.filter(text=>!$('worldLabel').hidden || text.startsWith('Earth '));
+ $('journal').replaceChildren(...visible.map(text=>{
   const p=document.createElement('p');p.textContent=text;return p;
  }));
 }
@@ -131,7 +132,7 @@ function store(){
  journal();
 }
 function selection(){
- const world=data.worlds[$('world').selectedIndex];
+ const world=data.worlds[$('worldLabel').hidden?0:$('world').selectedIndex];
  const n=+$('steps').value;
  const runs=world.runs.filter(r=>r.steps===n);
  return {world,n,runs,run:runs[$('method').selectedIndex]};
@@ -156,7 +157,10 @@ function draw(){
  $('position').textContent=run.method+' · (x, y) = ('+fmt(x)+', '+fmt(y)+') km. Velocity = ('+fmt(vx)+', '+fmt(vy)+') km/s.';
  $('metrics').innerHTML=runs.map(r=>{
   const a=r.path[0],b=r.path[i];
-  const change=j=>fmt(100*(b[j]-a[j])/Math.abs(a[j]),5);
+  const change=j=>{
+   const value=100*(b[j]-a[j])/Math.abs(a[j]);
+   return value!==0 && Math.abs(value)<1e-4 ? value.toExponential(1) : fmt(value,5);
+  };
   return row([r.method,fmt(b[6]),change(4),change(5)]);
  }).join('');
  $('initial').textContent='μ = '+world.mu+' km³/s². r = 10,000 km. v₀ = √(μ/r) = '+fmt(run.path[0][3])+' km/s. T = 2π√(r³/μ) = '+fmt(world.period)+' s. Δt = T / '+n+' = '+fmt(dt)+' s.';
@@ -212,9 +216,10 @@ $('transfer').onsubmit=e=>{
  $('grade').textContent=mark($('period').selectedIndex===1)+'Lower μ gives a longer period. '+mark($('tool').selectedIndex===2)+'The exact formula uses the new μ directly. Your explanation — '+$('reason').value;
  const mars=data.worlds[1];
  $('comparison').textContent='Mars μ = '+mars.mu+' km³/s². Exact T = '+fmt(mars.period)+' s. Frozen prediction = '+fmt(data.prediction)+' s. Absolute error = '+fmt(Math.abs(mars.period-data.prediction))+' s.';
- $('worldLabel').hidden=false;$('review').hidden=false;$('grade').focus();
+ if($('worldLabel').hidden)$('world').selectedIndex=0;
+ $('worldLabel').hidden=false;journal();$('review').hidden=false;$('grade').focus();
 };
-$('transfer').onchange=()=>$('review').hidden=true;
+$('transfer').oninput=()=>$('review').hidden=true;
 $('mars').onclick=()=>{$('world').selectedIndex=1;configure();$('heading').focus()};
 $('reset').onclick=()=>{
  pause();records=[];store();

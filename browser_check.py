@@ -276,6 +276,7 @@ with sync_playwright() as pw:
                 check()
             page.click('#save')
         assert '50.420' in page.inner_text('#metrics')
+        assert 'e-' in page.inner_text('#metrics')
         assert page.locator('#journal p').count() == 3
         page.locator('#lab section').first.screenshot(path=f'/tmp/orbit-{width}.png')
         if width != 375:
@@ -295,6 +296,18 @@ with sync_playwright() as pw:
         assert 'Mars' in page.inner_text('#heading')
         page.click('#save')
         assert page.locator('#journal p').count() == 4
+        if width != 375:
+            page.reload()
+            launch()
+            assert 'Mars' not in page.inner_text('#journal')
+            page.select_option('#period', index=2)
+            page.select_option('#tool', index=1)
+            page.fill('#reason', 'Check the unfamiliar planet.')
+            page.click('#transfer button')
+            assert page.inner_text('#grade').count('Try again') == 2
+            assert 'Mars' in page.inner_text('#journal')
+            page.fill('#reason', 'Revised explanation')
+            assert page.is_hidden('#review')
         for summary in page.locator('summary').all():
             summary.click()
             check()
