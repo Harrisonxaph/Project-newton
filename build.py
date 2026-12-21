@@ -74,3 +74,8 @@ if __name__ == '__main__':
     lab = learning.lesson(simulate(9.81), sample)
     payload = json.dumps(lab, allow_nan=False).replace('<', r'\u003c')
     (ROOT / 'Newton-04.html').write_text(template.replace('/*DATA*/', payload), encoding='utf8')
+
+    import discovery
+    template = (ROOT / 'discovery.html').read_text(encoding='utf8')
+    payload = json.dumps(discovery.lesson(simulate, sample), allow_nan=False)
+    (ROOT / 'Newton-05.html').write_text(template.replace('/*DATA*/', payload.replace('<', r'\u003c')), encoding='utf8')

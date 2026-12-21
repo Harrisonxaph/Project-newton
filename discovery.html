@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newton 05 · Symbolic regression</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:16px;max-width:780px;background:#101b28;color:#f5f6ef;font:16px/1.5 system-ui}
+a,small,summary{color:#96efd3}
+a,summary{display:block;padding:11px 0;cursor:pointer}
+small{font-weight:bold;letter-spacing:.08em}
+h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.04em}
+h1,h2{line-height:1.15;margin:12px 0}
+h2{font-size:22px}
+p,li{color:#cedbea}
+section{padding:16px;border:1px solid #435b72;border-radius:16px;margin:18px 0;background:#19293b}
+button,select,textarea{font:inherit;color:white;background:#253a50;max-width:100%;border:1px solid #7894af;border-radius:10px;padding:10px;min-height:46px;margin:6px 0}
+button{color:#102334;background:#96efd3;cursor:pointer;font-weight:bold}
+textarea,select{width:100%;display:block}
+label{display:block;margin:10px 0}
+:focus-visible{outline:3px solid #ffcb86;outline-offset:3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;background:#101b28;padding:10px}
+table{width:100%;font-size:14px;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 2px;border-bottom:1px solid #425970}
+th:first-child,td:first-child{text-align:left}
+caption{text-align:left;color:#96efd3;padding:8px 0}
+output{display:block;color:#ffcb86;overflow-wrap:anywhere}
+svg{display:block;width:100%;max-height:300px}
+@media(max-width:450px){body{padding:12px}section{padding:12px}}
+input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}svg{background:#101b28;border-radius:12px}#readout{font-variant-numeric:tabular-nums}button{margin-right:4px}
+</style>
+<a href="Newton-04.html">← 04 / Gradient steps</a>
+<main>
+<small>NEWTON &nbsp; / &nbsp; 05 &nbsp; • &nbsp; SYMBOLIC REGRESSION</small>
+<h1>Can data reveal the rule?</h1>
+<p>Drop a ball from rest in a vacuum. Gravity g stays constant during each drop. SciPy simulates distance downwards, with no ground impact.</p>
+<section>
+<small>01 &nbsp; / &nbsp; PREDICT</small>
+<form id="guess">
+<p>A human supplies t². A search can multiply time t and gravity g in products of up to three factors. Both methods fit one multiplier c.</p>
+<label>With Earth data alone, can a perfect fit tell us whether g belongs in the formula?
+<select id="pick" required><option value="">Choose…</option><option>Yes</option><option>No</option></select></label>
+<label>What stays constant on Earth?<textarea id="why" maxlength="400" required></textarea></label>
+<button>Compare expressions</button>
+</form>
+<output id="answer" tabindex="-1"></output>
+</section>
+<div id="lab" hidden>
+<section>
+<small>02 &nbsp; / &nbsp; EXPERIMENT</small>
+<h2>Which expression wins?</h2>
+<label>Training observations<select id="train"><option>Earth · 5 rows</option><option>Earth + Mars · 10 rows</option></select></label>
+<label>Search limit<select id="limit"><option>Two factors</option><option selected>Three factors</option></select></label>
+<p>First add Mars while keeping the limit fixed. Then change only the limit. Each world uses the same five times from 0 to 2 s.</p>
+<output id="winner"></output>
+<p id="reason"></p>
+<table><caption>Training scores · smaller is better</caption>
+<thead><tr><th>Product</th><th>Fitted c</th><th>RMSE (m)</th></tr></thead><tbody id="scores"></tbody></table>
+<p>★ marks the selected product. Scores within 10⁻¹⁰ m of the minimum tie. Prefer fewer factors, then the first generated product. A displayed zero may reflect rounding.</p>
+<details><summary>Inspect training observations</summary>
+<table><caption>Simulated drops · SI units</caption><thead><tr><th>t (s)</th><th>g (m/s²)</th><th>d (m)</th></tr></thead><tbody id="rows"></tbody></table></details>
+</section>
+<section>
+<small>03 &nbsp; / &nbsp; INSPECT</small>
+<h2>How did the search decide?</h2>
+<p>This is a small exhaustive search. We chose the variables, multiplication, factor limit and one free coefficient. SymPy builds products and converts them to NumPy functions. It does not choose the winner.</p>
+<p>For each product x, fit d ≈ cx through zero. Minimise the sum of squared residuals. Setting its derivative 2Σx(cx − d) to zero gives c = Σ(xd) / Σ(x²).</p>
+<p id="math"></p>
+<p>Root mean squared error (RMSE) = √(Σ(cx − d)² / row count). All distances use metres. Each coefficient carries the units needed to convert its product to metres.</p>
+<p>Use a supplied feature when physics already gives its form. Search when several plausible expressions compete. This search cannot invent addition, drag or an unlisted variable.</p>
+<div id="source"></div>
+</section>
+<section>
+<small>04 &nbsp; / &nbsp; TRANSFER</small>
+<h2>Try an unseen world</h2>
+<form id="transfer">
+<label>Freeze the current fits. Which will be closer on the Moon at 3 s?
+<select required id="prediction"><option value="">Choose…</option><option>Supplied</option><option>Search</option><option>Equal errors</option></select></label>
+<button>Test on the Moon</button>
+</form>
+<div id="test" hidden>
+<output id="verdict" tabindex="-1"></output>
+<label>Evaluation world<select id="world"><option>Earth</option><option>Mars</option><option selected>Moon</option></select></label>
+<p id="status"></p>
+<svg id="plot" viewBox="0 0 340 205" role="img" aria-label="Distance in metres against time in seconds. Use the slider for values."></svg>
+<p>— Physics &nbsp; <b style="color:#ffcb86">– – Supplied</b> &nbsp; <b style="color:#96efd3">··· Search</b></p>
+<label>Time <strong id="clock"></strong><input type="range" min="0" max="60" value="60" id="tick"></label>
+<table><caption>Distance and absolute error</caption><thead><tr><th>Source</th><th>Drop (m)</th><th>Error (m)</th></tr></thead><tbody id="numbers"></tbody></table>
+<p id="calc"></p>
+<p>Overlapping curves mean equal predictions at this scale. The Moon never enters fitting or scoring. Once you explore its answers, use a fresh world for any further independent evaluation.</p>
+</div>
+</section>
+<section>
+<small>05 &nbsp; / &nbsp; EXPLAIN</small>
+<form id="quiz">
+<label>Both Earth formulas fit perfectly. What observation best separates them?
+<select required id="evidence"><option value="">Choose…</option><option>Repeat the same Earth drop</option><option>Change gravity at the same time</option></select></label>
+<label>A ball starts with downward speed. What must the search allow to express v₀t + gt²/2?
+<select required id="operator"><option value="">Choose…</option><option>Addition and initial speed</option><option>Only more products of t and g</option></select></label>
+<button>Check reasoning</button>
+</form><output id="grade"></output>
+<details><summary>Python practice</summary>Using SymPy symbols t and g, construct the product g × t × t and evaluate it at t = 2 and g = 3.71. The fitted coefficient is applied separately.
+<details><summary>Worked solution</summary><pre>import sympy as sp
+t, g = sp.symbols('t g')
+x = sp.prod([g, t, t])
+print(x.subs({t: 2, g: 3.71}))</pre>Import SymPy. Create symbols. Form the product. Substitute values to obtain 14.84 m before scaling.</details></details>
+</section></div>
+<button id="reset">Start over</button>
+</main>
+<footer>Offline Python results · JavaScript draws saved traces and computes displayed differences. No live search or Python execution.</footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const fmt=x=>Number(x.toFixed(10)).toFixed(3);
+const row=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+const label=e=>e.replaceAll('**2','²').replaceAll('**3','³').replaceAll('*',' × ');
+let current;
+function choose(){
+ current=data.cases[2*$('train').selectedIndex+$('limit').selectedIndex];
+ const {training,rows,index,supplied,count,limit}=current;
+ const [expr,c]=rows[index];
+ $('winner').textContent='Supplied: '+fmt(supplied[0])+' × t². Search: '+fmt(c)+' × '+label(expr)+'.';
+ $('reason').textContent=count===1?
+ 'Earth gravity is fixed at 9.81 m/s². Multiplying by g can be absorbed into c. '+(limit===3?'Both t² and g × t² fit, so the shorter expression wins.':'The limit excludes g × t².'):
+ limit===2?'The best available product misses the curvature because g × t² needs three factors.':'Gravity now varies across rows. The search selects a shared dimensionless coefficient of 0.5.';
+ $('scores').innerHTML=rows.map(([e,k,error],i)=>row([(i===index?'★ ':'')+label(e),fmt(k),fmt(error)])).join('');
+ $('rows').innerHTML=training.map(values=>row(values.map(fmt))).join('');
+ const factors=training.map((values,i)=>[current.feature[i],values[2]]);
+ const sum=fn=>factors.reduce((a,[x,d])=>a+fn(x,d),0);
+ $('math').textContent='Selected x = '+label(expr)+'. c = '+fmt(sum((x,d)=>x*d))+' / '+fmt(sum(x=>x*x))+' ≈ '+fmt(c)+'.';
+ $('prediction').selectedIndex=0;$('test').hidden=true;$('transfer').hidden=false;
+}
+function draw(){
+ const i=+$('tick').value, test=current.tests[$('world').selectedIndex];
+ const {name,gravity,truth,supplied,found}=test;
+ $('status').textContent=name+' · '+gravity+' m/s² · '+($('world').selectedIndex<current.count?'Training world, unseen beyond 2 s.':'Unseen world.');
+ const X=j=>32+j*4.85,Y=d=>175-d*3.3;
+ let svg='<g fill="#cedbea" font-size="12"><text x="5" y="13">m</text>';
+ for(let d=0;d<=40;d+=10)svg+=`<text x="5" y="${Y(d)+4}">${d}</text><path stroke="#425970" d="M32 ${Y(d)}h291"/>`;
+ for(let s=0;s<=3;s++)svg+=`<text x="${X(s*20)-6}" y="197">${s}s</text>`;
+ svg+='</g>';
+ for(const [values,color,dash] of [[truth,'white','none'],[supplied,'#ffcb86','8 5'],[found,'#96efd3','2 3']]){
+  svg+=`<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dash}" points="${values.map((v,j)=>X(j)+','+Y(v)).join(' ')}"/>`;
+ }
+ $('plot').innerHTML=svg+`<path stroke="white" d="M${X(i)} 20v155"/>`;
+ $('clock').textContent=(i/20).toFixed(2)+' s';
+ $('tick').setAttribute('aria-valuetext',$('clock').textContent);
+ $('numbers').innerHTML=[truth,supplied,found].map((v,j)=>row([['Physics','Supplied','Search'][j],fmt(v[i]),j?fmt(Math.abs(v[i]-truth[i])):'—'])).join('');
+ $('calc').textContent='Physics: '+gravity+' × '+i/20+'² / 2 ≈ '+fmt(truth[i])+' m. Search error = |'+fmt(found[i])+' − '+fmt(truth[i])+'| ≈ '+fmt(Math.abs(found[i]-truth[i]))+' m.';
+}
+$('train').onchange=$('limit').onchange=choose;
+$('world').onchange=$('tick').oninput=draw;
+$('why').oninput=e=>e.target.setCustomValidity('');
+$('guess').onsubmit=e=>{
+ e.preventDefault();
+ if(!$('why').value.trim()){
+  $('why').setCustomValidity('Explain your prediction.');
+  return $('why').reportValidity();
+ }
+ $('guess').hidden=true;$('lab').hidden=false;
+ $('answer').textContent=($('pick').selectedIndex===2?'Correct. ':'Look for a tie. ')+'One gravity cannot distinguish the two rules. Your explanation — '+$('why').value;
+ choose();$('answer').focus();
+};
+$('transfer').onsubmit=e=>{
+ e.preventDefault();
+ const {truth,supplied,found}=current.tests[2];
+ const diff=Math.abs(supplied[60]-truth[60])-Math.abs(found[60]-truth[60]);
+ const winner=Math.abs(diff)<1e-10?'Equal errors':diff>0?'Search':'Supplied';
+ $('verdict').textContent='Moon at 3 s · '+($('prediction').value===winner?'Correct. ':'You chose '+$('prediction').value+'. ')+'Result — '+winner+'.';
+ $('test').hidden=false;$('transfer').hidden=true;$('world').selectedIndex=2;$('tick').value=60;draw();$('verdict').focus();
+};
+$('quiz').onchange=()=>$('grade').textContent='';
+$('quiz').onsubmit=e=>{
+ e.preventDefault();
+ const mark=ok=>ok?'Correct. ':'Try again. ';
+ $('grade').textContent=mark($('evidence').selectedIndex===2)+'A second gravity tests the missing variable. '+mark($('operator').selectedIndex===1)+'A product alone cannot add the initial displacement from motion at v₀.';
+};
+$('reset').onclick=()=>{
+ document.querySelectorAll('form').forEach(f=>f.reset());
+ document.querySelectorAll('details').forEach(d=>d.open=false);
+ $('train').selectedIndex=0;$('limit').selectedIndex=1;$('why').setCustomValidity('');
+ $('grade').textContent=$('answer').textContent='';$('guess').hidden=false;$('lab').hidden=true;$('pick').focus();
+};
+const notes=[
+ ['SymPy · generate','Set the maximum number of factors.','Visit smaller products first.','Choose t or g with repeats, ignoring order.','Multiply and simplify repeated factors.'],
+ ['NumPy · fit','Receive the product and training arrays.','Compile a numerical function from trusted symbols.','Evaluate the feature for every row.','Divide two dot products to fit c.','Subtract simulated distances.','Compute root mean squared error.','Return coefficient and score.'],
+ ['Python · select','Accept training rows and a size limit.','Start an empty list.','Visit each allowed expression.','Fit its multiplier.','Save the result.','Find the minimum score.','Select the first expression within tolerance.','Return all trials and the winner.']
+];
+notes.forEach(([name,...lines],i)=>{
+ const detail=document.createElement('details');
+ detail.innerHTML='<summary>'+name+' · Python by line</summary><pre></pre><ol>'+lines.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+ detail.querySelector('pre').textContent=data.code[i];
+ $('source').append(detail);
+});
+</script></html>

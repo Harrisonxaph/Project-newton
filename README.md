@@ -28,7 +28,7 @@ Read AGENTS.md and CODEX.md for development rules and milestone scope.
 
 M1 merged. Predict on Earth, inspect synchronized drops and feature rows, practice Python, then answer both transfer questions to unlock the Moon. The journal stores free text and results locally when possible. Avoid personal information. Reset clears this lesson’s record. Playback uses larger jumps with reduced motion. Step always advances one saved sample up to the endpoint.
 
-M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) is in review. M5 (symbolic regression) and M6 (orbital generalisation) are planned.
+M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) merged. M5 (symbolic regression) is in review. M6 (orbital generalisation) is planned.
 
 ## M1 verification
 
@@ -74,7 +74,7 @@ All 15 scientific tests passed. All three lessons passed offline Chromium checks
 
 [Phone replay](docs/flight-375.png) · [Solver comparison](docs/solver-390.png) · [Height errors](docs/model-820.png)
 
-M4 is ready for review, covering PyTorch gradient steps and controlled optimisation experiments.
+M4 covers PyTorch gradient steps and controlled optimisation experiments.
 
 ## 04 / Gradient steps
 
@@ -92,4 +92,22 @@ Each variant trains a scalar CPU float64 parameter on the five M1 observations a
 
 [Error curves](docs/learn-375.png) · [One momentum update](docs/update-375.png)
 
-Next after M4 merges is M5, comparing supplied features with discovered expressions.
+M5 compares supplied features with discovered expressions.
+
+## 05 / Symbolic regression
+
+Open Newton-05.html alone or follow the lesson 04 link. Edit discovery.py and discovery.html. Use the same tests and build commands. SymPy is a build dependency only.
+
+### Three minutes with the search
+
+1. Predict whether one gravity distinguishes t² from gt². Compare their Earth training scores and inspect the fitted multipliers.
+2. Keep the three-factor limit and add Mars. Then restrict the search to two factors. Inspect the new winner and explain why it cannot reproduce the curvature across both worlds.
+3. Restore three factors and predict the Moon result. At 3 s the supplied model gives 30.420 m and the searched expression gives 7.290 m. Compare against the simulated reference, then answer the transfer questions.
+
+The learner controls training coverage and the grammar independently. The exhaustive search generates products with repetition of t and g, fits one scalar by least squares through zero, and ranks by training RMSE. The supplied t² baseline uses the identical fit on the same rows. The simpler product wins ties within 1e-10 m. Multiplication and the input variables were supplied by the engineer. A successful match on ideal data is not evidence that the search discovered a unique physical law. The Moon and all times beyond 2 s are excluded from selection.
+
+23 tests passed, including independent least-squares checks of every candidate. Offline Chromium checks covered all five lessons at 375, 390 and 820 px, keyboard input, reset, minimum target sizes and overflow. Hardware iOS devices, Safari and screen readers remain unverified.
+
+[Search results](docs/search-375.png) · [Moon transfer](docs/moon-test-390.png)
+
+Next after M5 merges is M6, covering orbits, numerical error and independent tool selection.

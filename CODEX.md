@@ -16,11 +16,13 @@ Keep the M1 calculations and add an offline lesson with prediction, inspection, 
 ## M3 • merged
 - M3. SciPy projectile motion with drag. Change one physical assumption, compare solvers and investigate model failure.
 
-## M4 • implementation for review
+## M4 • merged
 - M4. PyTorch gradient steps, loss, activation and optimiser comparisons. Match initial weights, use repeated seeds and inspect a single update.
 
-## Later milestones
+## M5 • implementation for review
 - M5. Symbolic regression and SymPy. Compare supplied features with discovered expressions and test unfamiliar conditions.
+
+## Later milestones
 - M6. Orbital motion, numerical error, physical constraints and unseen worlds. Track experiments and demonstrate independent tool selection.
 
 A future live Python backend is optional. Do not introduce it during M1.
