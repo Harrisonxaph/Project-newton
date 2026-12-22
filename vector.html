@@ -33,7 +33,11 @@ svg{display:block;width:100%;max-height:300px}
 <a href="Newton.html">← 01 / Free fall</a>
 <main>
 <small>NEWTON &nbsp; / &nbsp; 02 &nbsp; • &nbsp; FEATURE ENGINEERING</small>
-<h1>Faster or more accurate?</h1>
+<h1>Compare a loop with NumPy</h1>
+<aside class="primer"><small>READ THE CODE</small><pre>np.square([2, 3]) → [4, 9]</pre>
+<p>A loop handles one item at a time. NumPy applies one operation across an array. Compare median run times for speed. For accuracy, use pandas abs().mean() to average error sizes without cancellation.</p>
+<details><summary>Optional physics · why it happens</summary>A sensor offset shifts the reported distance even when the real motion is unchanged.</details>
+<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>On Earth, a falling ball travels d = 9.81 × t² / 2 metres from rest in a vacuum. Can we calculate the squared times faster? Can faster code rescue a faulty sensor?</p>
 <p>Offline replay · Python ran on the benchmark machine. JavaScript displays saved values and draws the chart. No timing runs on this device.</p>
 <section>
@@ -41,9 +45,9 @@ svg{display:block;width:100%;max-height:300px}
 <h2>Square 1,000 time values</h2>
 <form id="guess">
 <label>Which method will take less time?
-<select id="pick" required><option value="">Choose…</option><option>Python loop</option><option>NumPy</option><option>Equal medians</option></select></label>
-<label>Will the numbers change? Why?
-<textarea id="why" maxlength="500" required></textarea></label>
+<select id="pick"><option value="">I don’t know — teach me</option><option>Python loop</option><option>NumPy</option><option>Equal medians</option></select></label>
+<label>Optional · Will the numbers change? Why?
+<textarea id="why" maxlength="500"></textarea></label>
 <button>Compare recorded runs</button>
 </form>
 <output id="answer"></output>
@@ -91,10 +95,10 @@ svg{display:block;width:100%;max-height:300px}
 <small>04 &nbsp; / &nbsp; EXPLAIN &amp; TRANSFER</small>
 <h2>Where does the error matter?</h2>
 <form id="quiz">
-<label>Compare first and last reading faults. Why can identical mean absolute sensor errors give different predictions?
-<select required id="effect"><option value="">Choose…</option><option>The sample position affects the slope</option><option>NumPy changes gravity</option><option>The holdout was fitted</option></select></label>
-<label>A new sensor always adds 1 m. Which change addresses the cause?
-<select required id="fix"><option value="">Choose…</option><option>Replace NumPy with a loop</option><option>Calibrate the sensor</option><option>Train on the holdout</option></select></label>
+<label>Which operation squares every element of an array?
+<select id="effect" required><option value="">Choose…</option><option>np.square(times)</option><option>times.sum()</option><option>len(times)</option></select></label>
+<label>Which pandas expression averages error sizes without cancelling signs?
+<select id="fix" required><option value="">Choose…</option><option>errors.mean()</option><option>errors.abs().mean()</option><option>errors.max()</option></select></label>
 <button>Check reasoning</button>
 </form>
 <output id="grade"></output>
@@ -158,16 +162,11 @@ function observe(){
  $('sampleInfo').textContent=sample.seconds+' s · sensor '+fmt(sample.reading)+' m · clean '+fmt(sample.clean)+' m';
  $('chart').innerHTML=svg+`<path stroke="white" d="M302 18V178"/><circle cx="302" cy="${y(target)}" r="3" fill="white"/>`;
 }
-$('why').oninput=e=>e.target.setCustomValidity('');
 $('guess').onsubmit=e=>{
  e.preventDefault();
- if(!$('why').value.trim()){
-  $('why').setCustomValidity('Explain your prediction in words.');
-  return $('why').reportValidity();
- }
  const {loop,vector}=trace.batches[1].median;
  const winner=loop===vector?'Equal medians':loop<vector?'Python loop':'NumPy';
- $('answer').textContent='You chose '+$('pick').value+'. Recorded result for 1,000 inputs — '+winner+'. Your explanation — '+$('why').value;
+ $('answer').textContent=($('pick').value?'You chose '+$('pick').value+'. ':'')+'Recorded result for 1,000 inputs — '+winner+'.'+($('why').value.trim()?' Your note — '+$('why').value:'');
  $('guess').hidden=true;$('lab').hidden=false;
  display();observe();$('timing').focus();
 };
@@ -178,7 +177,7 @@ $('quiz').onsubmit=e=>{
  e.preventDefault();
  let correct=0;
  const mark=ok=>{if(ok)correct++;return ok?'Correct. ':'Try again. '};
- $('grade').textContent=mark($('effect').selectedIndex===1)+'A late error pulls the far end of the line in t², changing extrapolation. '+mark($('fix').selectedIndex===2)+'Calibration removes a known offset. Faster arithmetic preserves faulty readings.';
+ $('grade').textContent=mark($('effect').selectedIndex===1)+'NumPy squares each entry. '+mark($('fix').selectedIndex===2)+'abs removes signs before mean averages. ';
  academy.complete(correct===2);
 };
 $('reset').onclick=()=>{

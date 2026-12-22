@@ -30,5 +30,10 @@ A future live Python backend is optional. Do not introduce it during M1.
 ## M7 • Academy dashboard and installation · merged
 - Link the six lessons from a Pages-compatible homepage. Include browser-local progress, assessed completion, resume, install metadata and offline caching. Keep individual HTML lessons self-contained. No publishing or hosting changes.
 
-## M8 • Interactive learning and visualisation · in review
+## M8 • Interactive learning and visualisation · merged
 - Strengthen the existing six lessons with animated experiments, a neuron diagram, worked calculations, guided Python practice and local mastery tracking. Assess readiness for a first learner.
+
+## M9 • Python and AI first · in review
+- Begin at 00 with a traceable Python example. Explain the tools before each experiment. Keep the six scientific experiments intact.
+- A learner can complete and master every lesson offline without a prediction, reflection, numeric answer or prior physics knowledge. Allow retries without losing experiment settings. Keep existing earned marks.
+- Check the complete beginner path in academy_check.py and the optional scientific path in browser_check.py.

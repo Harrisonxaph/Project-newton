@@ -15,13 +15,17 @@ tr>*:nth-child(2){background:#204a49;color:#acfbe4}
 @media(max-width:650px){.stage{display:block}#drop{height:200px}section{padding:12px}body{padding:10px}h1{margin-top:12px}}
 </style>
 <header>NEWTON &nbsp; / &nbsp; 01 &nbsp; • &nbsp; FREE FALL</header>
-<h1>Can you predict the last second?</h1>
+<h1>Build a feature with NumPy</h1>
+<aside class="primer"><small>READ THE CODE</small><pre>np.square([1, 2, 3]) → [1, 4, 9]</pre>
+<p>NumPy squares each time. A feature is an input column. scikit-learn uses fit to learn a line from observations through 2 s. Predict at 3 s to test it on data kept out of training. Compare with the original time column.</p>
+<details><summary>Optional physics · why it happens</summary>A falling ball speeds up. Doubling the time from rest quadruples the distance in a vacuum.</details>
+<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Drop a ball from rest in a vacuum. The model sees five distances during the first two seconds. At three seconds, which input will give a closer prediction?</p>
 <section id="guess"><small>MAKE A PREDICTION</small><p>Both models use the same observations and straight-line fitting method. Only the input column changes.</p>
 <form id="predict">
 <label>Earth · 9.81 m/s² — smaller error at 3 s?
-<select required id="choice"><option value="">Choose…</option><option>A · Time</option><option>B · Time squared</option><option>Equal error</option></select></label>
-<label>Why? <textarea required id="reason" maxlength="800"></textarea></label>
+<select id="choice"><option value="">I don’t know — teach me</option><option>A · Time</option><option>B · Time squared</option><option>Equal error</option></select></label>
+<label>Optional · Why? <textarea id="reason" maxlength="800"></textarea></label>
 <button>Test on Earth</button></form></section>
 <main hidden id="results">
 <section><h2 tabindex="-1" id="heading"></h2>
@@ -60,12 +64,12 @@ assert squared(x[:2]).shape == (2, 1)</pre>Check dimensions first, then compare 
     values = np.square(times)
     return values.reshape(-1, 1)</pre>Accept the time vector. Square each entry. Return one column with as many rows as needed.</details>
 <label>Practice self-report · ungraded <select id="practice"><option>Untried</option><option>Used help</option><option>Passed independently</option></select></label></section>
-<section><h2>Transfer to the Moon</h2>
-<form id="transfer"><p>Gravity falls to 1.62 m/s². We refit both models. Predict before revealing the trace.</p>
-<label>Which slopes change? <select required id="slopes"><option value="">Choose…</option><option>Only A</option><option>Only B</option><option>Both decrease</option><option>Neither</option></select></label>
+<section><h2>Check the model inputs</h2>
+<form id="transfer"><p>Gravity falls to 1.62 m/s². We refit both models. You can explore without answering.</p>
+<label>Which time was held out of training? <select required id="heldOut"><option value="">Choose…</option><option>0 s</option><option>2 s</option><option>3 s</option><option>1 s</option></select></label>
 <label>Which library squared time? <select required id="tool"><option value="">Choose…</option><option>SciPy</option><option>NumPy</option><option>scikit-learn</option></select></label>
-<button>Check and reveal Moon</button></form>
-<div id="review" hidden><p id="score"></p><button id="switch">Switch world</button></div>
+<button>Check answers</button></form>
+<output id="score" tabindex="-1"></output><button id="moon">Explore Moon without checking</button><div id="review" hidden><button id="switch">Switch world</button></div>
 </section></main>
 <section><h2>Experiment journal</h2><p id="journal"></p><div id="storage" role="status"></div><button id="clear">Reset lesson 01</button></section>
 <footer>Offline replay of Python calculations. Changing the slider inspects saved samples. The browser draws the chart. No live Python or remote service runs here.</footer>
@@ -94,35 +98,33 @@ function save(){
 }
 function journal(){
  el('journal').textContent=record.choice ?
-  'Earth prediction — '+record.choice+' · '+record.reason+'\nEarth errors (A / B) — '+record.earth+
+  'Earth prediction — '+record.choice+(record.reason?' · '+record.reason:'')+'\nEarth errors (A / B) — '+record.earth+
   (record.moon?'\nMoon errors (A / B) — '+record.moon:''):'No predictions yet. Saved on this device when available.';
 }
 function errors(i){
  return data.worlds[i].runs.map(r=>fmt(r.error)+' m').join(' / ');
 }
-el('reason').oninput=e=>e.target.setCustomValidity('');
 el('predict').onsubmit=e=>{
  e.preventDefault();
- if(!el('reason').value.trim()){
-  el('reason').setCustomValidity('Explain your prediction in words.');
-  el('reason').reportValidity();
-  return;
- }
- record={choice:el('choice').value,reason:el('reason').value,earth:errors(0)};
+ record={choice:el('choice').value||'Skipped',reason:el('reason').value,earth:errors(0)};
  save();show(0);
 };
 el('transfer').onsubmit=e=>{
  e.preventDefault();
- record.slopes=el('slopes').value;
+ record.heldOut=el('heldOut').value;
  record.tool=el('tool').value;
- record.moon=errors(1);
- academy.complete(record.slopes==='Both decrease' && record.tool==='NumPy');
- save();show(1);
+ el('score').textContent=(record.heldOut==='3 s'?'Correct. ':'Try again. ')+'Training stops at 2 s. '+(record.tool==='NumPy'?'Correct. ':'Try again. ')+'NumPy squares the inputs.';
+ if(!record.moon)revealMoon();
+ el('score').focus();
+ academy.complete(record.heldOut==='3 s' && record.tool==='NumPy');
 };
+function revealMoon(){record.moon=errors(1);save();show(1)}
+el('moon').onclick=revealMoon;
+el('transfer').oninput=()=>el('score').textContent='';
 el('practice').onchange=e=>{record.practice=e.target.value;save()};
 el('switch').onclick=()=>show(1-world);
 el('clear').onclick=()=>{
- pause();record={};save();el('reason').setCustomValidity('');
+ pause();el('score').textContent='';record={};save();el('reason').setCustomValidity('');
  document.querySelectorAll('form').forEach(f=>f.reset());
  document.querySelectorAll('details').forEach(f=>f.open=false);
  el('speed').value=1;el('practice').selectedIndex=0;
@@ -132,13 +134,9 @@ function show(i){
  pause();world=i;d=data.worlds[i];[a,b]=d.runs;
  el('guess').hidden=true;el('results').hidden=false;
  el('heading').textContent=i?'Moon · 1.62 m/s²':'Earth · 9.81 m/s²';
- el('transfer').hidden=!!record.moon;el('review').hidden=!record.moon;
+ el('moon').hidden=!!record.moon;el('review').hidden=!record.moon;
  el('switch').textContent=i?'Return to Earth':'View Moon';
- const grade=(answer,right)=>answer+(answer===right?' ✓ Correct. ':' ✗ Incorrect. ');
- const review=record.moon?grade(record.slopes,'Both decrease')+grade(record.tool,'NumPy')+
- 'Both slopes scale with gravity. B falls from 4.905 to 0.810 m/s². We chose the power and NumPy applied it.':'';
- el('score').textContent=review;
- el('feedback').textContent=i?review:grade(record.choice,'B · Time squared')+'B is closer at 3 s.';
+ el('feedback').textContent=i?'The models are refitted using Moon data.':(record.choice==='Skipped'?'':'You chose '+record.choice+'. ')+'B is closer at 3 s.';
  el('practice').value=record.practice||'Untried';
  el('errors').textContent='Absolute error at 3 s · A / B — '+errors(i)+' (rounded)';
  el('rows').innerHTML=d.times.map((t,j)=>`<tr><td>${a.x[j]}</td><td>${b.x[j]}</td><td>${fmt(d.distances[j])}</td></tr>`).join('');
@@ -196,7 +194,7 @@ const names=['SciPy · Motion','NumPy · Sample','NumPy · Transform','Scikit-le
 el('tabs').innerHTML=names.map((name,i)=>'<button onclick="inspect('+i+')">'+name+'</button>').join('');
 function inspect(i){
  [...el('tabs').children].forEach((btn,j)=>btn.setAttribute('aria-pressed',j===i));
- el('explain').textContent=['SciPy solves the motion equations. It gets gravity and initial conditions. The model never receives gravity directly.','NumPy creates five evenly spaced times. The SciPy solution returns the corresponding distances.','NumPy raises each time to power 1 or 2 and arranges the result as five rows and one column. This is the only intervention.','Scikit-learn fits distance = slope × input + intercept by minimising squared errors. Each fit gets the same distances.','Python takes the absolute difference at 3 seconds. Neither model trained on that time.'][i];
+ el('explain').textContent=['SciPy solves the motion equations. It gets gravity and initial conditions. The model never receives gravity directly.','NumPy creates five evenly spaced times. The SciPy solution returns the corresponding distances.','NumPy raises each time to power 1 or 2 and arranges the result as five rows and one column. This is the only intervention.','Scikit-learn fits distance = slope × input + intercept by minimising squared errors. Each fit gets the same distances.','Python takes the absolute difference at 3 seconds. 1 s model trained on that time.'][i];
  el('values').textContent=['Start at rest → '+fmt(a.truth[60])+' m after 3 s','Distances (m) → '+d.distances.map(fmt).join(', '),'A → '+a.x.join(', ')+'   /   B → '+b.x.join(', '),'A → '+fmt(a.slope)+' × t + ('+fmt(a.bias)+')   /   B → '+fmt(b.slope)+' × t² + ('+fmt(b.bias)+')',[a,b].map((r,j)=>'AB'[j]+' = |'+fmt(r.pred[60])+' − '+fmt(r.truth[60])+'| ≈ '+fmt(r.error)+' m').join(' · ')][i];
  el('source').textContent=data.code[i];
  el('lines').innerHTML=notes[i].map(note=>'<li>'+note+'</li>').join('');

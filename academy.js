@@ -4,7 +4,7 @@ const academy = (() => {
  const key = 'newton.academy.' + id;
  const get = name => document.getElementById(name);
  const status = get('academyStatus');
- const controls = [[], ['speed','tick'], ['size','condition'], ['drag','solver','tick'],
+ const controls = [['sample'], ['speed','tick'], ['size','condition'], ['drag','solver','tick'],
                    ['change','seed','side','step'], ['train','limit'], ['steps','method','tick']][id];
  let practice=false;
  let snapshot = null;
@@ -70,14 +70,13 @@ const academy = (() => {
   });
   if(id===1 && record.choice){
    checkpoint={};
-   complete(record.slopes==='Both decrease' && record.tool==='NumPy');
   }
   if(location.hash==='#resume' && saved && typeof saved==='object'){
    restoring=true;
-   if(id!==1 && typeof saved.why==='string' && saved.why.trim()){
+   if(id!==1 && typeof saved.why==='string' && typeof saved.pick==='string'){
     get('pick').value=saved.pick;
     get('why').value=saved.why;
-    if(get('pick').value)form.requestSubmit();
+    if(get('pick').selectedIndex>=0)form.requestSubmit();
    }
    if(checkpoint)for(const name of controls){
     const input=get(name);

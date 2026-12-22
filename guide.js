@@ -3,23 +3,34 @@ function installGuide(exercise, onPass) {
  const panel=document.createElement('aside');
  panel.id='guide';
  panel.innerHTML=`
- <small>GUIDED PRACTICE</small>
- <h2>${exercise.title}</h2>
+ <small>PYTHON PRACTICE</small>
+ <h2>${exercise.prompt}</h2>
+ <details><summary>Optional walkthrough · ${exercise.title}</summary>
  <div class="walk" aria-live="polite"></div>
- <div class="pager"><button type="button">Back</button><button type="button">Next calculation</button></div>
- <h3>Try a new case</h3>
+ <div class="pager"><button type="button">Back</button><button type="button">Next step</button></div></details>
+ <h3>Try the code</h3>
  <form>
- <label>${exercise.task} (${exercise.unit})
- <input id="quantity" required type="text" inputmode="text" maxlength="24" autocomplete="off"></label>
  <pre></pre>
+ <details><summary>Optional number check</summary><label>${exercise.task} (${exercise.unit})
+ <input id="quantity" type="text" inputmode="text" maxlength="24" autocomplete="off"></label></details>
  <label>Complete the Python line<select id="expression" required><option value="">Choose an expression…</option></select></label>
- <p>Checks the number and code choice locally. Python is not executed here.</p>
- <button>Check both answers</button>
+ <p>Only the code counts. Checked locally without running Python.</p>
+ <button>Check Python</button>
  <button type="button" class="hint">Hint</button>
  <p hidden class="clue"></p>
  <output class="outcome"></output>
  </form>`;
- const final=document.querySelector('#quiz, #transfer');
+ const final=document.getElementById('quiz') || document.getElementById('transfer');
+ panel.tabIndex=-1;
+ const jump=document.createElement('button');
+ jump.type='button';
+ jump.id='jumpPractice';
+ jump.textContent='Jump to Python practice ↓';
+ jump.onclick=()=>{panel.focus();panel.scrollIntoView()};
+ const lab=document.querySelector('#lab, main#results');
+ const anchor=lab.querySelector('#intro, #heading, #timing, #feedback');
+ if(anchor)anchor.after(jump);
+ else lab.prepend(jump);
  final.closest('section').before(panel);
  const find=s=>panel.querySelector(s);
  const [back,next]=panel.querySelectorAll('.pager button');
@@ -44,9 +55,9 @@ function installGuide(exercise, onPass) {
   e.preventDefault();
   const raw=field.value.trim().replace('−','-').replace(',','.');
   const numeric=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw) && Math.abs(Number(raw)-exercise.answer)<1e-8;
-  const code=Number(choice.value)===exercise.right;
-  result.textContent=(numeric?'Calculation correct. ':'Recheck the calculation. ')+(code?'Python correct. ':'Recheck the Python expression. ');
-  if(numeric && code){
+  const code=choice.value!=='' && Number(choice.value)===exercise.right;
+  result.textContent=(raw?(numeric?'Calculation correct. ':'Recheck the calculation. '):'')+(code?'Python correct. ':'Recheck the Python expression. ');
+  if(code){
    onPass();
    result.textContent+='Practice passed. Both final questions also count toward mastery.';
   }

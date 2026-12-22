@@ -38,25 +38,26 @@ summary{cursor:pointer;min-height:44px;padding:10px 0;color:#96efd3}
 <header><img src="icon-192.png" width="42" height="42" alt="">NEWTON <span id="offline" role="status">AI Academy</span></header>
 <main>
 <section>
-<h1>AI engineering<br>through physics</h1>
-<p>Predict a result, run an experiment and trace the maths back to Python. Start with a falling ball and finish in orbit.</p>
+<h1>Learn Python<br>and AI tools</h1>
+<p>Start with a few lines of Python. Then see how AI tools learn from data. Explore the physics whenever you’re curious.</p>
 </section>
 <article>
-<div><label for="progress" id="count">Your progress</label><progress id="progress" value="0" max="6"></progress></div>
-<a id="resume" href="Newton.html">Start lesson 01 →</a>
+<div><label for="progress" id="count">Your progress</label><progress id="progress" value="0" max="7"></progress></div>
+<a id="resume" href="Newton-00.html">Start lesson 00 →</a>
 </article>
-<p id="storage">Progress stays in this browser. Answer both final questions correctly to complete a lesson. Pass its guided calculation and Python check too for a mastery mark. Written reflections are ungraded.</p>
+<p id="storage">Progress stays in this browser. Answer both final questions correctly to complete a lesson. Pass its Python practice too for mastery. Retry freely. Predictions, reflections and maths are optional.</p>
 <details><summary>First visit? Start here</summary>
 <p>No Python installation is needed. You’ll use multiplication and simple graphs. A feature is a number you give a model. A prediction is its estimate. Error measures how far that estimate misses.</p>
-<p>Open Free fall. Guess which input will work better and write a reason. Scrub from 2 to 3 seconds. Follow the three calculation steps, try the new case and explain the result before changing worlds.</p></details>
-<h2>Experiments</h2>
+<p>Open lesson 00 and change one input. Follow the highlighted output, then try the Python check. You can open any lesson at any time.</p></details>
+<h2>Learning path</h2>
 <ol>
-<li><a href="Newton.html"><strong>01</strong><span><b>Free fall</b><small>Engineer a feature with NumPy</small><em></em></span>→</a></li>
+<li><a href="Newton-00.html"><strong>00</strong><span><b>Read your first Python program</b><small>Variables, lists, functions and NumPy</small><em></em></span>→</a></li>
+<li><a href="Newton.html"><strong>01</strong><span><b>Feature engineering</b><small>Use NumPy to predict a fall</small><em></em></span>→</a></li>
 <li><a href="Newton-02.html"><strong>02</strong><span><b>Loops and sensors</b><small>Test speed and measurement error</small><em></em></span>→</a></li>
-<li><a href="Newton-03.html"><strong>03</strong><span><b>Projectile motion</b><small>Compare SciPy solvers under drag</small><em></em></span>→</a></li>
+<li><a href="Newton-03.html"><strong>03</strong><span><b>SciPy solvers</b><small>Compare a simulation with a learned model</small><em></em></span>→</a></li>
 <li><a href="Newton-04.html"><strong>04</strong><span><b>Gradient steps</b><small>Inspect a PyTorch weight update</small><em></em></span>→</a></li>
 <li><a href="Newton-05.html"><strong>05</strong><span><b>Symbolic regression</b><small>Find a rule with SymPy</small><em></em></span>→</a></li>
-<li><a href="Newton-06.html"><strong>06</strong><span><b>Orbital motion</b><small>Check an orbit against physics</small><em></em></span>→</a></li>
+<li><a href="Newton-06.html"><strong>06</strong><span><b>Testing on new data</b><small>Take an Earth model to Mars</small><em></em></span>→</a></li>
 </ol>
 <details><summary>Install on iPhone or iPad</summary>
 <p>Open this homepage over HTTPS in Safari. Tap Share, Add to Home Screen, then Add. If prompted, enable Open as Web App. Launch the icon online once and wait for “Offline ready” before disconnecting.</p>
@@ -69,7 +70,7 @@ function refresh(){
  let count=0,last=0,mastered=0;
  try{
   links.forEach((link,i)=>{
-   const key='newton.academy.'+(i+1);
+   const key='newton.academy.'+i;
    const done=localStorage.getItem(key+'.done')==='1';
    const practice=localStorage.getItem(key+'.practice')==='1';
    if(done && practice)mastered++;
@@ -83,15 +84,15 @@ function refresh(){
  }catch{
   document.getElementById('storage').textContent='Browser storage unavailable. Lessons still work without saved progress.';
  }
- document.getElementById('count').textContent=count+' of 6 complete · '+mastered+' mastered';
+ document.getElementById('count').textContent=count+' of 7 complete · '+mastered+' mastered';
  document.getElementById('progress').value=count;
  const link=document.getElementById('resume');
  const pending=links.findIndex(a=>a.dataset.done!=='true');
- const active=links[last-1]?.dataset.done==='false' && links[last-1].hash?last-1:links.findIndex(a=>a.hash && a.dataset.done==='false');
+ const active=links[last]?.dataset.done==='false' && links[last].hash?last:links.findIndex(a=>a.hash && a.dataset.done==='false');
  const resume=active>=0;
  const index=resume?active:Math.max(0,pending);
  link.href=links[index].href;
- link.textContent=(pending<0?'Review':resume?'Resume':'Start')+' lesson 0'+(index+1)+' →';
+ link.textContent=(pending<0?'Review':resume?'Resume':'Start')+' lesson 0'+index+' →';
 }
 window.addEventListener('pageshow',refresh);
 window.addEventListener('storage',refresh);

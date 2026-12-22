@@ -7,3 +7,4 @@
 - Keep generated output in sync. Run physics, split and regression tests, then browser checks if available. State what was actually tested. Avoid new dependencies unless necessary.
 - After opening each Project Newton pull request, self-review the full diff against its acceptance criteria. Fix relevant issues on the same branch, add regression coverage, rerun affected checks and review the final diff. Record findings, fixes, evidence and unresolved risks in the PR or handoff. Leave merging to the maintainer.
 - After confirming a milestone PR merged into main, begin the next listed milestone from that merged revision without waiting for another prompt. Check for existing work first, keep one milestone per PR, and stop at the end of the roadmap or if the maintainer pauses development.
+- M9 onward, teach Python and AI tools first. Predictions, physics, handwritten calculations and reflections are optional. Never use them to gate exploration, completion or mastery.

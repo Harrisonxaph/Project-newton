@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newton 00 · Read Python</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:16px;max-width:780px;background:#101b28;color:#f5f6ef;font:16px/1.5 system-ui}
+a,small,summary{color:#96efd3}
+a,summary{display:block;padding:11px 0;cursor:pointer}
+small{font-weight:bold;letter-spacing:.08em}
+h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.04em}
+h1,h2{line-height:1.15;margin:12px 0}
+h2{font-size:22px}
+p,li{color:#cedbea}
+section{padding:16px;border:1px solid #435b72;border-radius:16px;margin:18px 0;background:#19293b}
+button,select,textarea{font:inherit;color:white;background:#253a50;max-width:100%;border:1px solid #7894af;border-radius:10px;padding:10px;min-height:46px;margin:6px 0}
+button{color:#102334;background:#96efd3;cursor:pointer;font-weight:bold}
+textarea,select{width:100%;display:block}
+label{display:block;margin:10px 0}
+:focus-visible{outline:3px solid #ffcb86;outline-offset:3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;background:#101b28;padding:10px}
+table{width:100%;font-size:14px;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+output{display:block;color:#ffcb86;font-weight:600}
+[hidden]{display:none}
+</style>
+<main>
+<small>NEWTON &nbsp; / &nbsp; 00 &nbsp; • &nbsp; PYTHON BASICS</small>
+<h1>Read a Python program</h1>
+<p>Turn a list of readings into inputs for a model. No installation or physics background needed.</p>
+<section>
+<h2>Start with a variable</h2>
+<pre>count = 3
+label = "trial"
+ready = count &gt; 0</pre>
+<p><code>=</code> gives a value a name. Here count is a whole number (int). Use 3.5 for a decimal (float). Quotes make label text (str). The comparison returns True or False (bool).</p>
+<p><code>3 * 2</code> multiplies to give 6. <code>3 ** 2</code> raises 3 to a power, giving 9.</p>
+<form id="guess">
+<label>Optional prediction · What does 4 ** 2 produce?
+<select id="pick"><option value="">I don’t know — teach me</option><option>8</option><option>16</option></select></label>
+<label>Optional note<textarea id="why" maxlength="400"></textarea></label>
+<button>Show me the program</button>
+</form>
+</section>
+<div id="lab" hidden>
+<section id="trace">
+<h2 tabindex="-1" id="intro">Follow the data</h2>
+<p id="answer"></p>
+<label>Change only the last reading (unitless)<select id="sample"></select></label>
+<pre id="source"></pre>
+<output id="result" aria-live="polite"></output>
+<p>Saved Python results. Try −1 and see which values survive the filter. The first two readings and the rule stay fixed.</p>
+<ol>
+<li><code>import</code> loads the NumPy library. We give it the short name np.</li>
+<li><code>def</code> defines a function. Its parameter last takes the argument supplied when we call it.</li>
+<li>Brackets group three numbers into a list.</li>
+<li>Start an empty list for readings we want to keep.</li>
+<li><code>for</code> visits each reading in order.</li>
+<li><code>if</code> tests whether this one is positive.</li>
+<li>Indentation puts append inside the condition. Only passing values join kept.</li>
+<li><code>return</code> sends back a NumPy array with each kept value squared.</li>
+<li>The final call passes a number to prepare and prints the result.</li>
+</ol>
+<p>A list is handy for adding values. Multiplying a Python list by two repeats it. A NumPy array supports arithmetic on each element. For a small list, a loop with <code>value ** 2</code> also works. Both follow rules we wrote. A trained model learns from examples.</p>
+</section>
+<section><h2>Check your understanding</h2>
+<form id="quiz">
+<label>In prepare(4), what is the argument?<select id="argument" required><option value="">Choose…</option><option>4</option><option>prepare</option></select></label>
+<label>Which line decides whether to keep a reading?<select id="filter" required><option value="">Choose…</option><option>import numpy as np</option><option>if value &gt; 0:</option></select></label>
+<button>Check answers</button></form>
+<output id="grade"></output>
+</section>
+</div>
+<button id="reset">Reset lesson 00</button>
+<a href="Newton.html">Next · 01 / Build a feature →</a>
+</main>
+<script>
+const data=/*DATA*/;
+const get=id=>document.getElementById(id);
+for(const row of data.cases)get('sample').add(new Option(row.last,row.last));
+function draw(){
+ const row=data.cases[get('sample').selectedIndex];
+ get('source').textContent='import numpy as np\n'+data.source+'print(prepare('+row.last+'))';
+ get('result').textContent='Output → ['+row.result.join(' ')+']';
+}
+get('sample').onchange=draw;
+get('guess').onsubmit=e=>{
+ e.preventDefault();
+ get('guess').hidden=true;get('lab').hidden=false;
+ get('answer').textContent=(get('pick').value?'You chose '+get('pick').value+'. ':'')+'4 ** 2 means 4 × 4, giving 16.';
+ draw();get('intro').focus();
+};
+get('quiz').onchange=()=>get('grade').textContent='';
+get('quiz').onsubmit=e=>{
+ e.preventDefault();
+ const a=get('argument').selectedIndex===1,b=get('filter').selectedIndex===2;
+ get('grade').textContent=(a?'Correct. ':'Try again. ')+'The value inside parentheses is passed in. '+(b?'Correct. ':'Try again. ')+'The if line tests each value.';
+ academy.complete(a&&b);
+};
+get('reset').onclick=()=>{
+ get('quiz').reset();get('guess').reset();get('sample').selectedIndex=0;
+ get('grade').textContent='';get('lab').hidden=true;get('guess').hidden=false;get('pick').focus();
+};
+</script></html>

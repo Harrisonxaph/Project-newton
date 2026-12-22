@@ -57,7 +57,7 @@ def render(source, number, data):
     template = (ROOT / source).read_text(encoding='utf8')
     payload = json.dumps(data, allow_nan=False).replace('<', r'\u003c')
     script = (ROOT / 'academy.js').read_text().replace('/*LESSON*/', str(number))
-    example = json.dumps(exercises()[number-1], allow_nan=False)
+    example = json.dumps(exercises()[number], allow_nan=False)
     script += '\n' + (ROOT / 'guide.js').read_text() + '\nconst exercise=' + example + ';'
     template = template.replace('</style>', (ROOT / 'guide.css').read_text() + '</style>')
     nav = """<nav aria-label="Academy" style="display:flex;align-items:center;justify-content:space-between">
@@ -92,7 +92,9 @@ if __name__ == '__main__':
 
     data = dict(worlds=[run(9.81), run(1.62)],
                 code=[inspect.getsource(f) for f in (simulate, sample, feature, fit, evaluate)])
+    from foundations import examples
     worker([
+        render('foundations.html', 0, examples()),
         render('lesson.html', 1, data),
         render('vector.html', 2, vector_lab.lesson(simulate(9.81), sample)),
         render('flight.html', 3, flight.lesson()),
