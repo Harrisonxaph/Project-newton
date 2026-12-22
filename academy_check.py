@@ -137,10 +137,17 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
         buttons.nth(1).press('Enter')
         buttons.first.click()
         assert 'Step 1 of' in page.inner_text('.replay strong')
+        states = []
+        control_y = buttons.nth(1).bounding_box()['y'] + page.evaluate('scrollY')
         for _ in range(20):
             if buttons.nth(1).is_disabled():
                 break
             buttons.nth(1).press('Enter')
+            states.append(page.inner_text('.replay [role=status]'))
+            y = buttons.nth(1).bounding_box()['y'] + page.evaluate('scrollY')
+            assert abs(y-control_y)<1, (i,y,control_y)
+        if i == 2:
+            assert any('No more values' in state for state in states)
         assert 'Returned' in page.inner_text('.replay code')
         if i == 2:
             assert 'Equal medians' in page.inner_text('.choiceHelp >> nth=0')

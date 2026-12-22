@@ -54,10 +54,10 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 .beginner .replay{margin:14px -6px;background:#0b1724;border-radius:12px;padding:12px}
 .beginner pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:0;background:transparent;font:14px/1.55 monospace}
 .beginner pre span{display:block;padding:2px 6px;border-left:3px solid transparent}
-.beginner pre .active{background:#19463f;border-color:#96efd3;font-weight:bold}
+.beginner pre .active{background:#19463f;border-color:#96efd3}
 .beginner code{display:block;color:#ffcb86;overflow-wrap:anywhere}
 .beginner [role=status] p{margin:6px 0}
-.beginner .buttons{display:flex;gap:6px;margin-top:12px}
+.beginner .buttons{display:flex;gap:6px;margin:12px 0}
 .beginner .buttons button{flex:1;padding:8px 4px;margin:0;color:#102334;background:#96efd3;min-height:46px}
 .beginner button:disabled{opacity:.55}
 .choiceHelp{border-left:3px solid #96efd3;padding:6px 12px;color:#e3edf6}
@@ -263,10 +263,11 @@ function teach(example){
  <div class="replay">
  <small>PYTHON REPLAY · SAVED STEPS</small>
  <pre></pre>
+ <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
  <div role="status" aria-live="polite" aria-atomic="true">
  <strong></strong><p></p><code></code>
  </div>
- <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
+
  </div>
  <details class="notes"><summary>Read every line at your own pace</summary></details>
  </aside>`;
@@ -314,7 +315,9 @@ function teach(example){
   const [line,state]=example.frames[i];
   rows.forEach((row,j)=>row.classList.toggle('active',j===line));
   find('[role=status] strong').textContent='Step '+(i+1)+' of '+(last+1)+' · Line '+(line+1);
-  find('[role=status] p').textContent=example.lines[line][1];
+  const [code,note]=example.lines[line];
+  const loopDone=code.trimStart().startsWith('for ') && example.frames[i+1]?.[0]!==line+1;
+  find('[role=status] p').textContent=loopDone?'No more values. Leave the loop and continue after the indented line.':note;
   find('[role=status] code').textContent=state;
   back.disabled=i===0;
   step.disabled=i===last;
@@ -334,7 +337,7 @@ function teach(example){
  show(0);
 }
 
-const intro={"lines": [["def tank():", "Define the function. Its indented lines run when called."], ["    from scipy.integrate import solve_ivp", "Load a tool that follows changes from a starting value."], ["    def rate(t, level):", "The solver supplies time and water level at each step."], ["        return [2]", "One tap adds two litres per minute, whatever the level."], ["    path = solve_ivp(rate, [0, 3], [1])", "Start with one litre and follow the tap for three minutes."], ["    litres = round(path.y[0, -1], 2)", "Read the first quantity at the last time and round to two decimals."], ["    return litres", "Check with ordinary arithmetic for this constant rate."], ["tank()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [7, "Starting the call"], [0, "Tool loaded"], [1, "Tool loaded"], [2, "Tool loaded"], [4, "path = saved water levels"], [5, "path = saved water levels \u00b7 litres = 7.0"], [6, "Returned 7.0"]], "lesson": ["How full will a tank be?", "If the tap always adds two litres per minute, just multiply by minutes and add the starting level. If the flow changes as the tank fills, SciPy can follow the changing rate in small steps. Use regression instead when you have examples but lack a reliable rule.", {"Solver": "A program that estimates the result of a mathematical rule. solve_ivp starts from a known value and follows rates of change.", "Drag": "Air slowing a moving object. A vacuum removes that effect.", "Frozen model": "A model used without changing what it learned. It cannot learn a new input by replaying the same prediction."}, "Compare where the ball lands with and without air. Closer means a shorter horizontal trip, same place means equal range, and farther means a longer trip. Only air resistance changes.", "In the practice code, vy is a speed and k sets the strength of drag. Use * for a product and + or \u2212 for the direction of the change. A chart displays results. A solver follows a rule. A model learns from training rows."]};
+const intro={"lines": [["def tank():", "Define the function. Its indented lines run when called."], ["    from scipy.integrate import solve_ivp", "Load a tool that follows changes from a starting value."], ["    def rate(t, level): return [2]", "Given time and level, always return a flow of two litres per minute."], ["    path = solve_ivp(rate, [0, 3], [1])", "Start with one litre and follow the tap for three minutes."], ["    litres = round(path.y[0, -1], 2)", "Read the first quantity at the last time and round to two decimals."], ["    return litres", "Check with ordinary arithmetic for this constant rate."], ["tank()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [6, "Starting the call"], [1, "Tool loaded"], [2, "Flow rule defined"], [3, "path = saved water levels"], [4, "path = saved water levels \u00b7 litres = 7.0"], [5, "Returned 7.0"]], "lesson": ["How full will a tank be?", "If the tap always adds two litres per minute, just multiply by minutes and add the starting level. If the flow changes as the tank fills, SciPy can follow the changing rate in small steps. Use regression instead when you have examples but lack a reliable rule.", {"Solver": "A program that estimates the result of a mathematical rule. solve_ivp starts from a known value and follows rates of change.", "Drag": "Air slowing a moving object. A vacuum removes that effect.", "Frozen model": "A model used without changing what it learned. It cannot learn a new input by replaying the same prediction."}, "Compare where the ball lands with and without air. Closer means a shorter horizontal trip, same place means equal range, and farther means a longer trip. Only air resistance changes.", "In the practice code, vy is a speed and k sets the strength of drag. Use * for a product and + or \u2212 for the direction of the change. A chart displays results. A solver follows a rule. A model learns from training rows."]};
 // Worked example and a separate, fixed-answer transfer exercise. No code execution.
 function installGuide(exercise, onPass) {
  const panel=document.createElement('aside');

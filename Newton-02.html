@@ -56,10 +56,10 @@ svg{display:block;width:100%;max-height:300px}
 .beginner .replay{margin:14px -6px;background:#0b1724;border-radius:12px;padding:12px}
 .beginner pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:0;background:transparent;font:14px/1.55 monospace}
 .beginner pre span{display:block;padding:2px 6px;border-left:3px solid transparent}
-.beginner pre .active{background:#19463f;border-color:#96efd3;font-weight:bold}
+.beginner pre .active{background:#19463f;border-color:#96efd3}
 .beginner code{display:block;color:#ffcb86;overflow-wrap:anywhere}
 .beginner [role=status] p{margin:6px 0}
-.beginner .buttons{display:flex;gap:6px;margin-top:12px}
+.beginner .buttons{display:flex;gap:6px;margin:12px 0}
 .beginner .buttons button{flex:1;padding:8px 4px;margin:0;color:#102334;background:#96efd3;min-height:46px}
 .beginner button:disabled{opacity:.55}
 .choiceHelp{border-left:3px solid #96efd3;padding:6px 12px;color:#e3edf6}
@@ -263,10 +263,11 @@ function teach(example){
  <div class="replay">
  <small>PYTHON REPLAY · SAVED STEPS</small>
  <pre></pre>
+ <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
  <div role="status" aria-live="polite" aria-atomic="true">
  <strong></strong><p></p><code></code>
  </div>
- <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
+
  </div>
  <details class="notes"><summary>Read every line at your own pace</summary></details>
  </aside>`;
@@ -314,7 +315,9 @@ function teach(example){
   const [line,state]=example.frames[i];
   rows.forEach((row,j)=>row.classList.toggle('active',j===line));
   find('[role=status] strong').textContent='Step '+(i+1)+' of '+(last+1)+' · Line '+(line+1);
-  find('[role=status] p').textContent=example.lines[line][1];
+  const [code,note]=example.lines[line];
+  const loopDone=code.trimStart().startsWith('for ') && example.frames[i+1]?.[0]!==line+1;
+  find('[role=status] p').textContent=loopDone?'No more values. Leave the loop and continue after the indented line.':note;
   find('[role=status] code').textContent=state;
   back.disabled=i===0;
   step.disabled=i===last;
@@ -334,7 +337,7 @@ function teach(example){
  show(0);
 }
 
-const intro={"lines": [["def squares():", "Define the function. Its indented lines run when called."], ["    import numpy as np", "Load the tools for working with groups of numbers."], ["    values = [2, 3]", "Give both approaches exactly the same inputs."], ["    result = []", "Start with an empty list to collect answers."], ["    for x in values:", "Take the next number as x. Stop when none remain."], ["        result.append(x * x)", "Indentation makes this repeat. Append adds one square to the end."], ["    batch = np.square(values)", "One call asks NumPy to square every value."], ["    return result, batch", "Return both sets of answers for comparison."], ["squares()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [8, "Starting the call"], [0, "Tool loaded"], [1, "Tool loaded"], [2, "values = [2, 3]"], [3, "values = [2, 3] \u00b7 result = []"], [4, "values = [2, 3] \u00b7 result = [] \u00b7 x = 2"], [5, "values = [2, 3] \u00b7 result = [4] \u00b7 x = 2"], [4, "values = [2, 3] \u00b7 result = [4] \u00b7 x = 3"], [5, "values = [2, 3] \u00b7 result = [4, 9] \u00b7 x = 3"], [4, "values = [2, 3] \u00b7 result = [4, 9] \u00b7 x = 3"], [6, "values = [2, 3] \u00b7 result = [4, 9] \u00b7 x = 3 \u00b7 batch = [4, 9]"], [7, "Returned ([4, 9], array([4, 9]))"]], "lesson": ["Two ways to square a list", "Imagine squaring the widths of 1,000 tiles. A Python loop takes one width at a time. Use it when you want to make a different decision for each tile or stop early. NumPy is a Python library that can apply one operation to an entire group of numbers in fast compiled code. Use it for repeated arithmetic on large arrays. For a few values, starting the operation can take longer than the work itself.", {"List and array": "A list collects values in order. A NumPy array also lets you do arithmetic on the group. Both approaches here use the same two numbers.", "Median": "Sort the times from shortest to longest. For 2, 3 and 10 the median is 3. For six trials average the middle two. One very slow trial has less influence than with a mean.", "Benchmark": "A timed test of the same work. Here both methods receive an existing array and create a new array. The short list below only illustrates the idea."}, "There are two methods and three possible results. Choose Python loop if you expect its middle time to be shorter, NumPy if you expect the array operation to take less time, or Equal medians for a tie. Both should return the same squares. Speed and accuracy are separate questions.", "len counts entries, sum adds them and square multiplies each by itself. A pandas Series is a column of values. For errors \u22122 and 2, mean gives 0 because the signs cancel. abs converts both to 2. mean averages the results, while max picks the largest."]};
+const intro={"lines": [["def squares():", "Define the function. Its indented lines run when called."], ["    import numpy as np", "Load the tools for working with groups of numbers."], ["    values = [2, 3]", "Give both approaches exactly the same inputs."], ["    result = []", "Start with an empty list to collect answers."], ["    for x in values:", "Take the next number as x. Stop when none remain."], ["        result.append(x * x)", "Indentation makes this repeat. Append adds one square to the end."], ["    batch = np.square(values)", "One call asks NumPy to square every value."], ["    return result, batch", "Return both sets of answers for comparison."], ["squares()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [8, "Starting the call"], [1, "Tool loaded"], [2, "values = [2, 3]"], [3, "values = [2, 3] \u00b7 result = []"], [4, "values = [2, 3] \u00b7 result = [] \u00b7 x = 2"], [5, "values = [2, 3] \u00b7 result = [4] \u00b7 x = 2"], [4, "values = [2, 3] \u00b7 result = [4] \u00b7 x = 3"], [5, "values = [2, 3] \u00b7 result = [4, 9] \u00b7 x = 3"], [4, "values = [2, 3] \u00b7 result = [4, 9] \u00b7 x = 3"], [6, "values = [2, 3] \u00b7 result = [4, 9] \u00b7 x = 3 \u00b7 batch = [4, 9]"], [7, "Returned ([4, 9], array([4, 9]))"]], "lesson": ["Two ways to square a list", "Imagine squaring the widths of 1,000 tiles. A Python loop takes one width at a time. Use it when you want to make a different decision for each tile or stop early. NumPy is a Python library that can apply one operation to an entire group of numbers in fast compiled code. Use it for repeated arithmetic on large arrays. For a few values, starting the operation can take longer than the work itself.", {"List and array": "A list collects values in order. A NumPy array also lets you do arithmetic on the group. Both approaches here use the same two numbers. The returned array([4, 9]) holds the same numbers as the list [4, 9].", "Median": "A median is the middle of a sorted group. Sort the times from shortest to longest. For 2, 3 and 10 the median is 3. For six trials average the middle two. A very slow outlier usually shifts the mean (the sum divided by the count) more than the median.", "Benchmark": "A timed test of the same work. Here both methods receive an existing array and create a new array. The short list below only illustrates the idea."}, "There are two methods and three possible results. Choose Python loop if you expect its middle time to be shorter, NumPy if you expect the array operation to take less time, or Equal medians for a tie. Both should return the same squares. Speed and accuracy are separate questions.", "len counts entries, sum adds them and square multiplies each by itself. A pandas Series is a column of values. For errors \u22122 and 2, mean gives 0 because the signs cancel. abs converts both to 2. mean averages the results, while max picks the largest."]};
 // Worked example and a separate, fixed-answer transfer exercise. No code execution.
 function installGuide(exercise, onPass) {
  const panel=document.createElement('aside');

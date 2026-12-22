@@ -10,10 +10,11 @@ function teach(example){
  <div class="replay">
  <small>PYTHON REPLAY · SAVED STEPS</small>
  <pre></pre>
+ <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
  <div role="status" aria-live="polite" aria-atomic="true">
  <strong></strong><p></p><code></code>
  </div>
- <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
+
  </div>
  <details class="notes"><summary>Read every line at your own pace</summary></details>
  </aside>`;
@@ -61,7 +62,9 @@ function teach(example){
   const [line,state]=example.frames[i];
   rows.forEach((row,j)=>row.classList.toggle('active',j===line));
   find('[role=status] strong').textContent='Step '+(i+1)+' of '+(last+1)+' · Line '+(line+1);
-  find('[role=status] p').textContent=example.lines[line][1];
+  const [code,note]=example.lines[line];
+  const loopDone=code.trimStart().startsWith('for ') && example.frames[i+1]?.[0]!==line+1;
+  find('[role=status] p').textContent=loopDone?'No more values. Leave the loop and continue after the indented line.':note;
   find('[role=status] code').textContent=state;
   back.disabled=i===0;
   step.disabled=i===last;

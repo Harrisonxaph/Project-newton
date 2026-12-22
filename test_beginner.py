@@ -14,6 +14,9 @@ class FirstSteps(unittest.TestCase):
             with self.subTest(fn=fn.__name__):
                 replay = record(fn)
                 self.assertIs(sys.gettrace(), old)
+                indices = [line for line, _ in replay['frames']]
+                self.assertEqual(indices.count(0), 1)
+                self.assertEqual(set(indices), set(range(len(replay['lines']))))
                 for code, note in replay['lines']:
                     self.assertTrue(code and note)
                 for index, state in replay['frames']:

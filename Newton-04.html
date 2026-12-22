@@ -54,10 +54,10 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 .beginner .replay{margin:14px -6px;background:#0b1724;border-radius:12px;padding:12px}
 .beginner pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:0;background:transparent;font:14px/1.55 monospace}
 .beginner pre span{display:block;padding:2px 6px;border-left:3px solid transparent}
-.beginner pre .active{background:#19463f;border-color:#96efd3;font-weight:bold}
+.beginner pre .active{background:#19463f;border-color:#96efd3}
 .beginner code{display:block;color:#ffcb86;overflow-wrap:anywhere}
 .beginner [role=status] p{margin:6px 0}
-.beginner .buttons{display:flex;gap:6px;margin-top:12px}
+.beginner .buttons{display:flex;gap:6px;margin:12px 0}
 .beginner .buttons button{flex:1;padding:8px 4px;margin:0;color:#102334;background:#96efd3;min-height:46px}
 .beginner button:disabled{opacity:.55}
 .choiceHelp{border-left:3px solid #96efd3;padding:6px 12px;color:#e3edf6}
@@ -261,10 +261,11 @@ function teach(example){
  <div class="replay">
  <small>PYTHON REPLAY · SAVED STEPS</small>
  <pre></pre>
+ <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
  <div role="status" aria-live="polite" aria-atomic="true">
  <strong></strong><p></p><code></code>
  </div>
- <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
+
  </div>
  <details class="notes"><summary>Read every line at your own pace</summary></details>
  </aside>`;
@@ -312,7 +313,9 @@ function teach(example){
   const [line,state]=example.frames[i];
   rows.forEach((row,j)=>row.classList.toggle('active',j===line));
   find('[role=status] strong').textContent='Step '+(i+1)+' of '+(last+1)+' · Line '+(line+1);
-  find('[role=status] p').textContent=example.lines[line][1];
+  const [code,note]=example.lines[line];
+  const loopDone=code.trimStart().startsWith('for ') && example.frames[i+1]?.[0]!==line+1;
+  find('[role=status] p').textContent=loopDone?'No more values. Leave the loop and continue after the indented line.':note;
   find('[role=status] code').textContent=state;
   back.disabled=i===0;
   step.disabled=i===last;
@@ -332,7 +335,7 @@ function teach(example){
  show(0);
 }
 
-const intro={"lines": [["def bananas():", "Define the function. Its indented lines run when called."], ["    import torch", "Load PyTorch to track how changing a number affects an error."], ["    w = torch.tensor(2., requires_grad=True)", "Guess a price of 2 per banana. Ask PyTorch to track it."], ["    estimate = 3 * w", "Predict the bill for three bananas."], ["    loss = (estimate - 9) ** 2", "The actual bill is 9. Square the difference to measure the mistake."], ["    loss.backward()", "Work backwards to calculate how sensitive the loss is to w."], ["    grad = w.grad.item()", "Read that sensitivity as a Python number. A negative sign suggests increasing w."], ["    updated = w.item() - 0.05 * grad", "Take a small step opposite the gradient. An optimiser can do this for us."], ["    return updated", "Return the new price estimate after one step."], ["bananas()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [9, "Starting the call"], [0, "Tool loaded"], [1, "Tool loaded"], [2, "w = 2.0"], [3, "w = 2.0 \u00b7 estimate = 6.0"], [4, "w = 2.0 \u00b7 estimate = 6.0 \u00b7 loss = 9.0"], [5, "w = 2.0 \u00b7 estimate = 6.0 \u00b7 loss = 9.0"], [6, "w = 2.0 \u00b7 estimate = 6.0 \u00b7 loss = 9.0 \u00b7 grad = -18.0"], [7, "w = 2.0 \u00b7 estimate = 6.0 \u00b7 loss = 9.0 \u00b7 grad = -18.0 \u00b7 updated = 2.9"], [8, "Returned 2.9"]], "lesson": ["Can a program learn a price?", "A weight is an adjustable number. Think of guessing a unit price from a receipt. If you know the quantity and the bill exactly, division is enough. PyTorch helps when many weights jointly affect the answer. It can calculate how to adjust them.", {"Loss": "A score for how badly the prediction missed. Squaring the miss makes larger errors count more.", "Gradient": "How loss changes as a weight increases a little. A negative value suggests raising the weight to reduce loss.", "Optimiser": "A tool that uses gradients to adjust weights. The learning rate controls the step size. loss.backward() computes gradients and optimiser.step() applies the update."}, "The weight w scales a prediction. Increase makes a positive prediction larger, decrease makes it smaller and stay still leaves it alone. Compare the starting prediction with the target before guessing.", "The update subtracts rate times grad from w. Changing the sign reverses the step. Leaving out rate loses control of its size. To test momentum alone keep the examples, starting weight and other settings fixed."]};
+const intro={"lines": [["def bananas():", "Define the function. Its indented lines run when called."], ["    import torch", "Load PyTorch to track how changing a number affects an error."], ["    w = torch.tensor(2., requires_grad=True)", "Guess a price of 2 per banana. Ask PyTorch to track it."], ["    estimate = 3 * w", "Predict the bill for three bananas."], ["    loss = (estimate - 9) ** 2", "The actual bill is 9. Square the difference to measure the mistake."], ["    loss.backward()", "Work backwards to calculate how sensitive the loss is to w."], ["    grad = w.grad.item()", "Read that sensitivity as a Python number. A negative sign suggests increasing w."], ["    updated = w.item() - 0.05 * grad", "Take a small step opposite the gradient. An optimiser can do this for us."], ["    return updated", "Return the new price estimate after one step."], ["bananas()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [9, "Starting the call"], [1, "Tool loaded"], [2, "w = 2.0"], [3, "w = 2.0 \u00b7 estimate = 6.0"], [4, "w = 2.0 \u00b7 estimate = 6.0 \u00b7 loss = 9.0"], [5, "w = 2.0 \u00b7 estimate = 6.0 \u00b7 loss = 9.0 \u00b7 w.grad = -18.0"], [6, "w = 2.0 \u00b7 estimate = 6.0 \u00b7 loss = 9.0 \u00b7 grad = -18.0"], [7, "w = 2.0 \u00b7 estimate = 6.0 \u00b7 loss = 9.0 \u00b7 grad = -18.0 \u00b7 updated = 2.9"], [8, "Returned 2.9"]], "lesson": ["Can a program learn a price?", "A weight is an adjustable number. Think of guessing a unit price from a receipt. If you know the quantity and the bill exactly, division is enough. PyTorch helps when many weights jointly affect the answer. It can calculate how to adjust them.", {"Loss": "A score for how badly the prediction missed. Squaring the miss makes larger errors count more.", "Gradient": "How loss changes as a weight increases a little. A negative value suggests raising the weight to reduce loss.", "Optimiser": "A tool that uses gradients to adjust weights. The learning rate controls the step size. loss.backward() computes gradients and optimiser.step() applies the update."}, "The weight w scales a prediction. Increase makes a positive prediction larger, decrease makes it smaller and stay still leaves it alone. Compare the starting prediction with the target before guessing.", "The update subtracts rate times grad from w. Changing the sign reverses the step. Leaving out rate loses control of its size. To test momentum alone keep the examples, starting weight and other settings fixed."]};
 // Worked example and a separate, fixed-answer transfer exercise. No code execution.
 function installGuide(exercise, onPass) {
  const panel=document.createElement('aside');

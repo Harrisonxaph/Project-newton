@@ -49,10 +49,10 @@ output{display:block;color:#ffcb86;font-weight:600}
 .beginner .replay{margin:14px -6px;background:#0b1724;border-radius:12px;padding:12px}
 .beginner pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:0;background:transparent;font:14px/1.55 monospace}
 .beginner pre span{display:block;padding:2px 6px;border-left:3px solid transparent}
-.beginner pre .active{background:#19463f;border-color:#96efd3;font-weight:bold}
+.beginner pre .active{background:#19463f;border-color:#96efd3}
 .beginner code{display:block;color:#ffcb86;overflow-wrap:anywhere}
 .beginner [role=status] p{margin:6px 0}
-.beginner .buttons{display:flex;gap:6px;margin-top:12px}
+.beginner .buttons{display:flex;gap:6px;margin:12px 0}
 .beginner .buttons button{flex:1;padding:8px 4px;margin:0;color:#102334;background:#96efd3;min-height:46px}
 .beginner button:disabled{opacity:.55}
 .choiceHelp{border-left:3px solid #96efd3;padding:6px 12px;color:#e3edf6}
@@ -224,10 +224,11 @@ function teach(example){
  <div class="replay">
  <small>PYTHON REPLAY · SAVED STEPS</small>
  <pre></pre>
+ <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
  <div role="status" aria-live="polite" aria-atomic="true">
  <strong></strong><p></p><code></code>
  </div>
- <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
+
  </div>
  <details class="notes"><summary>Read every line at your own pace</summary></details>
  </aside>`;
@@ -275,7 +276,9 @@ function teach(example){
   const [line,state]=example.frames[i];
   rows.forEach((row,j)=>row.classList.toggle('active',j===line));
   find('[role=status] strong').textContent='Step '+(i+1)+' of '+(last+1)+' · Line '+(line+1);
-  find('[role=status] p').textContent=example.lines[line][1];
+  const [code,note]=example.lines[line];
+  const loopDone=code.trimStart().startsWith('for ') && example.frames[i+1]?.[0]!==line+1;
+  find('[role=status] p').textContent=loopDone?'No more values. Leave the loop and continue after the indented line.':note;
   find('[role=status] code').textContent=state;
   back.disabled=i===0;
   step.disabled=i===last;
@@ -295,7 +298,7 @@ function teach(example){
  show(0);
 }
 
-const intro={"lines": [["def shopping():", "Define the function. Its indented lines run when called."], ["    price = 4", "Give the whole number 4 the name price."], ["    count = 3", "We want three identical items."], ["    total = price * count", "A single star multiplies two values."], ["    return total", "Send the total back to the caller."], ["shopping()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [5, "Starting the call"], [0, "Tool loaded"], [1, "price = 4"], [2, "price = 4 \u00b7 count = 3"], [3, "price = 4 \u00b7 count = 3 \u00b7 total = 12"], [4, "Returned 12"]], "lesson": ["What will three items cost?", "Python follows instructions from top to bottom. A variable gives a value a name so you can reuse it. Use a calculator for a single bill or a Python function to repeat the same steps for many baskets.", {"Function": "A named set of instructions. Calling it runs the instructions.", "Argument": "A value passed into a function. In double(3), the argument is 3.", "Operator": "A symbol that tells Python what to do. * multiplies and ** raises to a power."}, "Watch the stars. 4 * 2 means two lots of 4. With ** the second number tells you how many copies of the first to multiply together.", "double alone names a function. Parentheses call it. count reads the stored number, while \"count\" passes the letters as text."]};
+const intro={"lines": [["def shopping():", "Define the function. Its indented lines run when called."], ["    price = 4", "Give the whole number 4 the name price."], ["    count = 3", "We want three identical items."], ["    total = price * count", "A single star multiplies two values."], ["    return total", "Send the total back to the caller."], ["shopping()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [5, "Starting the call"], [1, "price = 4"], [2, "price = 4 \u00b7 count = 3"], [3, "price = 4 \u00b7 count = 3 \u00b7 total = 12"], [4, "Returned 12"]], "lesson": ["What will three items cost?", "Python follows instructions from top to bottom. A variable gives a value a name so you can reuse it. Use a calculator for a single bill or a Python function to repeat the same steps for many baskets.", {"Function": "A named set of instructions. Calling it runs the instructions.", "Argument": "A value passed into a function. In double(3), the argument is 3.", "Operator": "A symbol that tells Python what to do. * multiplies and ** raises to a power."}, "Watch the stars. 4 * 2 means two lots of 4. With ** the second number tells you how many copies of the first to multiply together.", "double alone names a function. Parentheses call it. count reads the stored number, while \"count\" passes the letters as text."]};
 // Worked example and a separate, fixed-answer transfer exercise. No code execution.
 function installGuide(exercise, onPass) {
  const panel=document.createElement('aside');

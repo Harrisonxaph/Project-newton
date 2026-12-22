@@ -29,8 +29,7 @@ def squares():
 
 def tank():
     from scipy.integrate import solve_ivp  # Load a tool that follows changes from a starting value.
-    def rate(t, level):  # The solver supplies time and water level at each step.
-        return [2]  # One tap adds two litres per minute, whatever the level.
+    def rate(t, level): return [2]  # Given time and level, always return a flow of two litres per minute.
     path = solve_ivp(rate, [0, 3], [1])  # Start with one litre and follow the tap for three minutes.
     litres = round(path.y[0, -1], 2)  # Read the first quantity at the last time and round to two decimals.
     return litres  # Check with ordinary arithmetic for this constant rate.
@@ -81,6 +80,8 @@ def record(function):
         nonlocal previous
         if frame.f_code is not function.__code__:
             return None
+        if event == 'call':
+            return trace  # Function definition and call are already shown above.
         if previous is not None and event in ('line', 'return'):
             fields = []
             for name, obj in frame.f_locals.items():
@@ -93,6 +94,10 @@ def record(function):
                 elif hasattr(obj, 'tolist'):
                     obj = obj.tolist()
                 fields.append(f'{name} = {obj}')
+            if 'rate' in frame.f_locals and not fields:
+                fields.append('Flow rule defined')
+            if 'w' in frame.f_locals and frame.f_locals['w'].grad is not None and 'grad' not in frame.f_locals:
+                fields.append(f"w.grad = {frame.f_locals['w'].grad.item()}")
             frames.append([previous, ' · '.join(fields) or 'Tool loaded'])
         previous = frame.f_lineno - start
         return trace
@@ -124,8 +129,8 @@ LESSONS = [
      'SciPy simulates motion, NumPy transforms the times and scikit-learn fits the line. The training times end at 2 seconds. In Python * multiplies, ** raises to a power and / divides.'),
     ('Two ways to square a list',
      'Imagine squaring the widths of 1,000 tiles. A Python loop takes one width at a time. Use it when you want to make a different decision for each tile or stop early. NumPy is a Python library that can apply one operation to an entire group of numbers in fast compiled code. Use it for repeated arithmetic on large arrays. For a few values, starting the operation can take longer than the work itself.',
-     {'List and array': 'A list collects values in order. A NumPy array also lets you do arithmetic on the group. Both approaches here use the same two numbers.',
-      'Median': 'Sort the times from shortest to longest. For 2, 3 and 10 the median is 3. For six trials average the middle two. One very slow trial has less influence than with a mean.',
+     {'List and array': 'A list collects values in order. A NumPy array also lets you do arithmetic on the group. Both approaches here use the same two numbers. The returned array([4, 9]) holds the same numbers as the list [4, 9].',
+      'Median': 'A median is the middle of a sorted group. Sort the times from shortest to longest. For 2, 3 and 10 the median is 3. For six trials average the middle two. A very slow outlier usually shifts the mean (the sum divided by the count) more than the median.',
       'Benchmark': 'A timed test of the same work. Here both methods receive an existing array and create a new array. The short list below only illustrates the idea.'},
      'There are two methods and three possible results. Choose Python loop if you expect its middle time to be shorter, NumPy if you expect the array operation to take less time, or Equal medians for a tie. Both should return the same squares. Speed and accuracy are separate questions.',
      'len counts entries, sum adds them and square multiplies each by itself. A pandas Series is a column of values. For errors −2 and 2, mean gives 0 because the signs cancel. abs converts both to 2. mean averages the results, while max picks the largest.'),
@@ -149,7 +154,7 @@ LESSONS = [
       'Factor': 'One part of a product. In t × t × g there are three factors.',
       'Coefficient': 'A number multiplying an expression. The search fits this number to the examples.'},
      'Yes means the Earth measurements identify one unique rule. No means different rules could match them equally well. Imagine never changing the ticket count. Several pricing rules could give that one total.',
-     'A dot product multiplies matching entries and adds the results. With x = [2, 4], x @ x gives 2 × 2 + 4 × 4. d @ d uses the other column. len counts entries. Changing an input on which two rules disagree helps distinguish them.'),
+     'The @ operator between two one-dimensional arrays takes a dot product. A dot product multiplies matching entries and adds the results. With x = [2, 4], x @ x gives 2 × 2 + 4 × 4. d @ d uses the other column. len counts entries. Changing an input on which two rules disagree helps distinguish them.'),
     ('Will a taxi fare travel well?',
      'With a published price list you can calculate the fare directly. If all you have is a few receipts, scikit-learn can fit a line to estimate the next fare. A second city might charge a different rate. A model that only sees distance cannot tell the cities apart.',
      {'Fit': 'Learn from paired inputs X and known answers y.',
