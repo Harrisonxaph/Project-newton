@@ -32,10 +32,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <main>
 <small>NEWTON &nbsp; / &nbsp; 03 &nbsp; • &nbsp; PROJECTILE MOTION</small>
 <h1>Simulate with SciPy or learn from data?</h1>
-<aside class="primer"><small>READ THE CODE</small><pre>solve_ivp(rhs, span, initial)</pre>
-<p>SciPy calls a function (rhs) describing how values change. It starts from initial values and estimates a path over a time interval (span). A regression model learns from examples instead. A model trained only in vacuum may need drag as an input and examples from different conditions.</p>
 <details><summary>Optional physics · why it happens</summary>Air resistance opposes motion. At the top, horizontal motion can continue even while vertical speed is zero.</details>
-<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Launch from level ground at 12 m/s right and 16 m/s up. Keep gravity at 9.81 m/s². Add still air with drag proportional to velocity. No wind, lift or bounce.</p>
 <section>
 <small>01 &nbsp; / &nbsp; PREDICT</small>
@@ -68,6 +65,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <small>03 &nbsp; / &nbsp; INSPECT</small>
 <h2>Can we trust the solver?</h2>
 <p>SciPy solve_ivp advances position and velocity in adaptive steps. Switch methods while keeping drag, launch and tolerances fixed. Both paths above use the selected solver.</p>
+<p>Both SciPy solvers follow the same rule. RK45 is a general starting point. DOP853 does more work per step and can be useful for high precision. Compare their errors and function calls here.</p>
 <label>Replay solver<select id="solver"><option>RK45</option><option>DOP853</option></select></label>
 <table><caption id="caption"></caption>
 <thead><tr><th>Solver</th><th>Calls</th><th>Max Δ (m)</th><th>Range (m)</th></tr></thead><tbody id="metrics"></tbody></table>

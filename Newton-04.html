@@ -46,19 +46,37 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 #network button[aria-pressed=true]{color:#102334;background:#96efd3}
 #network span{display:block;font-weight:400;font-variant-numeric:tabular-nums}
 #signal{display:block;padding:12px;background:#101b28;border-radius:10px;color:#ffcb86}
+.beginner{border:1px solid #3c5867;border-radius:18px;background:#172838;padding:16px;margin:18px 0}
+.beginner h2{margin:8px 0}
+.beginner summary{padding:10px 0;display:list-item;cursor:pointer;min-height:46px;color:#96efd3}
+.beginner details{border-top:1px solid #425970;padding-bottom:4px}
+.beginner .terms b{display:block;margin-bottom:10px;color:#ffcb86}
+.beginner .replay{margin:14px -6px;background:#0b1724;border-radius:12px;padding:12px}
+.beginner pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:0;background:transparent;font:14px/1.55 monospace}
+.beginner pre span{display:block;padding:2px 6px;border-left:3px solid transparent}
+.beginner pre .active{background:#19463f;border-color:#96efd3}
+.beginner code{display:block;color:#ffcb86;overflow-wrap:anywhere}
+.beginner [role=status] p{margin:6px 0}
+.beginner .buttons{display:flex;gap:6px;margin:12px 0}
+.beginner .buttons button{flex:1;padding:8px 4px;margin:0;color:#102334;background:#96efd3;min-height:46px}
+.beginner button:disabled{opacity:.55}
+.choiceHelp{border-left:3px solid #96efd3;padding:6px 12px;color:#e3edf6}
+#guide .choiceHelp{grid-column:1}
+#guide form{grid-row-end:span 4}
+@media(min-width:740px){
+ .beginner{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;align-items:start}
+ .beginner>*{grid-column:1}
+ .beginner .replay{grid-column:2;grid-row:1/7;margin:0}
+}
 </style>
 <nav aria-label="Academy" style="display:flex;align-items:center;justify-content:space-between">
 <a style="display:block;padding:11px 0;color:#96efd3" href="index.html">← Academy</a>
-<span id="academyStatus" role="status"></span></nav>
+<small>M10</small><span id="academyStatus" role="status"></span></nav>
 <a href="Newton-03.html">← 03 / Projectile motion</a>
 <main>
 <small>NEWTON &nbsp; / &nbsp; 04 &nbsp; • &nbsp; PYTORCH</small>
 <h1>Train a weight with PyTorch</h1>
-<aside class="primer"><small>READ THE CODE</small><pre>loss.backward()
-optimizer.step()</pre>
-<p>Loss measures prediction mistakes. The first line computes gradients, which tell us how loss changes with each weight. The second updates weights. To compare momentum fairly, keep all other settings fixed. For a simple line, direct least squares also works.</p>
 <details><summary>Optional physics · why it happens</summary>From rest in a vacuum the distance grows with time squared. That gives us a reference to compare with a learned weight.</details>
-<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Drop a ball on Earth from rest in a vacuum. At 2 s it has fallen 19.62 m. A single neuron estimates distance using one adjustable weight w and no bias.</p>
 <section>
 <small>01 &nbsp; / &nbsp; PREDICT</small>
@@ -76,6 +94,8 @@ optimizer.step()</pre>
 <small>02 &nbsp; / &nbsp; EXPERIMENT</small>
 <h2>Change one training choice</h2>
 <p>A always uses mean squared error (MSE), identity activation and plain stochastic gradient descent (SGD). Both runs use all five observations per update, the same starting weight and learning rate 0.3.</p>
+<p>Choose absolute error to count misses by size instead of squaring them. Choose tanh to squeeze the neuron’s output between −1 and 1 before scaling. Choose momentum to carry part of the previous update forward. SGD is the rule for taking a step using a gradient.</p>
+<p>Use the paired weights to try different starting guesses. A and B always start together. Trace A for the original settings or B for your change.</p>
 <label>B changes only
 <select id="change"><option value="loss">Loss · absolute error</option><option value="activation">Activation · tanh</option><option value="optimiser">Optimiser · momentum</option></select></label>
 <label>Paired starting weights<select id="seed"></select></label>
@@ -229,6 +249,93 @@ const academy = (() => {
  return {start,complete};
 })();
 
+// The build supplies Python line events and values. Playback never evaluates code.
+function teach(example){
+ const [title,why,terms,choices,practice]=example.lesson;
+ const card=document.createElement('aside');
+ card.className='beginner';
+ card.innerHTML=`
+ <small>START HERE · PYTHON</small>
+ <h2></h2><p class="why"></p>
+ <div class="terms"><b>Tap a term to unpack it</b></div>
+ <div class="replay">
+ <small>PYTHON REPLAY · SAVED STEPS</small>
+ <pre></pre>
+ <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
+ <div role="status" aria-live="polite" aria-atomic="true">
+ <strong></strong><p></p><code></code>
+ </div>
+
+ </div>
+ <details class="notes"><summary>Read every line at your own pace</summary></details>
+ </aside>`;
+ const find=s=>card.querySelector(s);
+ find('h2').textContent=title;
+ find('.why').textContent=why;
+ for(const [term,meaning] of Object.entries(terms)){
+  const entry=document.createElement('details');
+  const summary=document.createElement('summary');
+  summary.textContent=term;
+  entry.append(summary,meaning);
+  find('.terms').append(entry);
+ }
+ const form=document.getElementById('predict') || document.getElementById('guess');
+ document.querySelector('h1').after(card);
+ const context=document.createElement('p');
+ context.className='choiceHelp';
+ context.textContent=choices+' You can skip this prediction and leave the note blank.';
+ form.before(context);
+ const help=document.createElement('p');
+ help.className='choiceHelp';
+ help.textContent=practice;
+ document.querySelector('#guide form').before(help);
+ const rows=example.lines.map(([code,note])=>{
+  const row=document.createElement('span');
+  row.textContent=code;
+  find('pre').append(row);
+  const line=document.createElement('code');
+  line.textContent=code;
+  const explanation=document.createElement('p');
+  explanation.textContent=note;
+  find('.notes').append(line,explanation);
+  return row;
+ });
+ const [back,step,play]=card.querySelectorAll('button');
+ const last=example.frames.length-1;
+ let current=0,timer;
+ function stop(){
+  clearInterval(timer);
+  timer=null;
+  play.textContent=current===last?'Replay':'Play';
+ }
+ function show(i){
+  current=i;
+  const [line,state]=example.frames[i];
+  rows.forEach((row,j)=>row.classList.toggle('active',j===line));
+  find('[role=status] strong').textContent='Step '+(i+1)+' of '+(last+1)+' · Line '+(line+1);
+  const [code,note]=example.lines[line];
+  const loopDone=code.trimStart().startsWith('for ') && example.frames[i+1]?.[0]!==line+1;
+  find('[role=status] p').textContent=loopDone?'No more values. Leave the loop and continue after the indented line.':note;
+  find('[role=status] code').textContent=state;
+  back.disabled=i===0;
+  step.disabled=i===last;
+  if(i===last)stop();
+ }
+ back.onclick=()=>{show(current-1);stop()};
+ step.onclick=()=>{stop();show(current+1)};
+ play.onclick=()=>{
+  if(timer){stop();return}
+  if(current===last)show(0);
+  play.textContent='Pause';
+  timer=setInterval(()=>show(current+1),2200);
+ };
+ form.addEventListener('submit',stop);
+ document.addEventListener('visibilitychange',stop);
+ document.querySelector('#reset, #clear').addEventListener('click',()=>{show(0);stop()});
+ show(0);
+}
+
+const intro={"lines": [["def bananas():", "Define the function. Its indented lines run when called."], ["    import torch", "Load PyTorch to track how changing a number affects an error."], ["    w = torch.tensor(2., requires_grad=True)", "Guess a price of 2 per banana. Ask PyTorch to track it."], ["    estimate = 3 * w", "Predict the bill for three bananas."], ["    loss = (estimate - 9) ** 2", "The actual bill is 9. Square the difference to measure the mistake."], ["    loss.backward()", "Work backwards to calculate how sensitive the loss is to w."], ["    grad = w.grad.item()", "Read that sensitivity as a Python number. A negative sign suggests increasing w."], ["    updated = w.item() - 0.05 * grad", "Take a small step opposite the gradient. An optimiser can do this for us."], ["    return updated", "Return the new price estimate after one step."], ["bananas()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [9, "Starting the call"], [1, "Tool loaded"], [2, "w = 2.0"], [3, "w = 2.0 \u00b7 estimate = 6.0"], [4, "w = 2.0 \u00b7 estimate = 6.0 \u00b7 loss = 9.0"], [5, "w = 2.0 \u00b7 estimate = 6.0 \u00b7 loss = 9.0 \u00b7 w.grad = -18.0"], [6, "w = 2.0 \u00b7 estimate = 6.0 \u00b7 loss = 9.0 \u00b7 grad = -18.0"], [7, "w = 2.0 \u00b7 estimate = 6.0 \u00b7 loss = 9.0 \u00b7 grad = -18.0 \u00b7 updated = 2.9"], [8, "Returned 2.9"]], "lesson": ["Can a program learn a price?", "A weight is an adjustable number. Think of guessing a unit price from a receipt. If you know the quantity and the bill exactly, division is enough. PyTorch helps when many weights jointly affect the answer. It can calculate how to adjust them.", {"Loss": "A score for how badly the prediction missed. Squaring the miss makes larger errors count more.", "Gradient": "How loss changes as a weight increases a little. A negative value suggests raising the weight to reduce loss.", "Optimiser": "A tool that uses gradients to adjust weights. The learning rate controls the step size. loss.backward() computes gradients and optimiser.step() applies the update."}, "The weight w scales a prediction. Increase makes a positive prediction larger, decrease makes it smaller and stay still leaves it alone. Compare the starting prediction with the target before guessing.", "The update subtracts rate times grad from w. Changing the sign reverses the step. Leaving out rate loses control of its size. To test momentum alone keep the examples, starting weight and other settings fixed."]};
 // Worked example and a separate, fixed-answer transfer exercise. No code execution.
 function installGuide(exercise, onPass) {
  const panel=document.createElement('aside');
@@ -457,5 +564,5 @@ notes.forEach(([name,...lines],i)=>{
  detail.querySelector('pre').textContent=data.code[i];
  $('source').append(detail);
 });
-academy.start();
+academy.start();teach(intro);
 </script></html>

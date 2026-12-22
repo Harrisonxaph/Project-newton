@@ -34,17 +34,14 @@ svg{display:block;width:100%;max-height:300px}
 <main>
 <small>NEWTON &nbsp; / &nbsp; 02 &nbsp; • &nbsp; FEATURE ENGINEERING</small>
 <h1>Compare a loop with NumPy</h1>
-<aside class="primer"><small>READ THE CODE</small><pre>np.square([2, 3]) → [4, 9]</pre>
-<p>A loop handles one item at a time. NumPy applies one operation across an array. Compare median run times for speed. For accuracy, use pandas abs().mean() to average error sizes without cancellation.</p>
 <details><summary>Optional physics · why it happens</summary>A sensor offset shifts the reported distance even when the real motion is unchanged.</details>
-<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>On Earth, a falling ball travels d = 9.81 × t² / 2 metres from rest in a vacuum. Can we calculate the squared times faster? Can faster code rescue a faulty sensor?</p>
 <p>Offline replay · Python ran on the benchmark machine. JavaScript displays saved values and draws the chart. No timing runs on this device.</p>
 <section>
 <small>01 &nbsp; / &nbsp; PREDICT</small>
 <h2>Square 1,000 time values</h2>
 <form id="guess">
-<label>Which method will take less time?
+<label>Which has the shorter median time over six trials?
 <select id="pick"><option value="">I don’t know — teach me</option><option>Python loop</option><option>NumPy</option><option>Equal medians</option></select></label>
 <label>Optional · Will the numbers change? Why?
 <textarea id="why" maxlength="500"></textarea></label>
@@ -57,6 +54,7 @@ svg{display:block;width:100%;max-height:300px}
 <small>02 &nbsp; / &nbsp; OBSERVE</small>
 <h2 tabindex="-1" id="timing">Same work, different code</h2>
 <p id="hardware"></p>
+<p>Try 5 for a tiny job, then 1,000 and 100,000 to see when the cost of repeating a loop matters.</p>
 <label>Sample count, evenly spaced from 0 to 2 s
 <select id="size"><option>5</option><option selected>1,000</option><option>100,000</option></select></label>
 <p>Median time per call · shorter is faster. Both methods allocate a new float64 array. Input creation is excluded.</p>
@@ -76,6 +74,7 @@ svg{display:block;width:100%;max-height:300px}
 <small>03 &nbsp; / &nbsp; INSPECT</small>
 <h2>What if the sensor is wrong?</h2>
 <p>Return to five training times. Keep Earth gravity, zero initial speed, vacuum, t² and the same linear fit with intercept. Change only the simulated measurement error. SciPy supplies clean distances, not real sensor readings.</p>
+<p>Start clean, then simulate a faulty sensor by adding half a metre to every reading or just one. Compare first and last to isolate position.</p>
 <label>Sensor condition
 <select id="condition"><option>Clean baseline</option><option>All readings +0.5 m</option><option>Last reading +0.5 m</option><option>First reading +0.5 m</option></select></label>
 <div id="sampleInfo"></div>

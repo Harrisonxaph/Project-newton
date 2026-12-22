@@ -32,10 +32,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <main>
 <small>NEWTON &nbsp; / &nbsp; 05 &nbsp; • &nbsp; SYMBOLIC REGRESSION</small>
 <h1>Search for a rule with SymPy</h1>
-<aside class="primer"><small>READ THE CODE</small><pre>t ** 2   or   g * t ** 2</pre>
-<p>SymPy represents candidate expressions. Python searches allowed products and fits a multiplier for each. You could supply one feature by hand instead. If two rules tie on training data, vary the input where they differ and compare on new examples.</p>
 <details><summary>Optional physics · why it happens</summary>Gravity g stays constant across the Earth examples. Changing worlds reveals whether a rule can adapt.</details>
-<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Drop a ball from rest in a vacuum. Gravity g stays constant during each drop. SciPy simulates distance downwards, with no ground impact.</p>
 <section>
 <small>01 &nbsp; / &nbsp; PREDICT</small>
@@ -52,6 +49,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <section>
 <small>02 &nbsp; / &nbsp; EXPERIMENT</small>
 <h2>Which expression wins?</h2>
+<p>Start with Earth to see one gravity. Add Mars to vary gravity. Two factors allow t × t. Three also allow g × t × t. RMSE summarises the misses by squaring, averaging and taking a square root.</p>
 <label>Training observations<select id="train"><option>Earth · 5 rows</option><option>Earth + Mars · 10 rows</option></select></label>
 <label>Search limit<select id="limit"><option>Two factors</option><option selected>Three factors</option></select></label>
 <p>First add Mars while keeping the limit fixed. Then change only the limit. Each world uses the same five times from 0 to 2 s.</p>
@@ -77,6 +75,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <small>04 &nbsp; / &nbsp; TRANSFER</small>
 <h2>Try an unseen world</h2>
 <p id="frozen"></p>
+<p>Supplied uses the feature we chose by hand. Search uses the best product Python found. Equal errors means they miss by the same amount. Test on the Moon to try a world neither saw.</p>
 <form id="transfer">
 <label>Keep the fitted coefficients fixed. Which will be closer on the Moon (g = 1.62 m/s²) at 3 s?
 <select id="prediction"><option value="">I don’t know — teach me</option><option>Supplied</option><option>Search</option><option>Equal errors</option></select></label>

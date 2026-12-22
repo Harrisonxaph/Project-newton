@@ -46,18 +46,37 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 #network button[aria-pressed=true]{color:#102334;background:#96efd3}
 #network span{display:block;font-weight:400;font-variant-numeric:tabular-nums}
 #signal{display:block;padding:12px;background:#101b28;border-radius:10px;color:#ffcb86}
+.beginner{border:1px solid #3c5867;border-radius:18px;background:#172838;padding:16px;margin:18px 0}
+.beginner h2{margin:8px 0}
+.beginner summary{padding:10px 0;display:list-item;cursor:pointer;min-height:46px;color:#96efd3}
+.beginner details{border-top:1px solid #425970;padding-bottom:4px}
+.beginner .terms b{display:block;margin-bottom:10px;color:#ffcb86}
+.beginner .replay{margin:14px -6px;background:#0b1724;border-radius:12px;padding:12px}
+.beginner pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:0;background:transparent;font:14px/1.55 monospace}
+.beginner pre span{display:block;padding:2px 6px;border-left:3px solid transparent}
+.beginner pre .active{background:#19463f;border-color:#96efd3}
+.beginner code{display:block;color:#ffcb86;overflow-wrap:anywhere}
+.beginner [role=status] p{margin:6px 0}
+.beginner .buttons{display:flex;gap:6px;margin:12px 0}
+.beginner .buttons button{flex:1;padding:8px 4px;margin:0;color:#102334;background:#96efd3;min-height:46px}
+.beginner button:disabled{opacity:.55}
+.choiceHelp{border-left:3px solid #96efd3;padding:6px 12px;color:#e3edf6}
+#guide .choiceHelp{grid-column:1}
+#guide form{grid-row-end:span 4}
+@media(min-width:740px){
+ .beginner{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;align-items:start}
+ .beginner>*{grid-column:1}
+ .beginner .replay{grid-column:2;grid-row:1/7;margin:0}
+}
 </style>
 <nav aria-label="Academy" style="display:flex;align-items:center;justify-content:space-between">
 <a style="display:block;padding:11px 0;color:#96efd3" href="index.html">← Academy</a>
-<span id="academyStatus" role="status"></span></nav>
+<small>M10</small><span id="academyStatus" role="status"></span></nav>
 <a href="Newton-04.html">← 04 / Gradient steps</a>
 <main>
 <small>NEWTON &nbsp; / &nbsp; 05 &nbsp; • &nbsp; SYMBOLIC REGRESSION</small>
 <h1>Search for a rule with SymPy</h1>
-<aside class="primer"><small>READ THE CODE</small><pre>t ** 2   or   g * t ** 2</pre>
-<p>SymPy represents candidate expressions. Python searches allowed products and fits a multiplier for each. You could supply one feature by hand instead. If two rules tie on training data, vary the input where they differ and compare on new examples.</p>
 <details><summary>Optional physics · why it happens</summary>Gravity g stays constant across the Earth examples. Changing worlds reveals whether a rule can adapt.</details>
-<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Drop a ball from rest in a vacuum. Gravity g stays constant during each drop. SciPy simulates distance downwards, with no ground impact.</p>
 <section>
 <small>01 &nbsp; / &nbsp; PREDICT</small>
@@ -74,6 +93,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <section>
 <small>02 &nbsp; / &nbsp; EXPERIMENT</small>
 <h2>Which expression wins?</h2>
+<p>Start with Earth to see one gravity. Add Mars to vary gravity. Two factors allow t × t. Three also allow g × t × t. RMSE summarises the misses by squaring, averaging and taking a square root.</p>
 <label>Training observations<select id="train"><option>Earth · 5 rows</option><option>Earth + Mars · 10 rows</option></select></label>
 <label>Search limit<select id="limit"><option>Two factors</option><option selected>Three factors</option></select></label>
 <p>First add Mars while keeping the limit fixed. Then change only the limit. Each world uses the same five times from 0 to 2 s.</p>
@@ -99,6 +119,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <small>04 &nbsp; / &nbsp; TRANSFER</small>
 <h2>Try an unseen world</h2>
 <p id="frozen"></p>
+<p>Supplied uses the feature we chose by hand. Search uses the best product Python found. Equal errors means they miss by the same amount. Test on the Moon to try a world neither saw.</p>
 <form id="transfer">
 <label>Keep the fitted coefficients fixed. Which will be closer on the Moon (g = 1.62 m/s²) at 3 s?
 <select id="prediction"><option value="">I don’t know — teach me</option><option>Supplied</option><option>Search</option><option>Equal errors</option></select></label>
@@ -230,6 +251,93 @@ const academy = (() => {
  return {start,complete};
 })();
 
+// The build supplies Python line events and values. Playback never evaluates code.
+function teach(example){
+ const [title,why,terms,choices,practice]=example.lesson;
+ const card=document.createElement('aside');
+ card.className='beginner';
+ card.innerHTML=`
+ <small>START HERE · PYTHON</small>
+ <h2></h2><p class="why"></p>
+ <div class="terms"><b>Tap a term to unpack it</b></div>
+ <div class="replay">
+ <small>PYTHON REPLAY · SAVED STEPS</small>
+ <pre></pre>
+ <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
+ <div role="status" aria-live="polite" aria-atomic="true">
+ <strong></strong><p></p><code></code>
+ </div>
+
+ </div>
+ <details class="notes"><summary>Read every line at your own pace</summary></details>
+ </aside>`;
+ const find=s=>card.querySelector(s);
+ find('h2').textContent=title;
+ find('.why').textContent=why;
+ for(const [term,meaning] of Object.entries(terms)){
+  const entry=document.createElement('details');
+  const summary=document.createElement('summary');
+  summary.textContent=term;
+  entry.append(summary,meaning);
+  find('.terms').append(entry);
+ }
+ const form=document.getElementById('predict') || document.getElementById('guess');
+ document.querySelector('h1').after(card);
+ const context=document.createElement('p');
+ context.className='choiceHelp';
+ context.textContent=choices+' You can skip this prediction and leave the note blank.';
+ form.before(context);
+ const help=document.createElement('p');
+ help.className='choiceHelp';
+ help.textContent=practice;
+ document.querySelector('#guide form').before(help);
+ const rows=example.lines.map(([code,note])=>{
+  const row=document.createElement('span');
+  row.textContent=code;
+  find('pre').append(row);
+  const line=document.createElement('code');
+  line.textContent=code;
+  const explanation=document.createElement('p');
+  explanation.textContent=note;
+  find('.notes').append(line,explanation);
+  return row;
+ });
+ const [back,step,play]=card.querySelectorAll('button');
+ const last=example.frames.length-1;
+ let current=0,timer;
+ function stop(){
+  clearInterval(timer);
+  timer=null;
+  play.textContent=current===last?'Replay':'Play';
+ }
+ function show(i){
+  current=i;
+  const [line,state]=example.frames[i];
+  rows.forEach((row,j)=>row.classList.toggle('active',j===line));
+  find('[role=status] strong').textContent='Step '+(i+1)+' of '+(last+1)+' · Line '+(line+1);
+  const [code,note]=example.lines[line];
+  const loopDone=code.trimStart().startsWith('for ') && example.frames[i+1]?.[0]!==line+1;
+  find('[role=status] p').textContent=loopDone?'No more values. Leave the loop and continue after the indented line.':note;
+  find('[role=status] code').textContent=state;
+  back.disabled=i===0;
+  step.disabled=i===last;
+  if(i===last)stop();
+ }
+ back.onclick=()=>{show(current-1);stop()};
+ step.onclick=()=>{stop();show(current+1)};
+ play.onclick=()=>{
+  if(timer){stop();return}
+  if(current===last)show(0);
+  play.textContent='Pause';
+  timer=setInterval(()=>show(current+1),2200);
+ };
+ form.addEventListener('submit',stop);
+ document.addEventListener('visibilitychange',stop);
+ document.querySelector('#reset, #clear').addEventListener('click',()=>{show(0);stop()});
+ show(0);
+}
+
+const intro={"lines": [["def tickets():", "Define the function. Its indented lines run when called."], ["    import sympy as sp", "Load SymPy to work with formulas containing names."], ["    n = sp.Symbol(\"n\")", "Keep the ticket count as a symbol until we know its value."], ["    bill = 5 * n + 2", "Build a rule with a price per ticket and a single booking fee."], ["    amount = bill.subs(n, 3)", "Substitute 3 for n to evaluate one order."], ["    return amount", "Return the price for three tickets including the fee."], ["tickets()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [6, "Starting the call"], [1, "Tool loaded"], [2, "n = n"], [3, "n = n \u00b7 bill = 5*n + 2"], [4, "n = n \u00b7 bill = 5*n + 2 \u00b7 amount = 17"], [5, "Returned 17"]], "lesson": ["How much for three tickets?", "If you only need one bill, use ordinary arithmetic. To keep a formula you can inspect and reuse, SymPy lets you work with letters before inserting numbers. Here we supply the ticket rule. In the experiment Python also searches several possible rules.", {"Symbol": "A name that stands for an unknown or changing value.", "Factor": "One part of a product. In t \u00d7 t \u00d7 g there are three factors.", "Coefficient": "A number multiplying an expression. The search fits this number to the examples."}, "Yes means the Earth measurements identify one unique rule. No means different rules could match them equally well. Imagine never changing the ticket count. Several pricing rules could give that one total.", "The @ operator between two one-dimensional arrays takes a dot product. A dot product multiplies matching entries and adds the results. With x = [2, 4], x @ x gives 2 \u00d7 2 + 4 \u00d7 4. d @ d uses the other column. len counts entries. Changing an input on which two rules disagree helps distinguish them."]};
 // Worked example and a separate, fixed-answer transfer exercise. No code execution.
 function installGuide(exercise, onPass) {
  const panel=document.createElement('aside');
@@ -424,5 +532,5 @@ notes.forEach(([name,...lines],i)=>{
  detail.querySelector('pre').textContent=data.code[i];
  $('source').append(detail);
 });
-academy.start();
+academy.start();teach(intro);
 </script></html>

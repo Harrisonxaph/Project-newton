@@ -1,5 +1,5 @@
 // build.py inserts the release digest and the complete academy inventory.
-const cacheName = 'newton:' + self.registration.scope + ':81df6137c3752edfe4b8';
+const cacheName = 'newton:' + self.registration.scope + ':82cc1041846f7638372d';
 const files = ["index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "Newton-00.html", "Newton.html", "Newton-02.html", "Newton-03.html", "Newton-04.html", "Newton-05.html", "Newton-06.html"];
 const urls = new Set(files.map(path => new URL(path, self.registration.scope).href));
 
@@ -24,4 +24,9 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || !urls.has(url.href)) return;
   event.respondWith(caches.open(cacheName).then(async cache =>
     (await cache.match(url.href)) || fetch(event.request)));
+});
+
+// Only the dashboard's explicit update action replaces a waiting release.
+self.addEventListener('message',event=>{
+  if(event.data==='apply-update')event.waitUntil(self.skipWaiting());
 });

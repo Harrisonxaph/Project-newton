@@ -33,7 +33,13 @@ A future live Python backend is optional. Do not introduce it during M1.
 ## M8 • Interactive learning and visualisation · merged
 - Strengthen the existing six lessons with animated experiments, a neuron diagram, worked calculations, guided Python practice and local mastery tracking. Assess readiness for a first learner.
 
-## M9 • Python and AI first · in review
+## M9 • Python and AI first · merged
 - Begin at 00 with a traceable Python example. Explain the tools before each experiment. Keep the six scientific experiments intact.
 - A learner can complete and master every lesson offline without a prediction, reflection, numeric answer or prior physics knowledge. Allow retries without losing experiment settings. Keep existing earned marks.
 - Check the complete beginner path in academy_check.py and the optional scientific path in browser_check.py.
+
+## M10 • Teach before testing · in review
+
+- Teach with everyday examples, explain alternatives, define terms and walk through saved Python execution before asking for a prediction.
+- Keep every lesson usable offline. Show the release and offer an update when the next worker is ready.
+- Review all seven lessons and record recommendations in docs/beginner-review.md.
