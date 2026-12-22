@@ -132,6 +132,8 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
         assert page.evaluate("""[...document.querySelectorAll('select,textarea,input,button,summary')]
             .filter(e=>e.offsetHeight).every(e=>e.offsetHeight>=44 && e.offsetWidth>=44 &&
               (e.matches('button,summary') || e.labels.length || e.hasAttribute('aria-label')))"""), i
+        page.press('#jumpPractice', 'Enter')
+        assert page.evaluate('document.activeElement.id') == 'guide'
         form = page.locator('#transfer' if i in (1, 6) else '#quiz')
         fields = form.locator('select')
         fields.first.select_option(index=2 if first == 1 else 1)

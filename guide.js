@@ -20,7 +20,17 @@ function installGuide(exercise, onPass) {
  <p hidden class="clue"></p>
  <output class="outcome"></output>
  </form>`;
- const final=document.querySelector('#quiz, #transfer');
+ const final=document.getElementById('quiz') || document.getElementById('transfer');
+ panel.tabIndex=-1;
+ const jump=document.createElement('button');
+ jump.type='button';
+ jump.id='jumpPractice';
+ jump.textContent='Jump to Python practice ↓';
+ jump.onclick=()=>{panel.focus();panel.scrollIntoView()};
+ const lab=document.querySelector('#lab, main#results');
+ const anchor=lab.querySelector('#intro, #heading, #timing, #feedback');
+ if(anchor)anchor.after(jump);
+ else lab.prepend(jump);
  final.closest('section').before(panel);
  const find=s=>panel.querySelector(s);
  const [back,next]=panel.querySelectorAll('.pager button');
@@ -45,7 +55,7 @@ function installGuide(exercise, onPass) {
   e.preventDefault();
   const raw=field.value.trim().replace('−','-').replace(',','.');
   const numeric=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw) && Math.abs(Number(raw)-exercise.answer)<1e-8;
-  const code=Number(choice.value)===exercise.right;
+  const code=choice.value!=='' && Number(choice.value)===exercise.right;
   result.textContent=(raw?(numeric?'Calculation correct. ':'Recheck the calculation. '):'')+(code?'Python correct. ':'Recheck the Python expression. ');
   if(code){
    onPass();

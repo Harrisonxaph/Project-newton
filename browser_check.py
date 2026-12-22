@@ -62,6 +62,10 @@ with sync_playwright() as pw:
             page.select_option('#expression', value=str(option))
             page.press('#quantity', 'Enter')
             assert 'Practice passed' in page.inner_text('.outcome')
+            page.fill('#quantity', '99')
+            page.press('#quantity', 'Enter')
+            assert 'Recheck the calculation' in page.inner_text('.outcome')
+            assert 'Practice passed' in page.inner_text('.outcome')
             if width != 375:
                 assert 'Mastered' in page.inner_text('#academyStatus')
             check()
@@ -105,7 +109,7 @@ with sync_playwright() as pw:
         for tab in page.locator('#tabs button').all():
             tab.click()
             check()
-        page.select_option('#slopes',index=3)
+        page.select_option('#heldOut',index=3)
         page.select_option('#tool',index=2)
         page.click('#transfer button')
         page.press('#tick','End')

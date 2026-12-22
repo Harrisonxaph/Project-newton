@@ -6,13 +6,13 @@ Open index.html to start Python foundations and browse six experiments. For shar
 
 1. Open **00 · Read your first Python program** and choose **Show me the program**. Leave the prediction and note blank if you like.
 2. Select 4. The output is `[1 4 16]`. Now select −1. Follow the indented lines to see why the last value disappears before NumPy squares anything.
-3. Try the function call and the two code questions. Retry freely. Move to 01 to see how a programmer chooses an input and a model learns from it.
+3. Try the function call and the two code questions. Retry freely. Use **Jump to Python practice** in any lesson to bypass the experiment. Move to 01 to see how a programmer chooses an input and a model learns from it.
 
 All lessons are open. Physics notes, numerical walkthroughs and written responses are optional. Two correct final answers earn completion. A correct Python choice adds mastery. These checks measure recognition. They do not run learner code. Existing progress for 01–06 keeps its original keys.
 
 Edit foundations.py for the Python trace and foundations.html for the interface. Run `python -m unittest -q`, `python build.py`, `python browser_check.py` and `python academy_check.py`. The latter shuts down the local server before testing all seven lessons from the offline cache.
 
-[Dashboard](docs/home-390.png) · [Phone trace](docs/python-375.png) · [Tablet trace](docs/python-820.png)
+[Dashboard](docs/home-390.png) · [Phone trace](docs/python-375.png) · [Tablet trace](docs/python-820.png) · [Correct code with a wrong optional calculation](docs/m9-practice.png)
 
 # Newton • 01 / Free fall
 

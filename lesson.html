@@ -66,10 +66,10 @@ assert squared(x[:2]).shape == (2, 1)</pre>Check dimensions first, then compare 
 <label>Practice self-report · ungraded <select id="practice"><option>Untried</option><option>Used help</option><option>Passed independently</option></select></label></section>
 <section><h2>Check the model inputs</h2>
 <form id="transfer"><p>Gravity falls to 1.62 m/s². We refit both models. You can explore without answering.</p>
-<label>Which time was held out of training? <select required id="slopes"><option value="">Choose…</option><option>0 s</option><option>2 s</option><option>3 s</option><option>1 s</option></select></label>
+<label>Which time was held out of training? <select required id="heldOut"><option value="">Choose…</option><option>0 s</option><option>2 s</option><option>3 s</option><option>1 s</option></select></label>
 <label>Which library squared time? <select required id="tool"><option value="">Choose…</option><option>SciPy</option><option>NumPy</option><option>scikit-learn</option></select></label>
-<button>Check and reveal Moon</button></form>
-<output id="score"></output><button id="moon">Explore Moon without checking</button><div id="review" hidden><button id="switch">Switch world</button></div>
+<button>Check answers</button></form>
+<output id="score" tabindex="-1"></output><button id="moon">Explore Moon without checking</button><div id="review" hidden><button id="switch">Switch world</button></div>
 </section></main>
 <section><h2>Experiment journal</h2><p id="journal"></p><div id="storage" role="status"></div><button id="clear">Reset lesson 01</button></section>
 <footer>Offline replay of Python calculations. Changing the slider inspects saved samples. The browser draws the chart. No live Python or remote service runs here.</footer>
@@ -111,11 +111,12 @@ el('predict').onsubmit=e=>{
 };
 el('transfer').onsubmit=e=>{
  e.preventDefault();
- record.slopes=el('slopes').value;
+ record.heldOut=el('heldOut').value;
  record.tool=el('tool').value;
- el('score').textContent=(record.slopes==='3 s'?'Correct. ':'Try again. ')+'Training stops at 2 s. '+(record.tool==='NumPy'?'Correct. ':'Try again. ')+'NumPy squares the inputs.';
- revealMoon();
- academy.complete(record.slopes==='3 s' && record.tool==='NumPy');
+ el('score').textContent=(record.heldOut==='3 s'?'Correct. ':'Try again. ')+'Training stops at 2 s. '+(record.tool==='NumPy'?'Correct. ':'Try again. ')+'NumPy squares the inputs.';
+ if(!record.moon)revealMoon();
+ el('score').focus();
+ academy.complete(record.heldOut==='3 s' && record.tool==='NumPy');
 };
 function revealMoon(){record.moon=errors(1);save();show(1)}
 el('moon').onclick=revealMoon;

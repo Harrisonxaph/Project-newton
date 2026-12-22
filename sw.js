@@ -1,5 +1,5 @@
 // build.py inserts the release digest and the complete academy inventory.
-const cacheName = 'newton:' + self.registration.scope + ':5d76dce72cc872d80b45';
+const cacheName = 'newton:' + self.registration.scope + ':81df6137c3752edfe4b8';
 const files = ["index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "Newton-00.html", "Newton.html", "Newton-02.html", "Newton-03.html", "Newton-04.html", "Newton-05.html", "Newton-06.html"];
 const urls = new Set(files.map(path => new URL(path, self.registration.scope).href));
 
