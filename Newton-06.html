@@ -47,19 +47,37 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 #network button[aria-pressed=true]{color:#102334;background:#96efd3}
 #network span{display:block;font-weight:400;font-variant-numeric:tabular-nums}
 #signal{display:block;padding:12px;background:#101b28;border-radius:10px;color:#ffcb86}
+.beginner{border:1px solid #3c5867;border-radius:18px;background:#172838;padding:16px;margin:18px 0}
+.beginner h2{margin:8px 0}
+.beginner summary{padding:10px 0;display:list-item;cursor:pointer;min-height:46px;color:#96efd3}
+.beginner details{border-top:1px solid #425970;padding-bottom:4px}
+.beginner .terms b{display:block;margin-bottom:10px;color:#ffcb86}
+.beginner .replay{margin:14px -6px;background:#0b1724;border-radius:12px;padding:12px}
+.beginner pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:0;background:transparent;font:14px/1.55 monospace}
+.beginner pre span{display:block;padding:2px 6px;border-left:3px solid transparent}
+.beginner pre .active{background:#19463f;border-color:#96efd3;font-weight:bold}
+.beginner code{display:block;color:#ffcb86;overflow-wrap:anywhere}
+.beginner [role=status] p{margin:6px 0}
+.beginner .buttons{display:flex;gap:6px;margin-top:12px}
+.beginner .buttons button{flex:1;padding:8px 4px;margin:0;color:#102334;background:#96efd3;min-height:46px}
+.beginner button:disabled{opacity:.55}
+.choiceHelp{border-left:3px solid #96efd3;padding:6px 12px;color:#e3edf6}
+#guide .choiceHelp{grid-column:1}
+#guide form{grid-row-end:span 4}
+@media(min-width:740px){
+ .beginner{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;align-items:start}
+ .beginner>*{grid-column:1}
+ .beginner .replay{grid-column:2;grid-row:1/7;margin:0}
+}
 </style>
 <nav aria-label="Academy" style="display:flex;align-items:center;justify-content:space-between">
 <a style="display:block;padding:11px 0;color:#96efd3" href="index.html">← Academy</a>
-<span id="academyStatus" role="status"></span></nav>
+<small>M10</small><span id="academyStatus" role="status"></span></nav>
 <a href="Newton-05.html">← 05 / Symbolic regression</a>
 <main>
 <small>NEWTON &nbsp; / &nbsp; 06 &nbsp; • &nbsp; ORBITAL MOTION</small>
 <h1>Test a model on unfamiliar data</h1>
-<aside class="primer"><small>READ THE CODE</small><pre>model.fit(X, y)
-model.predict(X_new)</pre>
-<p>In scikit-learn, fit learns a relationship from input rows X and targets y. Predict estimates outputs for new rows without changing the fit. Test on a different planet to see if the model generalises. A known formula can use planet-specific information directly.</p>
 <details><summary>Optional physics · why it happens</summary>A satellite moves forward while gravity bends its path. Euler steps along the tangent, so the first point is outside the circle.</details>
-<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Launch sideways from 10,000 km from Earth's centre. Assume a spherical planet, a negligible satellite mass and gravity alone. The exact circular orbit returns to its start after one period T.</p>
 <section><small>01 &nbsp; / &nbsp; PREDICT</small>
 <form id="guess">
@@ -72,6 +90,7 @@ model.predict(X_new)</pre>
 <section>
 <small>02 &nbsp; / &nbsp; EXPERIMENT</small>
 <h2 id="heading" tabindex="-1"></h2>
+<p>Choose 32 steps for a rough path or 128 and 512 for smaller steps. Euler uses the current motion. Verlet also takes account of acceleration at the new position. Compare the two methods with the same number of steps before switching planets.</p>
 <label id="worldLabel" hidden>Planet<select id="world"><option>Earth</option><option>Mars</option></select></label>
 <label>Steps per exact orbit<select id="steps"><option>32</option><option selected>128</option><option>512</option></select></label>
 <label>Inspect a method<select id="method"><option>Euler</option><option>Verlet</option></select></label>
@@ -229,6 +248,90 @@ const academy = (() => {
  return {start,complete};
 })();
 
+// The build supplies Python line events and values. Playback never evaluates code.
+function teach(example){
+ const [title,why,terms,choices,practice]=example.lesson;
+ const card=document.createElement('aside');
+ card.className='beginner';
+ card.innerHTML=`
+ <small>START HERE · PYTHON</small>
+ <h2></h2><p class="why"></p>
+ <div class="terms"><b>Tap a term to unpack it</b></div>
+ <div class="replay">
+ <small>PYTHON REPLAY · SAVED STEPS</small>
+ <pre></pre>
+ <div role="status" aria-live="polite" aria-atomic="true">
+ <strong></strong><p></p><code></code>
+ </div>
+ <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
+ </div>
+ <details class="notes"><summary>Read every line at your own pace</summary></details>
+ </aside>`;
+ const find=s=>card.querySelector(s);
+ find('h2').textContent=title;
+ find('.why').textContent=why;
+ for(const [term,meaning] of Object.entries(terms)){
+  const entry=document.createElement('details');
+  const summary=document.createElement('summary');
+  summary.textContent=term;
+  entry.append(summary,meaning);
+  find('.terms').append(entry);
+ }
+ const form=document.getElementById('predict') || document.getElementById('guess');
+ document.querySelector('h1').after(card);
+ const context=document.createElement('p');
+ context.className='choiceHelp';
+ context.textContent=choices+' You can skip this prediction and leave the note blank.';
+ form.before(context);
+ const help=document.createElement('p');
+ help.className='choiceHelp';
+ help.textContent=practice;
+ document.querySelector('#guide form').before(help);
+ const rows=example.lines.map(([code,note])=>{
+  const row=document.createElement('span');
+  row.textContent=code;
+  find('pre').append(row);
+  const line=document.createElement('code');
+  line.textContent=code;
+  const explanation=document.createElement('p');
+  explanation.textContent=note;
+  find('.notes').append(line,explanation);
+  return row;
+ });
+ const [back,step,play]=card.querySelectorAll('button');
+ const last=example.frames.length-1;
+ let current=0,timer;
+ function stop(){
+  clearInterval(timer);
+  timer=null;
+  play.textContent=current===last?'Replay':'Play';
+ }
+ function show(i){
+  current=i;
+  const [line,state]=example.frames[i];
+  rows.forEach((row,j)=>row.classList.toggle('active',j===line));
+  find('[role=status] strong').textContent='Step '+(i+1)+' of '+(last+1)+' · Line '+(line+1);
+  find('[role=status] p').textContent=example.lines[line][1];
+  find('[role=status] code').textContent=state;
+  back.disabled=i===0;
+  step.disabled=i===last;
+  if(i===last)stop();
+ }
+ back.onclick=()=>{show(current-1);stop()};
+ step.onclick=()=>{stop();show(current+1)};
+ play.onclick=()=>{
+  if(timer){stop();return}
+  if(current===last)show(0);
+  play.textContent='Pause';
+  timer=setInterval(()=>show(current+1),2200);
+ };
+ form.addEventListener('submit',stop);
+ document.addEventListener('visibilitychange',stop);
+ document.querySelector('#reset, #clear').addEventListener('click',()=>{show(0);stop()});
+ show(0);
+}
+
+const intro={"lines": [["def fares():", "Define the function. Its indented lines run when called."], ["    from sklearn.linear_model import LinearRegression", "Load a tool that learns a straight line."], ["    X = [[1], [2], [3]]", "Each inner list is one trip with one input, distance in km."], ["    y = [5, 7, 9]", "Pair each distance with a known fare, in the same order."], ["    model = LinearRegression()", "Create an untrained model."], ["    model.fit(X, y)", "Learn how fares change with distance from the three pairs."], ["    fare = round(model.predict([[4]])[0], 2)", "Ask for a new trip. Read the first prediction and round it."], ["    return fare", "A different city may charge different prices even for the same distance."], ["fares()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [8, "Starting the call"], [0, "Tool loaded"], [1, "Tool loaded"], [2, "X = [[1], [2], [3]]"], [3, "X = [[1], [2], [3]] \u00b7 y = [5, 7, 9]"], [4, "X = [[1], [2], [3]] \u00b7 y = [5, 7, 9] \u00b7 model = untrained"], [5, "X = [[1], [2], [3]] \u00b7 y = [5, 7, 9] \u00b7 model = fitted line"], [6, "X = [[1], [2], [3]] \u00b7 y = [5, 7, 9] \u00b7 model = fitted line \u00b7 fare = 11.0"], [7, "Returned 11.0"]], "lesson": ["Will a taxi fare travel well?", "With a published price list you can calculate the fare directly. If all you have is a few receipts, scikit-learn can fit a line to estimate the next fare. A second city might charge a different rate. A model that only sees distance cannot tell the cities apart.", {"Fit": "Learn from paired inputs X and known answers y.", "Predict": "Use the learned rule to estimate answers for new inputs. print only displays information.", "Generalisation": "How well a learned rule works on examples outside training. Check it against new known answers."}, "Imagine leaving a round track in a straight line. Inside means closer to the centre, on means the same distance and outside means farther away. Euler uses the current direction for its first step. This optional guess concerns the simulation. The model check is about new data.", "In the optional orbit example mu describes gravity and r is a radius. In Python / divides, * multiplies, and ** 0.5 takes a square root. Parentheses decide which result gets that power."]};
 // Worked example and a separate, fixed-answer transfer exercise. No code execution.
 function installGuide(exercise, onPass) {
  const panel=document.createElement('aside');
@@ -498,5 +601,5 @@ notes.forEach(([name,...lines],i)=>{
  detail.querySelector('pre').textContent=data.code[i];
  $(i===4?'model':'source').append(detail);
 });
-academy.start();
+academy.start();teach(intro);
 </script></html>

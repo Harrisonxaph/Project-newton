@@ -33,11 +33,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <main>
 <small>NEWTON &nbsp; / &nbsp; 06 &nbsp; • &nbsp; ORBITAL MOTION</small>
 <h1>Test a model on unfamiliar data</h1>
-<aside class="primer"><small>READ THE CODE</small><pre>model.fit(X, y)
-model.predict(X_new)</pre>
-<p>In scikit-learn, fit learns a relationship from input rows X and targets y. Predict estimates outputs for new rows without changing the fit. Test on a different planet to see if the model generalises. A known formula can use planet-specific information directly.</p>
 <details><summary>Optional physics · why it happens</summary>A satellite moves forward while gravity bends its path. Euler steps along the tangent, so the first point is outside the circle.</details>
-<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Launch sideways from 10,000 km from Earth's centre. Assume a spherical planet, a negligible satellite mass and gravity alone. The exact circular orbit returns to its start after one period T.</p>
 <section><small>01 &nbsp; / &nbsp; PREDICT</small>
 <form id="guess">
@@ -50,6 +46,7 @@ model.predict(X_new)</pre>
 <section>
 <small>02 &nbsp; / &nbsp; EXPERIMENT</small>
 <h2 id="heading" tabindex="-1"></h2>
+<p>Choose 32 steps for a rough path or 128 and 512 for smaller steps. Euler uses the current motion. Verlet also takes account of acceleration at the new position. Compare the two methods with the same number of steps before switching planets.</p>
 <label id="worldLabel" hidden>Planet<select id="world"><option>Earth</option><option>Mars</option></select></label>
 <label>Steps per exact orbit<select id="steps"><option>32</option><option selected>128</option><option>512</option></select></label>
 <label>Inspect a method<select id="method"><option>Euler</option><option>Verlet</option></select></label>

@@ -33,6 +33,18 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
     page.get_by_text('Offline ready', exact=True).wait_for(timeout=8000)
     page.wait_for_function('!!navigator.serviceWorker.controller')
     assert page.evaluate('navigator.serviceWorker.controller.scriptURL') == url+'sw.js'
+    # Simulate the next release in this temporary site only.
+    worker = site / 'sw.js'
+    worker.write_text(worker.read_text().replace('newton:', 'newton:release2:'))
+    home = site / 'index.html'
+    home.write_text(home.read_text().replace('<main>', '<main data-release="2">'))
+    page.evaluate("localStorage.setItem('newton.academy.last','2')")
+    page.evaluate('navigator.serviceWorker.ready.then(r=>r.update()).then(()=>true)')
+    page.locator('#upgrade').wait_for(state='visible')
+    assert page.locator('main').get_attribute('data-release') is None
+    page.click('#applyUpdate')
+    page.locator('main[data-release="2"]').wait_for()
+    assert page.evaluate("localStorage.getItem('newton.academy.last')") == '2'
     server.shutdown()
     server.server_close()
     context.set_offline(True)
@@ -107,6 +119,32 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
     for i, (first, second, expression) in enumerate(answers):
         page.set_viewport_size(dict(width=375, height=900))
         page.locator('li a').nth(i).click()
+        assert 'M10' in page.inner_text('nav')
+        assert page.locator('.terms summary').count() == 3
+        page.press('.terms summary >> nth=1', 'Enter')
+        assert page.locator('.terms details[open]').count() == 1
+        assert page.locator('.choiceHelp').first.is_visible()
+        for width in (375, 390, 820):
+            page.set_viewport_size(dict(width=width, height=900))
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            if i == 2:
+                page.locator('.beginner').screenshot(path=f'/tmp/m10-{width}.png')
+        page.set_viewport_size(dict(width=375, height=900))
+        buttons = page.locator('.replay button')
+        buttons.last.click()
+        assert buttons.last.inner_text() == 'Pause'
+        buttons.last.click()
+        buttons.nth(1).press('Enter')
+        buttons.first.click()
+        assert 'Step 1 of' in page.inner_text('.replay strong')
+        for _ in range(20):
+            if buttons.nth(1).is_disabled():
+                break
+            buttons.nth(1).press('Enter')
+        assert 'Returned' in page.inner_text('.replay code')
+        if i == 2:
+            assert 'Equal medians' in page.inner_text('.choiceHelp >> nth=0')
+            page.locator('form#guess').locator('..').screenshot(path='/tmp/m10-choices.png')
         page.press('#predict button' if i == 1 else '#guess button', 'Enter')
         assert page.is_visible('#guide')
         if i == 0:

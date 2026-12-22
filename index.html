@@ -34,9 +34,14 @@ strong{font:600 16px monospace;color:#ffcb86;align-self:flex-start}
 summary{cursor:pointer;min-height:44px;padding:10px 0;color:#96efd3}
 :focus-visible{outline:3px solid #ffcb86;outline-offset:3px}
 @media(min-width:700px){body{padding:32px}section{background:url(icon-512.png) right center/190px no-repeat;padding-right:200px}}
+#applyUpdate{background:#96efd3;color:#102334;border:0;border-radius:10px;font:inherit;padding:12px;min-height:46px;cursor:pointer}
 </style>
-<header><img src="icon-192.png" width="42" height="42" alt="">NEWTON <span id="offline" role="status">AI Academy</span></header>
+<header><img src="icon-192.png" width="42" height="42" alt="">NEWTON · M10 <span id="offline" role="status">AI Academy</span></header>
 <main>
+<div id="upgrade" hidden>
+<p role="status">New lessons are ready. Finish any experiments in other tabs before updating.</p>
+<button id="applyUpdate">Update and reload</button>
+</div>
 <section>
 <h1>Learn Python<br>and AI tools</h1>
 <p>Start with a few lines of Python. Then see how AI tools learn from data. Explore the physics whenever you’re curious.</p>
@@ -101,9 +106,31 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
  offline.textContent='Saving lessons…';
  navigator.serviceWorker.register('./sw.js').then(reg=>{
   navigator.serviceWorker.ready.then(()=>{offline.textContent='Offline ready'});
-  reg.installing?.addEventListener('statechange',e=>{
-   if(e.target.state==='redundant' && !reg.active)offline.textContent='Offline setup failed';
+  const notice=document.getElementById('upgrade');
+  let applying=false;
+  function checkUpdate(){
+   notice.hidden=!(reg.active && reg.waiting);
+  }
+  function watch(){
+   const worker=reg.installing;
+   worker?.addEventListener('statechange',()=>{
+    if(worker.state==='redundant' && !reg.active)offline.textContent='Offline setup failed';
+    checkUpdate();
+   });
+  }
+  reg.addEventListener('updatefound',watch);
+  watch();
+  checkUpdate();
+  window.addEventListener('pageshow',checkUpdate);
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+   if(applying)location.reload();
+   else notice.hidden=true;
   });
+  document.getElementById('applyUpdate').onclick=()=>{
+   if(!reg.waiting){location.reload();return}
+   applying=true;
+   reg.waiting.postMessage('apply-update');
+  };
  }).catch(()=>{offline.textContent='Offline setup unavailable'});
 }else offline.textContent='Offline install needs HTTPS';
 </script></html>

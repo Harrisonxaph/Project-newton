@@ -54,18 +54,23 @@ def run(g):
 
 def render(source, number, data):
     from guides import exercises
+    from beginner import EXAMPLES, LESSONS, record
     template = (ROOT / source).read_text(encoding='utf8')
     payload = json.dumps(data, allow_nan=False).replace('<', r'\u003c')
     script = (ROOT / 'academy.js').read_text().replace('/*LESSON*/', str(number))
+    intro = record(EXAMPLES[number])
+    intro['lesson'] = LESSONS[number]
+    script += '\n' + (ROOT / 'beginner.js').read_text()
+    script += '\nconst intro=' + json.dumps(intro).replace('<', r'\u003c') + ';'
     example = json.dumps(exercises()[number], allow_nan=False)
     script += '\n' + (ROOT / 'guide.js').read_text() + '\nconst exercise=' + example + ';'
     template = template.replace('</style>', (ROOT / 'guide.css').read_text() + '</style>')
     nav = """<nav aria-label="Academy" style="display:flex;align-items:center;justify-content:space-between">
 <a style="display:block;padding:11px 0;color:#96efd3" href="index.html">← Academy</a>
-<span id="academyStatus" role="status"></span></nav>"""
+<small>M10</small><span id="academyStatus" role="status"></span></nav>"""
     html = template.replace('</style>', '</style>\n'+nav, 1)
     html = html.replace('const data=/*DATA*/;', script+'\nconst data='+payload+';')
-    html = html.replace('</script>', 'academy.start();\n</script>')
+    html = html.replace('</script>', 'academy.start();teach(intro);\n</script>')
     name = 'Newton.html' if number == 1 else f'Newton-{number:02}.html'
     (ROOT / name).write_text(html, encoding='utf8')
     return name

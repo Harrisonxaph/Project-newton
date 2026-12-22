@@ -32,11 +32,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <main>
 <small>NEWTON &nbsp; / &nbsp; 04 &nbsp; • &nbsp; PYTORCH</small>
 <h1>Train a weight with PyTorch</h1>
-<aside class="primer"><small>READ THE CODE</small><pre>loss.backward()
-optimizer.step()</pre>
-<p>Loss measures prediction mistakes. The first line computes gradients, which tell us how loss changes with each weight. The second updates weights. To compare momentum fairly, keep all other settings fixed. For a simple line, direct least squares also works.</p>
 <details><summary>Optional physics · why it happens</summary>From rest in a vacuum the distance grows with time squared. That gives us a reference to compare with a learned weight.</details>
-<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Drop a ball on Earth from rest in a vacuum. At 2 s it has fallen 19.62 m. A single neuron estimates distance using one adjustable weight w and no bias.</p>
 <section>
 <small>01 &nbsp; / &nbsp; PREDICT</small>
@@ -54,6 +50,8 @@ optimizer.step()</pre>
 <small>02 &nbsp; / &nbsp; EXPERIMENT</small>
 <h2>Change one training choice</h2>
 <p>A always uses mean squared error (MSE), identity activation and plain stochastic gradient descent (SGD). Both runs use all five observations per update, the same starting weight and learning rate 0.3.</p>
+<p>Choose absolute error to count misses by size instead of squaring them. Choose tanh to squeeze the neuron’s output between −1 and 1 before scaling. Choose momentum to carry part of the previous update forward. SGD is the rule for taking a step using a gradient.</p>
+<p>Use the paired weights to try different starting guesses. A and B always start together. Trace A for the original settings or B for your change.</p>
 <label>B changes only
 <select id="change"><option value="loss">Loss · absolute error</option><option value="activation">Activation · tanh</option><option value="optimiser">Optimiser · momentum</option></select></label>
 <label>Paired starting weights<select id="seed"></select></label>

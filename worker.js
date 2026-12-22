@@ -25,3 +25,8 @@ self.addEventListener('fetch', event => {
   event.respondWith(caches.open(cacheName).then(async cache =>
     (await cache.match(url.href)) || fetch(event.request)));
 });
+
+// Only the dashboard's explicit update action replaces a waiting release.
+self.addEventListener('message',event=>{
+  if(event.data==='apply-update')event.waitUntil(self.skipWaiting());
+});

@@ -46,18 +46,37 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 #network button[aria-pressed=true]{color:#102334;background:#96efd3}
 #network span{display:block;font-weight:400;font-variant-numeric:tabular-nums}
 #signal{display:block;padding:12px;background:#101b28;border-radius:10px;color:#ffcb86}
+.beginner{border:1px solid #3c5867;border-radius:18px;background:#172838;padding:16px;margin:18px 0}
+.beginner h2{margin:8px 0}
+.beginner summary{padding:10px 0;display:list-item;cursor:pointer;min-height:46px;color:#96efd3}
+.beginner details{border-top:1px solid #425970;padding-bottom:4px}
+.beginner .terms b{display:block;margin-bottom:10px;color:#ffcb86}
+.beginner .replay{margin:14px -6px;background:#0b1724;border-radius:12px;padding:12px}
+.beginner pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:0;background:transparent;font:14px/1.55 monospace}
+.beginner pre span{display:block;padding:2px 6px;border-left:3px solid transparent}
+.beginner pre .active{background:#19463f;border-color:#96efd3;font-weight:bold}
+.beginner code{display:block;color:#ffcb86;overflow-wrap:anywhere}
+.beginner [role=status] p{margin:6px 0}
+.beginner .buttons{display:flex;gap:6px;margin-top:12px}
+.beginner .buttons button{flex:1;padding:8px 4px;margin:0;color:#102334;background:#96efd3;min-height:46px}
+.beginner button:disabled{opacity:.55}
+.choiceHelp{border-left:3px solid #96efd3;padding:6px 12px;color:#e3edf6}
+#guide .choiceHelp{grid-column:1}
+#guide form{grid-row-end:span 4}
+@media(min-width:740px){
+ .beginner{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;align-items:start}
+ .beginner>*{grid-column:1}
+ .beginner .replay{grid-column:2;grid-row:1/7;margin:0}
+}
 </style>
 <nav aria-label="Academy" style="display:flex;align-items:center;justify-content:space-between">
 <a style="display:block;padding:11px 0;color:#96efd3" href="index.html">← Academy</a>
-<span id="academyStatus" role="status"></span></nav>
+<small>M10</small><span id="academyStatus" role="status"></span></nav>
 <a href="Newton-02.html">← 02 / Loops and sensors</a>
 <main>
 <small>NEWTON &nbsp; / &nbsp; 03 &nbsp; • &nbsp; PROJECTILE MOTION</small>
 <h1>Simulate with SciPy or learn from data?</h1>
-<aside class="primer"><small>READ THE CODE</small><pre>solve_ivp(rhs, span, initial)</pre>
-<p>SciPy calls a function (rhs) describing how values change. It starts from initial values and estimates a path over a time interval (span). A regression model learns from examples instead. A model trained only in vacuum may need drag as an input and examples from different conditions.</p>
 <details><summary>Optional physics · why it happens</summary>Air resistance opposes motion. At the top, horizontal motion can continue even while vertical speed is zero.</details>
-<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Launch from level ground at 12 m/s right and 16 m/s up. Keep gravity at 9.81 m/s². Add still air with drag proportional to velocity. No wind, lift or bounce.</p>
 <section>
 <small>01 &nbsp; / &nbsp; PREDICT</small>
@@ -90,6 +109,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <small>03 &nbsp; / &nbsp; INSPECT</small>
 <h2>Can we trust the solver?</h2>
 <p>SciPy solve_ivp advances position and velocity in adaptive steps. Switch methods while keeping drag, launch and tolerances fixed. Both paths above use the selected solver.</p>
+<p>Both SciPy solvers follow the same rule. RK45 is a general starting point. DOP853 does more work per step and can be useful for high precision. Compare their errors and function calls here.</p>
 <label>Replay solver<select id="solver"><option>RK45</option><option>DOP853</option></select></label>
 <table><caption id="caption"></caption>
 <thead><tr><th>Solver</th><th>Calls</th><th>Max Δ (m)</th><th>Range (m)</th></tr></thead><tbody id="metrics"></tbody></table>
@@ -231,6 +251,90 @@ const academy = (() => {
  return {start,complete};
 })();
 
+// The build supplies Python line events and values. Playback never evaluates code.
+function teach(example){
+ const [title,why,terms,choices,practice]=example.lesson;
+ const card=document.createElement('aside');
+ card.className='beginner';
+ card.innerHTML=`
+ <small>START HERE · PYTHON</small>
+ <h2></h2><p class="why"></p>
+ <div class="terms"><b>Tap a term to unpack it</b></div>
+ <div class="replay">
+ <small>PYTHON REPLAY · SAVED STEPS</small>
+ <pre></pre>
+ <div role="status" aria-live="polite" aria-atomic="true">
+ <strong></strong><p></p><code></code>
+ </div>
+ <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
+ </div>
+ <details class="notes"><summary>Read every line at your own pace</summary></details>
+ </aside>`;
+ const find=s=>card.querySelector(s);
+ find('h2').textContent=title;
+ find('.why').textContent=why;
+ for(const [term,meaning] of Object.entries(terms)){
+  const entry=document.createElement('details');
+  const summary=document.createElement('summary');
+  summary.textContent=term;
+  entry.append(summary,meaning);
+  find('.terms').append(entry);
+ }
+ const form=document.getElementById('predict') || document.getElementById('guess');
+ document.querySelector('h1').after(card);
+ const context=document.createElement('p');
+ context.className='choiceHelp';
+ context.textContent=choices+' You can skip this prediction and leave the note blank.';
+ form.before(context);
+ const help=document.createElement('p');
+ help.className='choiceHelp';
+ help.textContent=practice;
+ document.querySelector('#guide form').before(help);
+ const rows=example.lines.map(([code,note])=>{
+  const row=document.createElement('span');
+  row.textContent=code;
+  find('pre').append(row);
+  const line=document.createElement('code');
+  line.textContent=code;
+  const explanation=document.createElement('p');
+  explanation.textContent=note;
+  find('.notes').append(line,explanation);
+  return row;
+ });
+ const [back,step,play]=card.querySelectorAll('button');
+ const last=example.frames.length-1;
+ let current=0,timer;
+ function stop(){
+  clearInterval(timer);
+  timer=null;
+  play.textContent=current===last?'Replay':'Play';
+ }
+ function show(i){
+  current=i;
+  const [line,state]=example.frames[i];
+  rows.forEach((row,j)=>row.classList.toggle('active',j===line));
+  find('[role=status] strong').textContent='Step '+(i+1)+' of '+(last+1)+' · Line '+(line+1);
+  find('[role=status] p').textContent=example.lines[line][1];
+  find('[role=status] code').textContent=state;
+  back.disabled=i===0;
+  step.disabled=i===last;
+  if(i===last)stop();
+ }
+ back.onclick=()=>{show(current-1);stop()};
+ step.onclick=()=>{stop();show(current+1)};
+ play.onclick=()=>{
+  if(timer){stop();return}
+  if(current===last)show(0);
+  play.textContent='Pause';
+  timer=setInterval(()=>show(current+1),2200);
+ };
+ form.addEventListener('submit',stop);
+ document.addEventListener('visibilitychange',stop);
+ document.querySelector('#reset, #clear').addEventListener('click',()=>{show(0);stop()});
+ show(0);
+}
+
+const intro={"lines": [["def tank():", "Define the function. Its indented lines run when called."], ["    from scipy.integrate import solve_ivp", "Load a tool that follows changes from a starting value."], ["    def rate(t, level):", "The solver supplies time and water level at each step."], ["        return [2]", "One tap adds two litres per minute, whatever the level."], ["    path = solve_ivp(rate, [0, 3], [1])", "Start with one litre and follow the tap for three minutes."], ["    litres = round(path.y[0, -1], 2)", "Read the first quantity at the last time and round to two decimals."], ["    return litres", "Check with ordinary arithmetic for this constant rate."], ["tank()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [7, "Starting the call"], [0, "Tool loaded"], [1, "Tool loaded"], [2, "Tool loaded"], [4, "path = saved water levels"], [5, "path = saved water levels \u00b7 litres = 7.0"], [6, "Returned 7.0"]], "lesson": ["How full will a tank be?", "If the tap always adds two litres per minute, just multiply by minutes and add the starting level. If the flow changes as the tank fills, SciPy can follow the changing rate in small steps. Use regression instead when you have examples but lack a reliable rule.", {"Solver": "A program that estimates the result of a mathematical rule. solve_ivp starts from a known value and follows rates of change.", "Drag": "Air slowing a moving object. A vacuum removes that effect.", "Frozen model": "A model used without changing what it learned. It cannot learn a new input by replaying the same prediction."}, "Compare where the ball lands with and without air. Closer means a shorter horizontal trip, same place means equal range, and farther means a longer trip. Only air resistance changes.", "In the practice code, vy is a speed and k sets the strength of drag. Use * for a product and + or \u2212 for the direction of the change. A chart displays results. A solver follows a rule. A model learns from training rows."]};
 // Worked example and a separate, fixed-answer transfer exercise. No code execution.
 function installGuide(exercise, onPass) {
  const panel=document.createElement('aside');
@@ -443,5 +547,5 @@ notes.forEach(([name,...lines],i)=>{
  detail.querySelector('pre').textContent=data.code[i];
  $(i===3?'model':'sources').append(detail);
 });
-academy.start();
+academy.start();teach(intro);
 </script></html>

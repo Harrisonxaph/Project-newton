@@ -2,7 +2,17 @@
 
 Open index.html to start Python foundations and browse six experiments. For shared progress and offline installation use HTTPS or serve locally with `python -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/. See M7 below.
 
-## M9 / Start here
+## M10 / Teach before testing
+
+Open **02 · Loops and sensors** and tap **Median**. Press **Step** to see x become 2 and then 3. Watch the list grow to [4, 9]. NumPy gets the same squares in one call. Compare the saved timings for 5 and 1,000 inputs. A tie is a possible result. A guess is optional.
+
+[Phone](docs/m10-375.png) · [Tablet](docs/m10-820.png) · [Explained choices](docs/m10-choices.png) · [Review of all lessons](docs/beginner-review.md)
+
+Look for M10 on the dashboard and lesson navigation. For an older cached version, open the dashboard online, close all Newton tabs and the Home Screen app, then reopen it online. From M10 onward, choose **Update and reload** on the dashboard when a newer release has finished downloading. Keep using the same browser to retain progress.
+
+Edit beginner.py for the fixed examples and commentary, beginner.js for playback and guide.css for styling. Run the build and checks below.
+
+## Start here
 
 1. Open **00 · Read your first Python program** and choose **Show me the program**. Leave the prediction and note blank if you like.
 2. Select 4. The output is `[1 4 16]`. Now select −1. Follow the indented lines to see why the last value disappears before NumPy squares anything.
@@ -44,7 +54,7 @@ Read AGENTS.md and CODEX.md for development rules and milestone scope.
 
 M1 merged. Predict on Earth, inspect synchronized drops and feature rows, practice Python, then explore the Moon with or without the tool checks. The journal stores free text and results locally when possible. Avoid personal information. Reset clears this lesson’s record. Playback uses larger jumps with reduced motion. Step always advances one saved sample up to the endpoint.
 
-M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) merged. M5 (symbolic regression) merged. M6 (orbital generalisation) merged. M7 (academy dashboard and installation) merged. M8 (guided learning) merged. M9 (Python and AI first) is in review.
+M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) merged. M5 (symbolic regression) merged. M6 (orbital generalisation) merged. M7 (academy dashboard and installation) merged. M8 (guided learning) merged. M9 (Python and AI first) merged. M10 (teach before testing) is in review.
 
 ## M1 verification
 

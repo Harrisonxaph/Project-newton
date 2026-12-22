@@ -41,10 +41,32 @@ output{display:block;color:#ffcb86;font-weight:600}
 #network button[aria-pressed=true]{color:#102334;background:#96efd3}
 #network span{display:block;font-weight:400;font-variant-numeric:tabular-nums}
 #signal{display:block;padding:12px;background:#101b28;border-radius:10px;color:#ffcb86}
+.beginner{border:1px solid #3c5867;border-radius:18px;background:#172838;padding:16px;margin:18px 0}
+.beginner h2{margin:8px 0}
+.beginner summary{padding:10px 0;display:list-item;cursor:pointer;min-height:46px;color:#96efd3}
+.beginner details{border-top:1px solid #425970;padding-bottom:4px}
+.beginner .terms b{display:block;margin-bottom:10px;color:#ffcb86}
+.beginner .replay{margin:14px -6px;background:#0b1724;border-radius:12px;padding:12px}
+.beginner pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:0;background:transparent;font:14px/1.55 monospace}
+.beginner pre span{display:block;padding:2px 6px;border-left:3px solid transparent}
+.beginner pre .active{background:#19463f;border-color:#96efd3;font-weight:bold}
+.beginner code{display:block;color:#ffcb86;overflow-wrap:anywhere}
+.beginner [role=status] p{margin:6px 0}
+.beginner .buttons{display:flex;gap:6px;margin-top:12px}
+.beginner .buttons button{flex:1;padding:8px 4px;margin:0;color:#102334;background:#96efd3;min-height:46px}
+.beginner button:disabled{opacity:.55}
+.choiceHelp{border-left:3px solid #96efd3;padding:6px 12px;color:#e3edf6}
+#guide .choiceHelp{grid-column:1}
+#guide form{grid-row-end:span 4}
+@media(min-width:740px){
+ .beginner{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;align-items:start}
+ .beginner>*{grid-column:1}
+ .beginner .replay{grid-column:2;grid-row:1/7;margin:0}
+}
 </style>
 <nav aria-label="Academy" style="display:flex;align-items:center;justify-content:space-between">
 <a style="display:block;padding:11px 0;color:#96efd3" href="index.html">← Academy</a>
-<span id="academyStatus" role="status"></span></nav>
+<small>M10</small><span id="academyStatus" role="status"></span></nav>
 <main>
 <small>NEWTON &nbsp; / &nbsp; 00 &nbsp; • &nbsp; PYTHON BASICS</small>
 <h1>Read a Python program</h1>
@@ -190,6 +212,90 @@ const academy = (() => {
  return {start,complete};
 })();
 
+// The build supplies Python line events and values. Playback never evaluates code.
+function teach(example){
+ const [title,why,terms,choices,practice]=example.lesson;
+ const card=document.createElement('aside');
+ card.className='beginner';
+ card.innerHTML=`
+ <small>START HERE · PYTHON</small>
+ <h2></h2><p class="why"></p>
+ <div class="terms"><b>Tap a term to unpack it</b></div>
+ <div class="replay">
+ <small>PYTHON REPLAY · SAVED STEPS</small>
+ <pre></pre>
+ <div role="status" aria-live="polite" aria-atomic="true">
+ <strong></strong><p></p><code></code>
+ </div>
+ <div class="buttons"><button type="button">Back</button><button type="button">Step</button><button type="button">Play</button></div>
+ </div>
+ <details class="notes"><summary>Read every line at your own pace</summary></details>
+ </aside>`;
+ const find=s=>card.querySelector(s);
+ find('h2').textContent=title;
+ find('.why').textContent=why;
+ for(const [term,meaning] of Object.entries(terms)){
+  const entry=document.createElement('details');
+  const summary=document.createElement('summary');
+  summary.textContent=term;
+  entry.append(summary,meaning);
+  find('.terms').append(entry);
+ }
+ const form=document.getElementById('predict') || document.getElementById('guess');
+ document.querySelector('h1').after(card);
+ const context=document.createElement('p');
+ context.className='choiceHelp';
+ context.textContent=choices+' You can skip this prediction and leave the note blank.';
+ form.before(context);
+ const help=document.createElement('p');
+ help.className='choiceHelp';
+ help.textContent=practice;
+ document.querySelector('#guide form').before(help);
+ const rows=example.lines.map(([code,note])=>{
+  const row=document.createElement('span');
+  row.textContent=code;
+  find('pre').append(row);
+  const line=document.createElement('code');
+  line.textContent=code;
+  const explanation=document.createElement('p');
+  explanation.textContent=note;
+  find('.notes').append(line,explanation);
+  return row;
+ });
+ const [back,step,play]=card.querySelectorAll('button');
+ const last=example.frames.length-1;
+ let current=0,timer;
+ function stop(){
+  clearInterval(timer);
+  timer=null;
+  play.textContent=current===last?'Replay':'Play';
+ }
+ function show(i){
+  current=i;
+  const [line,state]=example.frames[i];
+  rows.forEach((row,j)=>row.classList.toggle('active',j===line));
+  find('[role=status] strong').textContent='Step '+(i+1)+' of '+(last+1)+' · Line '+(line+1);
+  find('[role=status] p').textContent=example.lines[line][1];
+  find('[role=status] code').textContent=state;
+  back.disabled=i===0;
+  step.disabled=i===last;
+  if(i===last)stop();
+ }
+ back.onclick=()=>{show(current-1);stop()};
+ step.onclick=()=>{stop();show(current+1)};
+ play.onclick=()=>{
+  if(timer){stop();return}
+  if(current===last)show(0);
+  play.textContent='Pause';
+  timer=setInterval(()=>show(current+1),2200);
+ };
+ form.addEventListener('submit',stop);
+ document.addEventListener('visibilitychange',stop);
+ document.querySelector('#reset, #clear').addEventListener('click',()=>{show(0);stop()});
+ show(0);
+}
+
+const intro={"lines": [["def shopping():", "Define the function. Its indented lines run when called."], ["    price = 4", "Give the whole number 4 the name price."], ["    count = 3", "We want three identical items."], ["    total = price * count", "A single star multiplies two values."], ["    return total", "Send the total back to the caller."], ["shopping()", "Call the function to start its instructions."]], "frames": [[0, "Function defined"], [5, "Starting the call"], [0, "Tool loaded"], [1, "price = 4"], [2, "price = 4 \u00b7 count = 3"], [3, "price = 4 \u00b7 count = 3 \u00b7 total = 12"], [4, "Returned 12"]], "lesson": ["What will three items cost?", "Python follows instructions from top to bottom. A variable gives a value a name so you can reuse it. Use a calculator for a single bill or a Python function to repeat the same steps for many baskets.", {"Function": "A named set of instructions. Calling it runs the instructions.", "Argument": "A value passed into a function. In double(3), the argument is 3.", "Operator": "A symbol that tells Python what to do. * multiplies and ** raises to a power."}, "Watch the stars. 4 * 2 means two lots of 4. With ** the second number tells you how many copies of the first to multiply together.", "double alone names a function. Parentheses call it. count reads the stored number, while \"count\" passes the letters as text."]};
 // Worked example and a separate, fixed-answer transfer exercise. No code execution.
 function installGuide(exercise, onPass) {
  const panel=document.createElement('aside');
@@ -323,5 +429,5 @@ get('reset').onclick=()=>{
  get('quiz').reset();get('guess').reset();get('sample').selectedIndex=0;
  get('grade').textContent='';get('lab').hidden=true;get('guess').hidden=false;get('pick').focus();
 };
-academy.start();
+academy.start();teach(intro);
 </script></html>
