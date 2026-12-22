@@ -32,13 +32,18 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <a href="Newton-05.html">← 05 / Symbolic regression</a>
 <main>
 <small>NEWTON &nbsp; / &nbsp; 06 &nbsp; • &nbsp; ORBITAL MOTION</small>
-<h1>Will the satellite come back?</h1>
+<h1>Test a model on unfamiliar data</h1>
+<aside class="primer"><small>READ THE CODE</small><pre>model.fit(X, y)
+model.predict(X_new)</pre>
+<p>In scikit-learn, fit learns a relationship from input rows X and targets y. Predict estimates outputs for new rows without changing the fit. Test on a different planet to see if the model generalises. A known formula can use planet-specific information directly.</p>
+<details><summary>Optional physics · why it happens</summary>A satellite moves forward while gravity bends its path. Euler steps along the tangent, so the first point is outside the circle.</details>
+<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Launch sideways from 10,000 km from Earth's centre. Assume a spherical planet, a negligible satellite mass and gravity alone. The exact circular orbit returns to its start after one period T.</p>
 <section><small>01 &nbsp; / &nbsp; PREDICT</small>
 <form id="guess">
 <label>Euler takes a straight step along the current velocity before using the new velocity. Where does its first step end?
-<select id="pick" required><option value="">Choose…</option><option>Inside the circle</option><option>On the circle</option><option>Outside the circle</option></select></label>
-<label>Why? <textarea required id="why" maxlength="400"></textarea></label>
+<select id="pick"><option value="">I don’t know — teach me</option><option>Inside the circle</option><option>On the circle</option><option>Outside the circle</option></select></label>
+<label>Optional · Why? <textarea id="why" maxlength="400"></textarea></label>
 <button>Launch on Earth</button></form>
 <output id="feedback" tabindex="-1"></output></section>
 <div id="lab" hidden>
@@ -83,16 +88,17 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <p>scikit-learn fits T = c × r¹·⁵ through zero on exact Earth periods at 7,000, 8,000 and 9,000 km. The exponent is supplied. Freeze c and test at 10,000 km on both worlds.</p>
 <p id="fit"></p>
 <div id="model"></div>
+<button id="compareMars">Compare Mars without checking</button>
 <form id="transfer">
-<label>Mars has lower μ. At the same radius, what happens to the period?
-<select required id="period"><option value="">Choose…</option><option>Longer</option><option>Shorter</option><option>Unchanged</option></select></label>
-<label>You know μ and the orbit is circular. Choose the simplest reliable tool for a new planet.
-<select required id="tool"><option value="">Choose…</option><option>Earth regression</option><option>Exact period formula</option><option>Euler at 32 steps</option></select></label>
-<label>Explain your tool choice<textarea required id="reason" maxlength="400"></textarea></label>
+<label>Which call learns the coefficient from training examples?
+<select id="period" required><option value="">Choose…</option><option>model.fit(X, y)</option><option>model.predict(X_new)</option><option>print(y)</option></select></label>
+<label>Which check tests transfer beyond the training planet?
+<select id="tool" required><option value="">Choose…</option><option>Predict the training rows again</option><option>Predict on Mars with the Earth fit frozen</option><option>Replay the Earth chart</option></select></label>
+<label>Optional · Explain your tool choice<textarea id="reason" maxlength="400"></textarea></label>
 <button>Test on Mars</button>
 </form>
-<div id="review" hidden>
 <output id="grade" tabindex="-1"></output>
+<div id="review" hidden>
 <p id="comparison"></p>
 <p>The model absorbed Earth's μ into its coefficient. Use μ explicitly for a new planet. The initial circular speed and period both change. With equal steps per period the scaled paths match, even though seconds per step differ.</p>
 <button id="mars">Explore Mars orbit</button>
@@ -221,29 +227,29 @@ $('save').onclick=()=>{
  store(recordKey(world,n),text);
 };
 $('fit').textContent='Fitted c = '+fmt(data.coef,7)+' s/km¹·⁵. Predicted T = '+fmt(data.prediction)+' s. Exact Earth T = '+fmt(data.worlds[0].period)+' s.';
-for(const id of ['why','reason'])$(id).oninput=e=>e.target.setCustomValidity('');
-function valid(id){
- if($(id).value.trim())return true;
- $(id).setCustomValidity('Explain your choice.');$(id).reportValidity();return false;
-}
+
 $('guess').onsubmit=e=>{
- e.preventDefault();if(!valid('why'))return;
+ e.preventDefault();
  $('guess').hidden=true;$('lab').hidden=false;
- $('feedback').textContent=($('pick').selectedIndex===3?'Correct. ':'Check the tangent. ')+'The radius grows to √(r² + (v₀Δt)²). Your explanation — '+$('why').value;
+ $('feedback').textContent=(!$('pick').value?'':$('pick').selectedIndex===3?'Correct. ':'Check the tangent. ')+'The radius grows to √(r² + (v₀Δt)²).'+($('why').value.trim()?' Your note — '+$('why').value:'');
  journal();configure();$('feedback').focus();
 };
 $('transfer').onsubmit=e=>{
- e.preventDefault();if(!valid('reason'))return;
+ e.preventDefault();
  let correct=0;
  const mark=ok=>{if(ok)correct++;return ok?'Correct. ':'Try again. '};
- $('grade').textContent=mark($('period').selectedIndex===1)+'Lower μ gives a longer period. '+mark($('tool').selectedIndex===2)+'The exact formula uses the new μ directly. Your explanation — '+$('reason').value;
+ $('grade').textContent=mark($('period').selectedIndex===1)+'fit learns the coefficient from labelled examples. '+mark($('tool').selectedIndex===2)+'Testing on a new planet exposes assumptions learned on Earth. ';
  academy.complete(correct===2);
+ compareMars();$('grade').focus();
+};
+$('compareMars').onclick=compareMars;
+function compareMars(){
  const mars=data.worlds[1];
  $('comparison').textContent='Mars μ = '+mars.mu+' km³/s². Exact T = '+fmt(mars.period)+' s. Frozen prediction = '+fmt(data.prediction)+' s. Absolute error = '+fmt(Math.abs(mars.period-data.prediction))+' s.';
  if($('worldLabel').hidden)$('world').selectedIndex=0;
- $('worldLabel').hidden=false;journal();$('review').hidden=false;$('grade').focus();
+ $('worldLabel').hidden=false;journal();$('review').hidden=false;
 };
-$('transfer').oninput=()=>$('review').hidden=true;
+$('transfer').oninput=()=>$('grade').textContent='';
 $('mars').onclick=()=>{$('world').selectedIndex=1;configure();$('heading').focus()};
 $('reset').onclick=()=>{
  pause();store();

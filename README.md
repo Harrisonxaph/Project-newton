@@ -1,6 +1,18 @@
 # Project Newton · AI Engineering Academy
 
-Open index.html to browse all six experiments. For shared progress and offline installation use HTTPS or serve locally with `python -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/. See M7 below.
+Open index.html to start Python foundations and browse six experiments. For shared progress and offline installation use HTTPS or serve locally with `python -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/. See M7 below.
+
+## M9 / Start here
+
+1. Open **00 · Read your first Python program** and choose **Show me the program**. Leave the prediction and note blank if you like.
+2. Select 4. The output is `[1 4 16]`. Now select −1. Follow the indented lines to see why the last value disappears before NumPy squares anything.
+3. Try the function call and the two code questions. Retry freely. Move to 01 to see how a programmer chooses an input and a model learns from it.
+
+All lessons are open. Physics notes, numerical walkthroughs and written responses are optional. Two correct final answers earn completion. A correct Python choice adds mastery. These checks measure recognition. They do not run learner code. Existing progress for 01–06 keeps its original keys.
+
+Edit foundations.py for the Python trace and foundations.html for the interface. Run `python -m unittest -q`, `python build.py`, `python browser_check.py` and `python academy_check.py`. The latter shuts down the local server before testing all seven lessons from the offline cache.
+
+[Dashboard](docs/home-390.png) · [Phone trace](docs/python-375.png) · [Tablet trace](docs/python-820.png)
 
 # Newton • 01 / Free fall
 
@@ -30,9 +42,9 @@ Read AGENTS.md and CODEX.md for development rules and milestone scope.
 
 ## Roadmap
 
-M1 merged. Predict on Earth, inspect synchronized drops and feature rows, practice Python, then answer both transfer questions to unlock the Moon. The journal stores free text and results locally when possible. Avoid personal information. Reset clears this lesson’s record. Playback uses larger jumps with reduced motion. Step always advances one saved sample up to the endpoint.
+M1 merged. Predict on Earth, inspect synchronized drops and feature rows, practice Python, then explore the Moon with or without the tool checks. The journal stores free text and results locally when possible. Avoid personal information. Reset clears this lesson’s record. Playback uses larger jumps with reduced motion. Step always advances one saved sample up to the endpoint.
 
-M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) merged. M5 (symbolic regression) merged. M6 (orbital generalisation) merged. M7 (academy dashboard and installation) merged. M8 (guided learning) is in review.
+M2 (vectorisation and sensors) and M3 (drag and solvers) merged. M4 (gradient training) merged. M5 (symbolic regression) merged. M6 (orbital generalisation) merged. M7 (academy dashboard and installation) merged. M8 (guided learning) merged. M9 (Python and AI first) is in review.
 
 ## M1 verification
 
@@ -152,9 +164,9 @@ Edit index.html, academy.js and worker.js directly. Run python build.py after ch
 
 ## M8 / Guided learning
 
-Start with Free fall. Basic multiplication, reading a graph and a willingness to predict are enough to begin. Each lesson has a three-step worked example followed by a different calculation, a Python expression to complete and an optional hint. Answers are checked locally against fixed examples. No arbitrary Python runs in the browser.
+Lesson 01 uses free fall as an example. Each lesson has a three-step worked example followed by a different calculation, a Python expression to complete and an optional hint. Answers are checked locally against fixed examples. No arbitrary Python runs in the browser.
 
-Completion still requires both final questions correct. A mastery mark also requires a correct practice number and expression in the same submission. The two checks can be passed in either order. The mark represents these specific exercises, not independent programming proficiency. Older completions remain valid. Reset clears both marks for that lesson.
+Completion still requires both final questions correct. A mastery mark also requires a correct Python expression. The practice number is optional under M9. The two checks can be passed in either order. The mark represents these specific exercises, not independent programming proficiency. Older completions remain valid. Reset clears both marks for that lesson.
 
 ### First three minutes
 

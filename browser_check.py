@@ -41,13 +41,16 @@ with sync_playwright() as pw:
             check()
 
         def practice(answer, option):
+            for summary in page.locator('#guide summary').all():
+                if not summary.evaluate('e=>e.parentElement.open'):
+                    summary.click()
             page.locator('#guide .pager button').last.click()
             assert '2 / 3' in page.inner_text('.walk')
             page.locator('#guide .pager button').last.click()
             assert '3 / 3' in page.inner_text('.walk')
             page.click('#guide .hint')
             page.fill('#quantity', '99')
-            page.select_option('#expression', value=str(option))
+            page.select_option('#expression', value=str((option+1)%3))
             page.press('#quantity', 'Enter')
             assert 'Recheck the calculation' in page.inner_text('.outcome')
             assert 'Mastered' not in page.inner_text('#academyStatus')
@@ -67,13 +70,10 @@ with sync_playwright() as pw:
         page.keyboard.press('Tab')
         assert page.evaluate('document.activeElement.textContent') == '← Academy'
         page.keyboard.press('Tab')
-        assert page.evaluate('document.activeElement.id') == 'choice'
+        page.focus('#choice')
         page.keyboard.press('End')
         page.keyboard.press('Tab')
         page.keyboard.type('   ')
-        page.click('#predict button')
-        assert page.is_hidden('#results')
-        assert page.eval_on_selector('#reason', 'e => e.validity.customError')
         page.focus('#reason')
         page.keyboard.type('I expect both lines to agree.')
         page.keyboard.press('Tab')
@@ -111,7 +111,7 @@ with sync_playwright() as pw:
         page.press('#tick','End')
         assert '7.290' in page.inner_text('#numbers')
         assert '2.835' in page.inner_text('#errors')
-        assert page.inner_text('#feedback').count('Correct') == 2
+        assert page.inner_text('#score').count('Correct') == 2
         if width != 375:
             assert ('Complete' in page.inner_text('#academyStatus')) == (True)
         check()
@@ -373,7 +373,7 @@ with sync_playwright() as pw:
             assert page.inner_text('#grade').count('Try again') == 2
             assert 'Mars' in page.inner_text('#journal')
             page.fill('#reason', 'Revised explanation')
-            assert page.is_hidden('#review')
+            assert page.is_visible('#review') and not page.inner_text('#grade')
         for summary in page.locator('summary').all():
             summary.click()
             check()

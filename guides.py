@@ -3,7 +3,15 @@
 
 def exercises():
     return [
-        dict(title='From seconds to metres',
+        dict(title='Trace a call', prompt='Call double with the variable count as its argument.',
+             steps=[['Define the function', 'def double(n):', 'n names the input inside the function.'],
+                    ['Return a value', 'return n * 2', 'Multiply the input by two.'],
+                    ['Call it', 'double(3) → 6', 'The argument 3 becomes n.']],
+             task='What does double(4) return?', unit='integer', answer=8,
+             code='def double(n):\n    return n * 2\ncount = 4\nresult = ____',
+             options=['double', 'double(count)', 'double("count")'], right=1,
+             hint='Use parentheses to call a function. Quotation marks would pass text.'),
+        dict(prompt='Square t using a Python power.', title='From seconds to metres',
              steps=[
                  ['Measure time', 't = 2 s', 'The ball starts from rest. Down is positive.'],
                  ['Square the input', 't² = 2 × 2 = 4 s²', 'Doubling time multiplies this feature by four.'],
@@ -13,7 +21,7 @@ def exercises():
              code='g, t = 8, 3\ndistance = g * ____ / 2',
              options=['t * 2', 't ** 2', 't / 2'], right=1,
              hint='Use two copies of time as factors. In Python ** raises a number to a power.'),
-        dict(title='How far off is the sensor?',
+        dict(prompt='Average the absolute errors in a pandas Series.', title='How far off is the sensor?',
              steps=[
                  ['Subtract the reference', 'Readings [3, 5] − truth [2, 7] = [1, −2] m', 'Keep the sign to see which reading is too low.'],
                  ['Remove signs', '|1| + |−2| = 3 m', 'Opposite mistakes should not cancel.'],
@@ -23,7 +31,7 @@ def exercises():
              code='errors = pd.Series([-3, 1, 2])\nmae = errors.____',
              options=['abs().mean()', 'mean()', 'abs().max()'], right=0,
              hint='Take each magnitude first, then average the three positive numbers.'),
-        dict(title='Which way does drag act?',
+        dict(prompt='Subtract the product of k and vy from −9.81.', title='Which way does drag act?',
              steps=[
                  ['Set the sign', 'vᵧ = −4 m/s', 'Up is positive. A falling ball has negative vertical velocity.'],
                  ['Reverse motion', '−k vᵧ = −0.5 × (−4) = +2 m/s²', 'Linear drag points up during descent.'],
@@ -33,7 +41,7 @@ def exercises():
              code='vy, k = 6, 0.5\nay = -9.81 ____',
              options=['+ k * vy', '- k', '- k * vy'], right=2,
              hint='For upward motion gravity and drag both point down. Include the minus sign.'),
-        dict(title='One gradient step by hand',
+        dict(prompt='Subtract the learning rate times the gradient from w.', title='One gradient step by hand',
              steps=[
                  ['Read the slope', 'w = 0.5, gradient = −0.2', 'A small increase in this weight will reduce the loss locally.'],
                  ['Scale the slope', 'rate × gradient = 0.3 × (−0.2) = −0.06', 'The learning rate controls the size of the move.'],
@@ -43,7 +51,7 @@ def exercises():
              code='w, rate, grad = 0.8, 0.2, 0.5\nnew_w = ____',
              options=['w + rate * grad', 'w - rate * grad', 'w - grad'], right=1,
              hint='A positive gradient calls for a decrease. Multiply before subtracting.'),
-        dict(title='Fit one multiplier',
+        dict(prompt='Divide by the dot product of x with itself.', title='Fit one multiplier',
              steps=[
                  ['Prepare a product', 'x = gt² = [2, 4] m', 'For this worked example the measured distances are [1, 2] m.'],
                  ['Multiply and sum', 'Σxd = 2 × 1 + 4 × 2 = 10 m²', 'Each observation contributes to the numerator.'],
@@ -53,7 +61,7 @@ def exercises():
              code='x = np.array([2., 4.])\nd = np.array([3., 6.])\nc = (x @ d) / ____',
              options=['(d @ d)', 'len(x)', '(x @ x)'], right=2,
              hint='The @ operator takes a dot product of vectors. Divide by the sum of squared inputs.'),
-        dict(title='Find circular speed',
+        dict(prompt='Take the square root of the ratio mu / r using a power.', title='Find circular speed',
              steps=[
                  ['Balance acceleration', 'v²/r = μ/r²', 'Gravity supplies the inward acceleration required for a circle.'],
                  ['Cancel one radius', 'v² = μ/r = 400 / 100 = 4 km²/s²', 'Use consistent kilometre and second units on this example world.'],

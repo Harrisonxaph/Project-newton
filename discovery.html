@@ -31,15 +31,19 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <a href="Newton-04.html">← 04 / Gradient steps</a>
 <main>
 <small>NEWTON &nbsp; / &nbsp; 05 &nbsp; • &nbsp; SYMBOLIC REGRESSION</small>
-<h1>Can data reveal the rule?</h1>
+<h1>Search for a rule with SymPy</h1>
+<aside class="primer"><small>READ THE CODE</small><pre>t ** 2   or   g * t ** 2</pre>
+<p>SymPy represents candidate expressions. Python searches allowed products and fits a multiplier for each. You could supply one feature by hand instead. If two rules tie on training data, vary the input where they differ and compare on new examples.</p>
+<details><summary>Optional physics · why it happens</summary>Gravity g stays constant across the Earth examples. Changing worlds reveals whether a rule can adapt.</details>
+<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Drop a ball from rest in a vacuum. Gravity g stays constant during each drop. SciPy simulates distance downwards, with no ground impact.</p>
 <section>
 <small>01 &nbsp; / &nbsp; PREDICT</small>
 <form id="guess">
 <p>A human supplies t². A search can multiply time t and gravity g in products of up to three factors. Both methods fit one multiplier c.</p>
 <label>With Earth data alone, can a perfect fit tell us whether g belongs in the formula?
-<select id="pick" required><option value="">Choose…</option><option>Yes</option><option>No</option></select></label>
-<label>What stays constant on Earth?<textarea id="why" maxlength="400" required></textarea></label>
+<select id="pick"><option value="">I don’t know — teach me</option><option>Yes</option><option>No</option></select></label>
+<label>Optional · What stays constant on Earth?<textarea id="why" maxlength="400"></textarea></label>
 <button>Compare expressions</button>
 </form>
 <output id="answer" tabindex="-1"></output>
@@ -75,7 +79,7 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <p id="frozen"></p>
 <form id="transfer">
 <label>Keep the fitted coefficients fixed. Which will be closer on the Moon (g = 1.62 m/s²) at 3 s?
-<select required id="prediction"><option value="">Choose…</option><option>Supplied</option><option>Search</option><option>Equal errors</option></select></label>
+<select id="prediction"><option value="">I don’t know — teach me</option><option>Supplied</option><option>Search</option><option>Equal errors</option></select></label>
 <button>Test on the Moon</button>
 </form>
 <div id="test" hidden>
@@ -93,10 +97,10 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <section>
 <small>05 &nbsp; / &nbsp; EXPLAIN</small>
 <form id="quiz">
-<label>Both Earth formulas fit perfectly. What observation best separates them?
-<select required id="evidence"><option value="">Choose…</option><option>Repeat the same Earth drop</option><option>Change gravity at the same time</option></select></label>
-<label>A ball starts with downward speed. What must the search allow to express v₀t + gt²/2?
-<select required id="operator"><option value="">Choose…</option><option>Addition and initial speed</option><option>Only more products of t and g</option></select></label>
+<label>Two rules tie but only one uses g. Which test gives new evidence?
+<select id="evidence" required><option value="">Choose…</option><option>Repeat the same input rows</option><option>Change g while keeping time fixed</option></select></label>
+<label>What role does SymPy play in this search?
+<select id="operator" required><option value="">Choose…</option><option>Represents candidate expressions</option><option>Measures the training data</option></select></label>
 <button>Check reasoning</button>
 </form><output id="grade"></output>
 <details><summary>Python practice</summary>Using SymPy symbols t and g, construct the product g × t × t and evaluate it at t = 2 and g = 3.71. The fitted coefficient is applied separately.
@@ -158,15 +162,10 @@ function draw(playing=false){
 }
 $('train').onchange=$('limit').onchange=choose;
 $('world').onchange=$('tick').oninput=draw;
-$('why').oninput=e=>e.target.setCustomValidity('');
 $('guess').onsubmit=e=>{
  e.preventDefault();
- if(!$('why').value.trim()){
-  $('why').setCustomValidity('Explain your prediction.');
-  return $('why').reportValidity();
- }
  $('guess').hidden=true;$('lab').hidden=false;
- $('answer').textContent=($('pick').selectedIndex===2?'Correct. ':'Look for a tie. ')+'One gravity cannot distinguish the two rules. Your explanation — '+$('why').value;
+ $('answer').textContent=(!$('pick').value?'':$('pick').selectedIndex===2?'Correct. ':'Look for a tie. ')+'One gravity cannot distinguish the two rules.'+($('why').value.trim()?' Your note — '+$('why').value:'');
  choose();$('answer').focus();
 };
 $('transfer').onsubmit=e=>{
@@ -174,7 +173,7 @@ $('transfer').onsubmit=e=>{
  const {truth,supplied,found}=current.tests[2];
  const diff=Math.abs(supplied[60]-truth[60])-Math.abs(found[60]-truth[60]);
  const winner=Math.abs(diff)<1e-10?'Equal errors':diff>0?'Search':'Supplied';
- $('verdict').textContent='Moon at 3 s · '+($('prediction').value===winner?'Correct. ':'You chose '+$('prediction').value+'. ')+'Result — '+winner+'.';
+ $('verdict').textContent='Moon at 3 s · '+(!$('prediction').value?'':$('prediction').value===winner?'Correct. ':'You chose '+$('prediction').value+'. ')+'Result — '+winner+'.';
  $('test').hidden=false;$('transfer').hidden=true;$('world').selectedIndex=2;$('tick').value=60;draw();$('verdict').focus();
 };
 $('quiz').onchange=()=>$('grade').textContent='';
@@ -182,7 +181,7 @@ $('quiz').onsubmit=e=>{
  e.preventDefault();
  let correct=0;
  const mark=ok=>{if(ok)correct++;return ok?'Correct. ':'Try again. '};
- $('grade').textContent=mark($('evidence').selectedIndex===2)+'A second gravity tests the missing variable. '+mark($('operator').selectedIndex===1)+'A product alone cannot add the initial displacement from motion at v₀.';
+ $('grade').textContent=mark($('evidence').selectedIndex===2)+'Vary the input that distinguishes the rules. '+mark($('operator').selectedIndex===1)+'SymPy represents the rules that our Python code compares. ';
  academy.complete(correct===2);
 };
 $('reset').onclick=()=>{

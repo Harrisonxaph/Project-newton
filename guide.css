@@ -7,7 +7,7 @@
 #guide output{margin-top:12px;color:#ffcb86}
 #guide [hidden]{display:none}
 @media(min-width:760px){#guide{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;align-items:start}
-#guide small{grid-column:1/-1}#guide h2,#guide .walk,#guide .pager{grid-column:1}
+#guide small{grid-column:1/-1}#guide h2,#guide>details{grid-column:1}
 #guide h3{grid-area:2/2;margin:8px 0}#guide form{grid-area:3/2/6/3}}
 @media(max-width:500px){#guide{padding:12px}select,textarea,input{font-size:16px}button{touch-action:manipulation}}
 .timeline{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-variant-numeric:tabular-nums}

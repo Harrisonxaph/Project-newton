@@ -31,15 +31,19 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <a href="Newton-02.html">← 02 / Loops and sensors</a>
 <main>
 <small>NEWTON &nbsp; / &nbsp; 03 &nbsp; • &nbsp; PROJECTILE MOTION</small>
-<h1>Where will the ball land?</h1>
+<h1>Simulate with SciPy or learn from data?</h1>
+<aside class="primer"><small>READ THE CODE</small><pre>solve_ivp(rhs, span, initial)</pre>
+<p>SciPy calls a function (rhs) describing how values change. It starts from initial values and estimates a path over a time interval (span). A regression model learns from examples instead. A model trained only in vacuum may need drag as an input and examples from different conditions.</p>
+<details><summary>Optional physics · why it happens</summary>Air resistance opposes motion. At the top, horizontal motion can continue even while vertical speed is zero.</details>
+<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Launch from level ground at 12 m/s right and 16 m/s up. Keep gravity at 9.81 m/s². Add still air with drag proportional to velocity. No wind, lift or bounce.</p>
 <section>
 <small>01 &nbsp; / &nbsp; PREDICT</small>
 <form id="guess">
 <label>Compared with a vacuum, where will the same ball land with drag?
-<select id="pick" required><option value="">Choose…</option><option>Closer</option><option>Same place</option><option>Farther</option></select></label>
-<label>What happens to horizontal speed?
-<textarea required id="why" maxlength="400"></textarea></label>
+<select id="pick"><option value="">I don’t know — teach me</option><option>Closer</option><option>Same place</option><option>Farther</option></select></label>
+<label>Optional · What happens to horizontal speed?
+<textarea id="why" maxlength="400"></textarea></label>
 <button>Compare flights</button>
 </form>
 <output id="feedback" tabindex="-1"></output>
@@ -90,10 +94,10 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <small>05 &nbsp; / &nbsp; TRANSFER</small>
 <h2>A new atmosphere</h2>
 <form id="quiz">
-<label>Both solvers match the air solution within a millimetre. The model misses by metres. What should you change first?
-<select id="fix" required><option value="">Choose…</option><option>Tighten solver tolerance</option><option>Include drag in the model</option><option>Replay more slowly</option></select></label>
-<label>At the highest point, which drag component remains for k &gt; 0?
-<select id="apex" required><option value="">Choose…</option><option>Horizontal only</option><option>Vertical only</option><option>Neither</option></select></label>
+<label>The model trained in a vacuum fails in air. Which change tests the missing input?
+<select id="fix" required><option value="">Choose…</option><option>Replay the same prediction</option><option>Train with drag as a feature across varied conditions</option><option>Change the chart colour</option></select></label>
+<label>Which tool estimates a path from a function describing rates of change?
+<select id="apex" required><option value="">Choose…</option><option>SciPy solve_ivp</option><option>A fitted regression without rates</option><option>A chart renderer</option></select></label>
 <button>Check reasoning</button>
 </form><output id="grade"></output>
 <details><summary>Python practice</summary>Write acceleration(vx, vy, k) in your editor. Check a falling ball.
@@ -183,15 +187,10 @@ $('testDrag').onchange=()=>{
  select();
 };
 $('drag').onchange=$('solver').onchange=select;
-$('why').oninput=e=>e.target.setCustomValidity('');
 $('guess').onsubmit=e=>{
  e.preventDefault();
- if(!$('why').value.trim()){
-  $('why').setCustomValidity('Explain your prediction.');
-  return $('why').reportValidity();
- }
  $('guess').hidden=true;$('lab').hidden=false;
- $('feedback').textContent='You chose '+$('pick').value+'. '+($('pick').selectedIndex===1?'Correct. ':'Compare the ranges. ')+'Drag reduces horizontal speed and shortens this flight. Your reasoning — '+$('why').value;
+ $('feedback').textContent=($('pick').value?'You chose '+$('pick').value+'. ':'')+(!$('pick').value?'':$('pick').selectedIndex===1?'Correct. ':'Compare the ranges. ')+'Drag reduces horizontal speed and shortens this flight.'+($('why').value.trim()?' Your note — '+$('why').value:'');
  select();$('feedback').focus();
 };
 $('quiz').onchange=()=>$('grade').textContent='';
@@ -199,7 +198,7 @@ $('quiz').onsubmit=e=>{
  e.preventDefault();
  let correct=0;
  const mark=ok=>{if(ok)correct++;return ok?'Correct. ':'Try again. '};
- $('grade').textContent=mark($('fix').selectedIndex===2)+'Model drag or train across drag rates and validate on new conditions. '+mark($('apex').selectedIndex===1)+'At the apex vᵧ = 0 while vₓ remains positive. Gravity still acts.';
+ $('grade').textContent=mark($('fix').selectedIndex===2)+'Include drag and validate on unseen conditions. '+mark($('apex').selectedIndex===1)+'solve_ivp integrates the rates from the initial state. ';
  academy.complete(correct===2);
 };
 $('reset').onclick=()=>{

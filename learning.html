@@ -31,15 +31,20 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <a href="Newton-03.html">← 03 / Projectile motion</a>
 <main>
 <small>NEWTON &nbsp; / &nbsp; 04 &nbsp; • &nbsp; PYTORCH</small>
-<h1>How does a weight learn?</h1>
+<h1>Train a weight with PyTorch</h1>
+<aside class="primer"><small>READ THE CODE</small><pre>loss.backward()
+optimizer.step()</pre>
+<p>Loss measures prediction mistakes. The first line computes gradients, which tell us how loss changes with each weight. The second updates weights. To compare momentum fairly, keep all other settings fixed. For a simple line, direct least squares also works.</p>
+<details><summary>Optional physics · why it happens</summary>From rest in a vacuum the distance grows with time squared. That gives us a reference to compare with a learned weight.</details>
+<p>Skip the guess or add a note. Only Python and tool checks count. Retry as often as you like.</p></aside>
 <p>Drop a ball on Earth from rest in a vacuum. At 2 s it has fallen 19.62 m. A single neuron estimates distance using one adjustable weight w and no bias.</p>
 <section>
 <small>01 &nbsp; / &nbsp; PREDICT</small>
 <p>Start with distance = 20 × w × (t / 2)² metres. <span id="initial"></span></p>
 <form id="guess">
 <label>Which way should the first update move w?
-<select required id="pick"><option value="">Choose…</option><option>Increase</option><option>Decrease</option><option>Stay still</option></select></label>
-<label>Why? <textarea required id="why" maxlength="400"></textarea></label>
+<select id="pick"><option value="">I don’t know — teach me</option><option>Increase</option><option>Decrease</option><option>Stay still</option></select></label>
+<label>Optional · Why? <textarea id="why" maxlength="400"></textarea></label>
 <button>Inspect the first step</button>
 </form>
 <output id="feedback" tabindex="-1"></output>
@@ -91,8 +96,8 @@ input{width:100%;min-height:44px;accent-color:#96efd3}summary{min-height:46px}sv
 <small>04 &nbsp; / &nbsp; EXPLAIN &amp; TRANSFER</small>
 <h2>Beyond the training window</h2>
 <form id="quiz">
-<label>A tanh output stays below 1. Can this model predict a 44.145 m drop with a 20 m output scale?
-<select id="bound" required><option value="">Choose…</option><option>Yes, with more updates</option><option>No, the scale limits it</option></select></label>
+<label>What does loss.backward() do in PyTorch?
+<select id="bound" required><option value="">Choose…</option><option>Applies the weight update</option><option>Computes gradients</option></select></label>
 <label>You want to isolate momentum. What should stay fixed?
 <select id="control" required><option value="">Choose…</option><option>Data, start, loss, activation and rate</option><option>Only the data</option></select></label>
 <button>Check reasoning</button>
@@ -196,15 +201,10 @@ $('step').oninput=$('change').onchange=$('seed').onchange=$('side').onchange=dra
 $('prev').onclick=()=>{$('step').stepDown();draw()};
 $('next').onclick=()=>{$('step').stepUp();draw()};
 $('last').onclick=()=>{$('step').value=30;draw()};
-$('why').oninput=e=>e.target.setCustomValidity('');
 $('guess').onsubmit=e=>{
  e.preventDefault();
- if(!$('why').value.trim()){
-  $('why').setCustomValidity('Explain your prediction.');
-  return $('why').reportValidity();
- }
  $('guess').hidden=true;$('lab').hidden=false;
- $('feedback').textContent='You chose '+$('pick').value+'. '+($('pick').selectedIndex===1?'Correct. ':'Check the sign. ')+'The first gradient is negative, so SGD increases w. Your explanation — '+$('why').value;
+ $('feedback').textContent=($('pick').value?'You chose '+$('pick').value+'. ':'')+(!$('pick').value?'':$('pick').selectedIndex===1?'Correct. ':'Check the sign. ')+'The first gradient is negative, so SGD increases w.'+($('why').value.trim()?' Your note — '+$('why').value:'');
  draw();$('feedback').focus();
 };
 $('quiz').onchange=()=>$('grade').textContent='';
@@ -212,7 +212,7 @@ $('quiz').onsubmit=e=>{
  e.preventDefault();
  let correct=0;
  const mark=ok=>{if(ok)correct++;return ok?'Correct. ':'Try again. '};
- $('grade').textContent=mark($('bound').selectedIndex===2)+'20 × tanh(wx) cannot exceed 20 m. '+mark($('control').selectedIndex===1)+'Change only momentum to isolate its effect.';
+ $('grade').textContent=mark($('bound').selectedIndex===2)+'backward computes gradients. The optimiser updates the weight. '+mark($('control').selectedIndex===1)+'Change only momentum to isolate its effect.';
  academy.complete(correct===2);
 };
 $('reset').onclick=()=>{
